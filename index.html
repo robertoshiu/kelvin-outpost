@@ -105,6 +105,11 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 #dbg{position:absolute;right:26px;top:22px;font:11px/1.6 Consolas,monospace;color:#9fe8ff;text-align:right;text-shadow:0 1px 3px #000;white-space:pre}
 #tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;color:#9fb3c3;text-shadow:0 1px 6px #000;white-space:nowrap}
 #tip b{color:var(--c);font-weight:500}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;font:inherit;font-size:13px;letter-spacing:.2em;padding:8px 6px;background:rgba(127,231,255,.06);border:1px solid var(--ln);color:#9fb3c3;cursor:pointer}
+.tab.on{background:rgba(127,231,255,.24);color:#fff;border-color:var(--c)}
+.note{font-size:11px;color:#8fa6b8;letter-spacing:.08em;margin-top:10px;line-height:1.6}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}
 /* ---------- touch devices ---------- */
 html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #touch{display:none;position:absolute;inset:0}
@@ -210,11 +215,30 @@ body.touch #keys{display:none}
 
 <div id="sett" class="ov dim hide"><div class="panel cut">
   <div class="tag">Settings</div><h3>設定</h3>
-  <div class="row"><span>畫質<i>QUALITY</i></span><select id="sQ"><option value="auto">自動（動態解析度）</option><option value="low">低</option><option value="med">中</option><option value="high">高</option><option value="ultra">極致</option></select></div>
-  <div class="row"><span>滑鼠靈敏度<i id="vSens"></i></span><input type="range" id="sSens" min="0.2" max="3" step="0.05"></div>
-  <div class="row"><span>視野 FOV<i id="vFov"></i></span><input type="range" id="sFov" min="60" max="105" step="1"></div>
-  <div class="row"><span>音量<i id="vVol"></i></span><input type="range" id="sVol" min="0" max="1" step="0.02"></div>
-  <div class="menu" style="margin-top:22px"><button class="btn" id="bSetOk"><span>完成</span><small>DONE</small></button></div>
+  <div class="tabs" id="tabs"><button class="tab on">一般</button><button class="tab">場景</button><button class="tab">道具</button></div>
+  <div id="tab0">
+    <div class="row"><span>畫質<i>QUALITY</i></span><select id="sQ"><option value="auto">自動（動態解析度）</option><option value="low">低</option><option value="med">中</option><option value="high">高</option><option value="ultra">極致</option></select></div>
+    <div class="row"><span>視角靈敏度<i id="vSens"></i></span><input type="range" id="sSens" min="0.2" max="3" step="0.05"></div>
+    <div class="row"><span>視野 FOV<i id="vFov"></i></span><input type="range" id="sFov" min="60" max="105" step="1"></div>
+    <div class="row"><span>音量<i id="vVol"></i></span><input type="range" id="sVol" min="0" max="1" step="0.02"></div>
+  </div>
+  <div id="tab1" class="hide">
+    <div class="row"><span>場景氛圍<i>SCENE</i></span><select id="sEnv"><option value="dusk">藍調時刻（預設）</option><option value="night">極夜 · 強烈極光</option><option value="storm">暴風雪 · 低能見度</option><option value="dawn">破曉 · 暖色晨光</option></select></div>
+    <div class="row"><span>降雪量<i id="vSnow"></i></span><input type="range" id="sSnow" min="0" max="2.5" step="0.1"></div>
+    <div class="row"><span>霧濃度<i id="vFog"></i></span><input type="range" id="sFog" min="0.2" max="3" step="0.1"></div>
+    <div class="row"><span>極光強度<i id="vAur"></i></span><input type="range" id="sAur" min="0" max="3" step="0.1"></div>
+    <div class="note">場景設定會立即套用。</div>
+  </div>
+  <div id="tab2" class="hide">
+    <div class="row"><span>起始備彈<i>AMMO</i></span><select id="sAmmo"><option value="60">60（硬派）</option><option value="150">150（預設）</option><option value="300">300</option><option value="600">600</option></select></div>
+    <div class="row"><span>起始榴彈<i id="vGren"></i></span><input type="range" id="sGren" min="0" max="9" step="1"></div>
+    <div class="row"><span>起始方塊<i>BLOCKS</i></span><select id="sBlk"><option value="0">無</option><option value="0.5">一半</option><option value="1">標準</option><option value="2">兩倍</option><option value="4">四倍</option></select></div>
+    <div class="row"><span>補給掉落率<i id="vDrop"></i></span><input type="range" id="sDrop" min="0" max="1" step="0.05"></div>
+    <div class="row"><span>無限彈藥與榴彈</span><input type="checkbox" id="sInfA"></div>
+    <div class="row"><span>無限方塊</span><input type="checkbox" id="sInfB"></div>
+    <div class="note">起始配置於下次開始或重新開始時生效；其餘立即生效。</div>
+  </div>
+  <div class="menu" style="margin-top:18px"><button class="btn" id="bSetOk"><span>完成</span><small>DONE</small></button></div>
 </div></div>
 
 <div id="end" class="ov dim hide"><div class="panel cut">
@@ -551,7 +575,8 @@ if(gl){const de=gl.getExtension('WEBGL_debug_renderer_info');rendererName=String
 const MOB=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 const v3n=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
 const SUN=v3n([.5,.5,-.7]),SUNC=[.5,.62,.9],AMBS=[.07,.115,.22],AMBG=[.025,.033,.055],FOGC=[.035,.06,.115];
-const FOG_D=.008,FOG_B=12,FOG_F=.085,SHRES=2048,SKYW=1024,SKYH=512;
+const ENV={fogD:.008,aur:1,glow:1,skyK:[1,1,1],disc:[.6,.68,.8],star:1,snow:1,wind:1};
+const FOG_B=12,FOG_F=.085,SHRES=2048,SKYW=1024,SKYH=512;
 
 const GLH='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler3D;precision highp sampler2DShadow;precision highp sampler2D;\n#define NOCC '+(SOFT?4:8)+'\n#define NPL '+(SOFT?2:4)+'\n'+(SOFT?'':'#define PCF4\n');
 const NOISE=`
@@ -636,26 +661,26 @@ void main(){vec4 w=u_model*vec4(a_pos,1.);v_wp=w.xyz;v_n=mat3(u_model)*a_nrm;v_c
 propf:GLH+LIGHT+`in vec3 v_wp,v_n;in vec4 v_col;in vec2 v_mat;uniform vec3 u_emisCol,u_colMul;uniform float u_flash;out vec4 o;
 void main(){vec3 N=normalize(v_n);vec3 em=v_col.rgb*v_col.a*u_emisCol+vec3(1.,.55,.3)*u_flash;
  o=vec4(shade(v_wp,N,N,v_col.rgb*u_colMul,v_mat.x,v_mat.y,em,1.,0.,.2),1.);}`,
-skyf:GLH+NOISE+`in vec2 v_uv;uniform vec3 u_cr,u_cu,u_cf,u_sunDir,u_fogCol;uniform sampler2D u_sky;uniform float u_time;out vec4 o;
+skyf:GLH+NOISE+`in vec2 v_uv;uniform vec3 u_cr,u_cu,u_cf,u_sunDir,u_fogCol,u_disc;uniform sampler2D u_sky;uniform float u_time,u_star;out vec4 o;
 void main(){vec2 q=v_uv*2.-1.;vec3 d=normalize(u_cf+u_cr*q.x+u_cu*q.y);
  vec3 c=textureLod(u_sky,dirToEq(d),0.).rgb;
  vec3 g=d*170.,ig=floor(g);float h=hash13(ig);vec3 fp=fract(g)-.5;
  float st=step(.9962,h)*smoothstep(.5,.05,length(fp))*(.55+.45*sin(u_time*(1.5+h*30.)+h*90.));
- c+=mix(vec3(.7,.85,1.),vec3(1.,.85,.7),fract(h*77.))*st*2.6*smoothstep(-.02,.2,d.y);
+ c+=mix(vec3(.7,.85,1.),vec3(1.,.85,.7),fract(h*77.))*st*2.6*u_star*smoothstep(-.02,.2,d.y);
  float md=dot(d,u_sunDir),ang=acos(clamp(md,-1.,1.)),disc=smoothstep(.036,.032,ang);
  vec3 mx=normalize(cross(u_sunDir,vec3(0,1,0))),my=cross(mx,u_sunDir);vec2 mp=vec2(dot(d,mx),dot(d,my))*30.;
  float cr=.78+.22*vnoise(mp*2.6+3.)-.2*smoothstep(.5,.72,vnoise(mp*1.1+8.));
- c=mix(c,vec3(1.75,1.95,2.25)*cr*2.6*(1.-.35*dot(mp,mp)),disc);
+ c=mix(c,u_disc*7.4*cr*(1.-.35*dot(mp,mp)),disc);
  c=mix(c,u_fogCol*1.6,exp(-max(d.y,0.)*13.)*.5);
  o=vec4(c,1.);}`,
-skybakef:GLH+NOISE+`in vec2 v_uv;uniform float u_time;uniform vec3 u_sunDir;out vec4 o;
+skybakef:GLH+NOISE+`in vec2 v_uv;uniform float u_time;uniform vec3 u_sunDir,u_skyK,u_disc,u_env;out vec4 o;
 void main(){float phi=(v_uv.x-.5)*6.2831853,th=v_uv.y*3.14159265;
  vec3 d=vec3(sin(th)*cos(phi),cos(th),sin(th)*sin(phi));float y=d.y,t=clamp(y,0.,1.);
- vec3 zen=vec3(.005,.011,.034),mid=vec3(.015,.034,.085),hor=vec3(.055,.1,.175);
+ vec3 zen=vec3(.005,.011,.034),mid=vec3(.015,.034,.085),hor=vec3(.055,.1,.175);zen*=u_skyK;mid*=u_skyK;hor*=u_skyK;
  vec3 c=mix(hor,mid,smoothstep(0.,.3,t));c=mix(c,zen,smoothstep(.2,.9,t));
  float az=dot(normalize(d.xz+vec2(1e-5)),normalize(vec2(-.72,.69)));float gl=pow(max(az,0.),2.5);
- c+=vec3(1.,.36,.1)*gl*exp(-t*9.)*.6+vec3(.65,.16,.36)*gl*exp(-t*4.)*.13+vec3(.1,.2,.32)*pow(max(az,0.),1.2)*exp(-t*3.)*.1;
- float md=max(dot(d,u_sunDir),0.);c+=vec3(.5,.62,.8)*(pow(md,22.)*.11+pow(md,380.)*1.1)+vec3(1.6,1.8,2.1)*smoothstep(.9991,.9996,md)*2.2;
+ c+=(vec3(1.,.36,.1)*gl*exp(-t*9.)*.6+vec3(.65,.16,.36)*gl*exp(-t*4.)*.13+vec3(.1,.2,.32)*pow(max(az,0.),1.2)*exp(-t*3.)*.1)*u_env.y;
+ float md=max(dot(d,u_sunDir),0.);c+=u_disc*(pow(md,22.)*.16+pow(md,380.)*1.5+smoothstep(.9991,.9996,md)*5.6);
  if(y>.02){vec2 p=d.xz/(y+.22);vec3 ac=vec3(0.);
   for(int i=0;i<2;i++){float fi=float(i);vec2 q=p*(.5+.28*fi)+vec2(fi*3.7,fi*1.3);
    float n1=fbm(q*vec2(.7,.35)+vec2(u_time*.012,0.));
@@ -663,10 +688,10 @@ void main(){float phi=(v_uv.x-.5)*6.2831853,th=v_uv.y*3.14159265;
    float rays=.4+.6*vnoise(vec2(q.x*24.+n1*17.,q.y*3.+u_time*.18));
    float m=rb*rays*(.3+.7*vnoise(q*.6+u_time*.01+9.));
    ac+=mix(vec3(.07,1.,.4),vec3(.45,.2,1.),clamp(.1+fi*.4+(1.-rb)*.35,0.,1.))*m;}
-  c+=ac*smoothstep(.02,.24,y)*smoothstep(1.02,.5,y)*.5;}
+  c+=ac*smoothstep(.02,.24,y)*smoothstep(1.02,.5,y)*.5*u_env.x;}
  float cl=fbm(d.xz/(abs(y)+.1)*1.3+4.);cl=smoothstep(.5,.75,cl)*exp(-t*7.)*step(0.,y);
- c=mix(c,c*.3+vec3(.9,.3,.1)*gl*.3,cl*.7);
- if(y<0.)c=mix(hor*.8+vec3(1.,.36,.1)*gl*.1,vec3(.03,.045,.075),smoothstep(0.,-.22,y));
+ c=mix(c,c*.3+vec3(.9,.3,.1)*gl*.3*u_env.y,cl*.7);
+ if(y<0.)c=mix(hor*.8+vec3(1.,.36,.1)*gl*.1*u_env.y,vec3(.03,.045,.075)*u_skyK,smoothstep(0.,-.22,y));
  o=vec4(c,1.);}`,
 partv:GLH+`layout(location=0) in vec3 a_pos;layout(location=1) in vec2 a_uv;layout(location=2) in vec4 a_col;layout(location=3) in float a_kind;
 uniform mat4 u_vp;out vec2 v_uv;out vec4 v_col;out float v_kind;void main(){v_uv=a_uv;v_col=a_col;v_kind=a_kind;gl_Position=u_vp*vec4(a_pos,1.);}`,
@@ -677,9 +702,9 @@ void main(){float r=length(v_uv),a;
  else if(v_kind<2.5){a=step(max(abs(v_uv.x),abs(v_uv.y)),.999)*(.75+.25*v_uv.y);}
  else{float w=1.-abs(v_uv.y);a=w*w*smoothstep(1.,.7,abs(v_uv.x));}
  o=vec4(v_col.rgb*a,v_col.a*a);}`,
-snowv:GLH+`layout(location=0) in vec4 a_seed;uniform mat4 u_vp;uniform vec3 u_cam,u_invWorld,u_ambSky,u_sunCol;uniform float u_time,u_px;uniform sampler3D u_lightVol;out vec4 v_col;
+snowv:GLH+`layout(location=0) in vec4 a_seed;uniform mat4 u_vp;uniform vec3 u_cam,u_invWorld,u_ambSky,u_sunCol;uniform float u_time,u_px,u_wind;uniform sampler3D u_lightVol;out vec4 v_col;
 void main(){vec3 box=vec3(26.,18.,26.);vec3 p=a_seed.xyz*box;float w=a_seed.w;
- p.y-=u_time*(1.+w*.9);p.xz+=vec2(.9,.35)*u_time*(.5+.5*w)+vec2(sin(u_time*.7+w*40.),cos(u_time*.6+a_seed.x*40.))*.28;
+ p.y-=u_time*(1.+w*.9)*(.75+.25*u_wind);p.xz+=vec2(.9,.35)*u_time*(.5+.5*w)*u_wind+vec2(sin(u_time*.7+w*40.),cos(u_time*.6+a_seed.x*40.))*.28;
  p=mod(p-u_cam,box)-box*.5+u_cam;
  vec4 lv=textureLod(u_lightVol,p*u_invWorld,0.);
  vec4 cp=u_vp*vec4(p,1.);gl_Position=cp;float d=cp.w;
@@ -861,7 +886,7 @@ function initDyn(){
  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,20);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.FLOAT,false,40,36);
  const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++){ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6)}
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
- SNOWN=SOFT?2200:MOB?2600:5000;const sd=new Float32Array(SNOWN*4);for(let i=0;i<sd.length;i++)sd[i]=rand();
+ SNOWN=SOFT?2200:MOB?2600:5000;const sd=new Float32Array(SNOWN*10);for(let i=0;i<sd.length;i++)sd[i]=rand();
  snowVAO=gl.createVertexArray();gl.bindVertexArray(snowVAO);const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,sd,gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
  const E=[];for(let a=0;a<3;a++)for(let i=0;i<2;i++)for(let j=0;j<2;j++){const p=[0,0,0],q=[0,0,0];p[(a+1)%3]=q[(a+1)%3]=i;p[(a+2)%3]=q[(a+2)%3]=j;q[a]=1;E.push(...p,...q)}
@@ -885,10 +910,10 @@ function fitRes(){const dpr=Math.min(window.devicePixelRatio||1,R.maxDpr||1.5);
 const fsq=()=>{gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3)};
 function bakeSky(rows,time){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
  const back=1-skyFront;gl.bindFramebuffer(gl.FRAMEBUFFER,skyFB[back]);gl.viewport(0,0,SKYW,SKYH);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,skyRow,SKYW,rows);
- const p=PR.skybake;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.uniform1f(p.u.u_time,skyT);gl.uniform3fv(p.u.u_sunDir,SUN);fsq();gl.disable(gl.SCISSOR_TEST);
+ const p=PR.skybake;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.uniform1f(p.u.u_time,skyT);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_skyK,ENV.skyK);gl.uniform3fv(p.u.u_disc,ENV.disc);gl.uniform3f(p.u.u_env,ENV.aur,ENV.glow,0);fsq();gl.disable(gl.SCISSOR_TEST);
  skyRow+=rows;if(skyRow>=SKYH){skyRow=0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[back]);gl.generateMipmap(gl.TEXTURE_2D);skyFront=back;skyT=time}}
 function setLight(pr){const u=pr.u;gl.uniform3fv(u.u_cam,CAM.eye);gl.uniform3fv(u.u_sunDir,SUN);gl.uniform3fv(u.u_sunCol,SUNC);gl.uniform3fv(u.u_ambSky,AMBS);gl.uniform3fv(u.u_ambGnd,AMBG);
- gl.uniform3fv(u.u_fogCol,FOGC);gl.uniform4f(u.u_fog,FOG_D,FOG_B,FOG_F,R.fog?0:1);gl.uniformMatrix4fv(u.u_shadowMat,false,shadowMat);gl.uniform1i(u.u_shadow,2);gl.uniform1i(u.u_lightVol,3);
+ gl.uniform3fv(u.u_fogCol,FOGC);gl.uniform4f(u.u_fog,ENV.fogD,FOG_B,FOG_F,R.fog?0:1);gl.uniformMatrix4fv(u.u_shadowMat,false,shadowMat);gl.uniform1i(u.u_shadow,2);gl.uniform1i(u.u_lightVol,3);
  gl.uniform1i(u.u_sky,4);gl.uniform3f(u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform4fv(u.u_plPos,plPos);gl.uniform3fv(u.u_plCol,plCol);gl.uniform4fv(u.u_occ,occ);gl.uniform1f(u.u_shTexel,1/SHRES)}
 function setCamBasis(u){const t=CAM.tanH;gl.uniform3f(u.u_cr,CAM.r[0]*t*CAM.asp,CAM.r[1]*t*CAM.asp,CAM.r[2]*t*CAM.asp);gl.uniform3f(u.u_cu,CAM.u[0]*t,CAM.u[1]*t,CAM.u[2]*t);gl.uniform3fv(u.u_cf,CAM.f)}
 const cvv=[0,0,0];
@@ -905,62 +930,71 @@ function drawProp(mesh,model,vp,emis,colMul,flash){const u=PR.prop.u;gl.uniformM
  gl.uniform3fv(u.u_emisCol,emis||ONE3);gl.uniform3fv(u.u_colMul,colMul||ONE3);gl.uniform1f(u.u_flash,flash||0);gl.bindVertexArray(mesh.vao);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
 const ONE3=[1,1,1];
 let drawScene=null; // set by the game: draws props / weapon
-const PROF={};let pfT=0;const pfB=new Uint8Array(4),pfF=new Float32Array(4);const mark=n=>{if(!R.prof)return;gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pfB);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,pfF);gl.getError();const t=performance.now();PROF[n]=(PROF[n]||0)*.8+(t-pfT)*.2;pfT=t};
 function render(time){
- R.frame++;if(R.prof){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pfB);pfT=performance.now()}
+ R.frame++;
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texAo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texBo);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_3D,lightVolTex);
+ if(R.skyDirty){R.skyDirty=false;skyRow=0;bakeSky(SKYH,time);bakeSky(SKYH,time)}
  bakeSky(SOFT?8:64,time);
- gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[skyFront]);mark('skybake');
+ gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[skyFront]);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
  if(R.shadowDirty){R.shadowDirty=false;gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFB);gl.viewport(0,0,SHRES,SHRES);gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,shadowVP);drawChunks(false);gl.disable(gl.POLYGON_OFFSET_FILL)}mark('shadow');
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,shadowVP);drawChunks(false);gl.disable(gl.POLYGON_OFFSET_FILL)}
  updateCam();
  const W=R.W,H=R.H;
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.sceneFB);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
  // depth pre-pass so the expensive shading runs once per pixel
- gl.colorMask(false,false,false,false);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,CAM.vp);drawChunks(true);gl.colorMask(true,true,true,true);mark('prepass');
- let p=PR.world;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.uniform1i(p.u.u_texA,0);gl.uniform1i(p.u.u_texB,1);setLight(p);drawChunks(true);mark('world');
+ gl.colorMask(false,false,false,false);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,CAM.vp);drawChunks(true);gl.colorMask(true,true,true,true);
+ let p=PR.world;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.uniform1i(p.u.u_texA,0);gl.uniform1i(p.u.u_texB,1);setLight(p);drawChunks(true);
  p=PR.prop;gl.useProgram(p.p);setLight(p);gl.disable(gl.CULL_FACE);if(drawScene)drawScene(0);
  // sky
  gl.depthMask(false);gl.disable(gl.CULL_FACE);p=PR.sky;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,1);setCamBasis(p.u);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_fogCol,FOGC);
- gl.uniform1i(p.u.u_sky,4);gl.uniform1f(p.u.u_time,time);fsq();mark('sky');
+ gl.uniform1i(p.u.u_sky,4);gl.uniform1f(p.u.u_time,time);gl.uniform3fv(p.u.u_disc,ENV.disc);gl.uniform1f(p.u.u_star,ENV.star);fsq();
  gl.depthMask(true);
  // first-person viewmodel in a compressed depth range (never clips into walls)
  gl.depthRange(0,.05);gl.useProgram(PR.prop.p);if(drawScene)drawScene(1);gl.depthRange(0,1);
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(drawScene)drawScene(2);
  p=PR.snow;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.uniform3fv(p.u.u_cam,CAM.eye);gl.uniform3f(p.u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform3fv(p.u.u_ambSky,AMBS);gl.uniform3fv(p.u.u_sunCol,SUNC);
- gl.uniform1f(p.u.u_time,time);gl.uniform1f(p.u.u_px,H/(2*CAM.tanH));gl.uniform1i(p.u.u_lightVol,3);gl.bindVertexArray(snowVAO);gl.drawArrays(gl.POINTS,0,SNOWN);
+ gl.uniform1f(p.u.u_time,time);gl.uniform1f(p.u.u_px,H/(2*CAM.tanH));gl.uniform1i(p.u.u_lightVol,3);gl.uniform1f(p.u.u_wind,ENV.wind);gl.bindVertexArray(snowVAO);{const sn=Math.min(Math.round(SNOWN*ENV.snow),(SNOWN*2.5)|0);if(sn>0)gl.drawArrays(gl.POINTS,0,sn)}
  if(pq){gl.disable(gl.CULL_FACE);p=PR.part;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.bindVertexArray(partVAO);gl.bindBuffer(gl.ARRAY_BUFFER,partVBO);
   gl.bufferSubData(gl.ARRAY_BUFFER,0,PV.subarray(0,pq*40));gl.drawElements(gl.TRIANGLES,pq*6,gl.UNSIGNED_SHORT,0)}
- pq=0;mark('fx');
+ pq=0;
  // ---- post ----
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.depthMask(true);
  gl.activeTexture(gl.TEXTURE5);
  if(R.fog){gl.bindFramebuffer(gl.FRAMEBUFFER,R.fogFB0);gl.viewport(0,0,R.fw,R.fh);p=PR.fog;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.depthT);gl.uniform1i(p.u.u_depth,5);
   gl.uniform3fv(p.u.u_cam,CAM.eye);setCamBasis(p.u);gl.uniform3f(p.u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_sunCol,SUNC);gl.uniform3fv(p.u.u_fogCol,FOGC);
   gl.uniform2f(p.u.u_nf,NEAR,FAR);gl.uniform1f(p.u.u_frame,R.frame%64);gl.uniform1i(p.u.u_steps,R.fogSteps);gl.uniformMatrix4fv(p.u.u_shadowMat,false,shadowMat);gl.uniform1i(p.u.u_shadow,2);
-  gl.uniform1i(p.u.u_lightVol,3);gl.uniform4f(p.u.u_fog,FOG_D,FOG_B,FOG_F,0);fsq();
+  gl.uniform1i(p.u.u_lightVol,3);gl.uniform4f(p.u.u_fog,ENV.fogD,FOG_B,FOG_F,0);fsq();
   gl.bindFramebuffer(gl.FRAMEBUFFER,R.fogFB1);p=PR.blur;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.fogT0);gl.uniform1i(p.u.u_t,5);gl.uniform2f(p.u.u_px,1.2/R.fw,1.2/R.fh);fsq()}
- mark('fog');
+ 
  // bloom: progressive downsample, then additive tent upsample
  p=PR.bdown;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.uniform1i(p.u.u_t,5);let sw=W,sh=H,src=R.sceneT;
  for(let i=0;i<5;i++){const b=R.bloom[i];gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);gl.viewport(0,0,b.w,b.h);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform2f(p.u.u_px,1/sw,1/sh);gl.uniform1f(p.u.u_thr,i?0:1);fsq();src=b.t;sw=b.w;sh=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);p=PR.blur;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.uniform1i(p.u.u_t,5);
  for(let i=4;i>0;i--){const s=R.bloom[i],d=R.bloom[i-1];gl.bindFramebuffer(gl.FRAMEBUFFER,d.fb);gl.viewport(0,0,d.w,d.h);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.uniform2f(p.u.u_px,.75/s.w,.75/s.h);fsq()}
- gl.disable(gl.BLEND);mark('bloom');
+ gl.disable(gl.BLEND);
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.ldrFB);gl.viewport(0,0,W,H);p=PR.comp;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);
  gl.bindTexture(gl.TEXTURE_2D,R.sceneT);gl.uniform1i(p.u.u_scene,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,R.fogT1);gl.uniform1i(p.u.u_fogT,6);
- gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,R.bloom[0].t);gl.uniform1i(p.u.u_bloom,7);gl.uniform1f(p.u.u_exp,R.exp);gl.uniform1f(p.u.u_fogOn,R.fog?1:0);gl.uniform1f(p.u.u_bloomK,.05);fsq();mark('comp');
+ gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,R.bloom[0].t);gl.uniform1i(p.u.u_bloom,7);gl.uniform1f(p.u.u_exp,R.exp);gl.uniform1f(p.u.u_fogOn,R.fog?1:0);gl.uniform1f(p.u.u_bloomK,.05);fsq();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);p=PR.fxaa;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,R.ldrT);
- gl.uniform1i(p.u.u_t,5);gl.uniform2f(p.u.u_px,1/W,1/H);gl.uniform1f(p.u.u_time,time);fsq();mark('fxaa')}
+ gl.uniform1i(p.u.u_t,5);gl.uniform2f(p.u.u_px,1/W,1/H);gl.uniform1f(p.u.u_time,time);fsq();}
 
 /* ==========================================================================
    GAME
    ========================================================================== */
-const SET={q:'auto',sens:1,fov:78,vol:.6};
+const SET={q:'auto',sens:1,fov:78,vol:.6,env:'dusk',snow:1,fogK:1,aurK:1,ammo:150,gren:4,blk:1,drop:1,infA:false,infB:false};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('ko_set')||'{}'))}catch(e){}
+// scene presets: light colours, fog, sky tint, aurora, weather
+const ENVS={
+ dusk:{sun:[.5,.62,.9],ambS:[.07,.115,.22],ambG:[.025,.033,.055],fog:[.035,.06,.115],fogD:.008,exp:1,aur:1,glow:1,skyK:[1,1,1],disc:[.6,.68,.8],star:1,snow:1,wind:1},
+ night:{sun:[.3,.4,.64],ambS:[.032,.056,.125],ambG:[.011,.016,.03],fog:[.014,.027,.06],fogD:.006,exp:1.12,aur:2.3,glow:.12,skyK:[.4,.46,.58],disc:[.5,.6,.8],star:1.7,snow:.7,wind:.8},
+ storm:{sun:[.2,.25,.34],ambS:[.115,.145,.2],ambG:[.045,.055,.07],fog:[.1,.125,.17],fogD:.03,exp:.95,aur:.12,glow:.15,skyK:[1.9,1.95,2],disc:[.1,.12,.15],star:0,snow:2.3,wind:4.5},
+ dawn:{sun:[1.15,.74,.46],ambS:[.15,.19,.3],ambG:[.07,.06,.065],fog:[.16,.125,.12],fogD:.0095,exp:.82,aur:.08,glow:2.4,skyK:[4.2,4.4,4.2],disc:[1.5,.95,.5],star:.08,snow:.6,wind:1}};
+function applyEnv(){if(!ENVS[SET.env])SET.env='dusk';const e=ENVS[SET.env];for(let i=0;i<3;i++){SUNC[i]=e.sun[i];AMBS[i]=e.ambS[i];AMBG[i]=e.ambG[i];FOGC[i]=e.fog[i];ENV.skyK[i]=e.skyK[i];ENV.disc[i]=e.disc[i]}
+ ENV.fogD=e.fogD*SET.fogK;R.exp=e.exp;ENV.aur=e.aur*SET.aurK;ENV.glow=e.glow;ENV.star=e.star;ENV.snow=e.snow*SET.snow;ENV.wind=e.wind;R.skyDirty=true}
+const infA=()=>mode==='free'||SET.infA,infB=()=>mode==='free'||SET.infB;
 const saveSet=()=>{try{localStorage.setItem('ko_set',JSON.stringify(SET))}catch(e){}};
 const TC={on:false,fx:0,fy:0,sprint:false,jid:-1,jx:0,jy:0,lid:-1,lx:0,ly:0};
 let state='load',mode='defend',palOpen=false,locked=false,showDbg=false;
@@ -1117,7 +1151,7 @@ function fire(){WPN.mag--;WPN.cool=1/11.5;WPN.kick=1;WPN.flash=1;G.shots++;SFX.s
  const m=muzzle(T3);tracers.push({a:[m[0],m[1],m[2]],b:[ex+dx*t,ey+dy*t,ez+dz*t],t:0});
  dlight(m[0]+CAM.f[0]*.3,m[1]+CAM.f[1]*.3,m[2]+CAM.f[2]*.3,1.6,3.4,4.4,9,.06);
  {const rk=lerp(.012,.007,WPN.ads);P.pitch=Math.min(1.54,P.pitch+rk);WPN.rec=(WPN.rec||0)+rk*.7}P.yaw+=(rand()-.5)*.008;shake=Math.max(shake,.08)}
-function launch(){WPN.gcool=.9;if(mode!=='free')WPN.gren--;SFX.launch();WPN.kick=1.6;const m=muzzle(T3),v=27;
+function launch(){WPN.gcool=.9;if(!infA())WPN.gren--;SFX.launch();WPN.kick=1.6;const m=muzzle(T3),v=27;
  nades.push({x:CAM.eye[0]+CAM.f[0]*.5,y:CAM.eye[1]+CAM.f[1]*.5-.1,z:CAM.eye[2]+CAM.f[2]*.5,vx:CAM.f[0]*v+P.vx,vy:CAM.f[1]*v+2.5,vz:CAM.f[2]*v+P.vz,t:0});fxPuff(m[0],m[1],m[2],3,.2,.6,.6,.65,.4,.6)}
 function explode(x,y,z,r,dmg,cr,cg,cb,own){SFX.boom(x,y,z);fxExplosion(x,y,z,r,cr,cg,cb);
  const R0=Math.ceil(r);let nd=0;
@@ -1130,10 +1164,10 @@ function updTools(dt){WPN.cool-=dt;WPN.gcool-=dt;placeCool-=dt;WPN.kick=Math.max
  WPN.swap=Math.max(0,WPN.swap-dt*4.5);if(WPN.rec>0&&WPN.cool<-.06){const rr=Math.min(WPN.rec,dt*.35);WPN.rec-=rr;P.pitch-=rr}WPN.swing=Math.max(0,WPN.swing-dt*5);
  const ex=CAM.eye[0],ey=CAM.eye[1],ez=CAM.eye[2];
  if(sel===0){target=null;mineT=0;WPN.ads=lerp(WPN.ads,mb[2]&&!WPN.reload&&!P.sprint?1:0,Math.min(1,dt*13));
-  if(WPN.reload>0){WPN.reload-=dt;if(WPN.reload<=0){WPN.reload=0;const need=30-WPN.mag,take=mode==='free'?need:Math.min(need,WPN.res);WPN.mag+=take;if(mode!=='free')WPN.res-=take}}
-  else{if((keys.KeyR&&WPN.mag<30||WPN.mag===0&&mb[0])&&(WPN.res>0||mode==='free')){WPN.reload=1.65;SFX.reload()}
+  if(WPN.reload>0){WPN.reload-=dt;if(WPN.reload<=0){WPN.reload=0;const need=30-WPN.mag,take=infA()?need:Math.min(need,WPN.res);WPN.mag+=take;if(!infA())WPN.res-=take}}
+  else{if((keys.KeyR&&WPN.mag<30||WPN.mag===0&&mb[0])&&(WPN.res>0||infA())){WPN.reload=1.65;SFX.reload()}
    else if(mb[0]&&WPN.cool<=0&&WPN.swap<.2){if(WPN.mag>0)fire();else{SFX.empty();WPN.cool=.3}}}
-  if(keys.KeyG&&!gDown&&WPN.gcool<=0&&(WPN.gren>0||mode==='free')&&!WPN.reload)launch();}
+  if(keys.KeyG&&!gDown&&WPN.gcool<=0&&(WPN.gren>0||infA())&&!WPN.reload)launch();}
  else{WPN.ads=lerp(WPN.ads,0,Math.min(1,dt*13));const rc=raycast(ex,ey,ez,CAM.f[0],CAM.f[1],CAM.f[2],5.2);target=rc.hit?rc:null;const id=HOT[sel];
   if(mb[0]&&target){const key=IX(target.x,target.y,target.z),d=BL[target.id];if(key!==mineKey){mineKey=key;mineT=0}
    if(d.hard===Infinity){mineT=0;if(placeCool<=0){placeCool=.6;say('',d.zh+' · 無法破壞',.8)}}
@@ -1143,7 +1177,7 @@ function updTools(dt){WPN.cool-=dt;WPN.gcool-=dt;placeCool-=dt;WPN.kick=Math.max
   else{mineT=0;mineKey=-1}
   if(mb[2]&&target&&placeCool<=0){const px=target.x+target.nx,py=target.y+target.ny,pz=target.z+target.nz;
    const hitP=px+1>P.x-.3&&px<P.x+.3&&py+1>P.y&&py<P.y+1.8&&pz+1>P.z-.3&&pz<P.z+.3;
-   if(inb(px,py,pz)&&py<WY-1&&!hitP&&!getB(px,py,pz)){if(mode==='free'||INV[id]>0){setBlock(px,py,pz,id);if(mode!=='free')INV[id]--;G.placed++;SFX.place();WPN.swing=1;placeCool=.19;hudHot()}
+   if(inb(px,py,pz)&&py<WY-1&&!hitP&&!getB(px,py,pz)){if(infB()||INV[id]>0){setBlock(px,py,pz,id);if(!infB())INV[id]--;G.placed++;SFX.place();WPN.swing=1;placeCool=.19;hudHot()}
     else{placeCool=.5;SFX.empty();say('',BL[id].zh+' 不足 · 挖掘取得更多',.9)}}}}
  gDown=!!keys.KeyG;
  // rifle damage on drones handled in fire(); tracer/flash visuals
@@ -1156,7 +1190,7 @@ function spawnDrone(type){const a=rand()*TAU,x=clamp(31.5+Math.cos(a)*36,2,61),z
 function hurtDrone(d,dmg,x,y,z){d.hp-=dmg;d.flash=1;hitT=.16;fxSparks(x,y,z,5,5,8,4,1.5);SFX.dhit();
  if(d.hp<=0){const i=drones.indexOf(d);if(i<0)return;drones.splice(i,1);G.kills++;G.score+=d.type?350:100;hitT=.3;$('hitm').classList.add('k');
   SFX.dkill(d.x,d.y,d.z);fxExplosion(d.x,d.y,d.z,d.type?2:1.2,1,.55,.25);for(let k=0;k<8;k++)part(d.x,d.y,d.z,(rand()-.5)*8,rand()*6,(rand()-.5)*8,1.2+rand(),.06+rand()*.06,0,.04,.045,.05,1,2,16,.4);
-  const r=rand();picks.push({x:d.x,y:d.y,z:d.z,vy:1,type:r<.5?0:r<.75?1:2,t:0})}}
+  if(rand()<SET.drop){const r=rand();picks.push({x:d.x,y:d.y,z:d.z,vy:1,type:r<.5?0:r<.75?1:2,t:0})}}}
 function updDrones(dt){let near=99;const px=P.x,py=P.y+1.3,pz=P.z;
  for(const d of drones){d.orb+=d.orbS*dt;d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6);
   const tx=clamp(px+Math.cos(d.orb)*d.rad,2,61),tz=clamp(pz+Math.sin(d.orb)*d.rad,2,61),ty=Math.max(P.y+d.alt,topY(tx,tz)+3.2)+Math.sin(d.ph*1.3)*.4;
@@ -1246,10 +1280,10 @@ function buildHUD(){for(let i=1;i<BL.length;i++)ICON[i]=blockIcon(i,64);ICON[0]=
   d.appendChild(c);d.insertAdjacentHTML('beforeend','<span>'+BL[i].zh+'</span><u></u>');d.onclick=()=>{if(sel===0)setSel(lastBlk);HOT[sel]=i;togglePal(false);hudHot();SFX.ui()};pg.appendChild(d)}
  hudHot()}
 function hudHot(){const ch=$('hot').children;for(let i=0;i<HOT.length;i++){const e=ch[i],id=HOT[i];if(!e)return;const cx=e.firstChild.getContext('2d');cx.clearRect(0,0,64,64);cx.drawImage(ICON[id],0,0);
-  e.classList.toggle('on',i===sel);e.classList.toggle('z',i>0&&mode!=='free'&&INV[id]<=0);e.lastChild.textContent=i===0?'':mode==='free'?'∞':INV[id]}
+  e.classList.toggle('on',i===sel);e.classList.toggle('z',i>0&&!infB()&&INV[id]<=0);e.lastChild.textContent=i===0?'':infB()?'∞':INV[id]}
  if(TC.on){$('tFire').textContent=sel===0?'射擊':'挖掘';$('tAlt').textContent=sel===0?'瞄準':'放置';$('tGren').classList.toggle('hide',sel!==0);$('tRel').classList.toggle('hide',sel!==0)}
  const id=HOT[sel];$('hname').textContent=sel===0?'KR-7 脈衝步槍 · PULSE RIFLE':BL[id].zh+' · '+BL[id].en;
- if(palOpen)for(const d of $('palg').children){const i=+d.dataset.id;d.lastChild.textContent=mode==='free'?'∞':INV[i];d.classList.toggle('no',mode!=='free'&&INV[i]<=0)}}
+ if(palOpen)for(const d of $('palg').children){const i=+d.dataset.id;d.lastChild.textContent=infB()?'∞':INV[i];d.classList.toggle('no',!infB()&&INV[i]<=0)}}
 function say(big,small,dur){const m=$('msg');m.innerHTML=(big||'')+(small?'<small>'+small+'</small>':'');m.style.opacity=1;msgT=dur||2.4}
 const XH=$('xh').children;
 function hud(dt){if(state==='menu'||state==='load')return;
@@ -1261,8 +1295,8 @@ function hud(dt){if(state==='menu'||state==='load')return;
   setT('obj',G.phase==='inter'?'下一波 '+Math.ceil(G.timer)+'s'+(G.wave>0?' <span style="font-size:12px;color:#9fb3c3">'+(TC.on?'點此跳過':'ENTER 跳過')+'</span>':''):'敵機 ×'+(drones.length+G.queue.length));
   setT('tl','SCORE<br><b>'+G.score+'</b><br>KILLS '+G.kills)}
  else{setT('wave','FREE BUILD · 自由建造');setT('obj','');setT('tl','PLACED '+G.placed+'<br>MINED '+G.mined)}
- if(sel===0){setT('wname','KR-7 PULSE RIFLE');setT('am1',WPN.reload>0?'··':String(WPN.mag));$('am1').classList.toggle('low',WPN.mag<=6);setT('am2',mode==='free'?'/ ∞':'/ '+WPN.res);setT('gren','◆ 榴彈 G ×'+(mode==='free'?'∞':WPN.gren))}
- else{const id=HOT[sel];setT('wname',BL[id].en);setT('am1',mode==='free'?'∞':String(INV[id]));$('am1').classList.remove('low');setT('am2','方塊 BLOCKS');setT('gren',TC.on?'':'左鍵 挖 · 右鍵 放')}
+ if(sel===0){setT('wname','KR-7 PULSE RIFLE');setT('am1',WPN.reload>0?'··':String(WPN.mag));$('am1').classList.toggle('low',WPN.mag<=6);setT('am2',infA()?'/ ∞':'/ '+WPN.res);setT('gren','◆ 榴彈'+(TC.on?'':' G')+' ×'+(infA()?'∞':WPN.gren))}
+ else{const id=HOT[sel];setT('wname',BL[id].en);setT('am1',infB()?'∞':String(INV[id]));$('am1').classList.remove('low');setT('am2','方塊 BLOCKS');setT('gren',TC.on?'':'左鍵 挖 · 右鍵 放')}
  const gap=sel===0?4+(lerp(.016,.0035,WPN.ads)+WPN.heat*.022+Math.hypot(P.vx,P.vz)*.0012)*900:5;
  XH[0].style.top=-(gap+8)+'px';XH[1].style.top=gap+'px';XH[2].style.left=-(gap+8)+'px';XH[3].style.left=gap+'px';$('xh').style.opacity=WPN.ads>.6?.35:1;
  $('ring').firstElementChild.style.strokeDashoffset=100.5*(1-clamp(mineT,0,1));
@@ -1276,9 +1310,9 @@ function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{}
 function togglePal(on){palOpen=on;$('pal').classList.toggle('hide',!on);if(on){hudHot();mb[0]=mb[2]=false;if(document.pointerLockElement)document.exitPointerLock()}else lock()}
 function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.length=dlights.length=tracers.length=0;
  Object.assign(P,{x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0});
- Object.assign(WPN,{mag:30,res:150,gren:4,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0});
+ Object.assign(WPN,{mag:30,res:SET.ammo,gren:SET.gren,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0});
  Object.assign(G,{wave:0,phase:'inter',timer:9,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0});
- INV.fill(0);INV[B.CONC]=24;INV[B.STEEL]=12;INV[B.LAMP]=4;INV[B.WIN]=4;INV[B.CRATE]=6;sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
+ INV.fill(0);{const k=SET.blk;INV[B.CONC]=Math.round(24*k);INV[B.STEEL]=Math.round(12*k);INV[B.LAMP]=Math.round(4*k);INV[B.WIN]=Math.round(4*k);INV[B.CRATE]=Math.round(6*k)}sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
  for(const k in keys)keys[k]=false;mb[0]=mb[1]=mb[2]=false}
 function startGame(m){mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();
  let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
@@ -1289,8 +1323,12 @@ function endGame(win){for(const k in keys)keys[k]=false;mb[0]=mb[2]=false;$('eTa
  const acc=G.shots?Math.round(G.hits/G.shots*100):0,mm=Math.floor(G.time/60),ss=String(Math.floor(G.time%60)).padStart(2,'0');
  $('stats').innerHTML='<span>分數 SCORE</span><b>'+G.score+'</b><span>抵達波數 WAVE</span><b>'+G.wave+'</b><span>擊墜 KILLS</span><b>'+G.kills+'</b><span>命中率 ACCURACY</span><b>'+acc+'%</b><span>挖掘 / 放置</span><b>'+G.mined+' / '+G.placed+'</b><span>存活時間 TIME</span><b>'+mm+':'+ss+'</b>';
  $('bEndless').classList.toggle('hide',!win);setState('end');if(document.pointerLockElement)document.exitPointerLock();if(win)SFX.clear()}
-function openSet(on){$('sett').classList.toggle('hide',!on);if(on){$('sQ').value=SET.q;$('sSens').value=SET.sens;$('sFov').value=SET.fov;$('sVol').value=SET.vol;setLbl()}}
-function setLbl(){$('vSens').textContent=(+SET.sens).toFixed(2);$('vFov').textContent=SET.fov+'°';$('vVol').textContent=Math.round(SET.vol*100)+'%'}
+function openSet(on){$('sett').classList.toggle('hide',!on);if(on){$('sQ').value=SET.q;$('sSens').value=SET.sens;$('sFov').value=SET.fov;$('sVol').value=SET.vol;
+ $('sEnv').value=SET.env;$('sSnow').value=SET.snow;$('sFog').value=SET.fogK;$('sAur').value=SET.aurK;$('sAmmo').value=SET.ammo;$('sGren').value=SET.gren;$('sBlk').value=SET.blk;$('sDrop').value=SET.drop;
+ $('sInfA').checked=!!SET.infA;$('sInfB').checked=!!SET.infB;setLbl();setTab(0)}}
+function setLbl(){$('vSens').textContent=(+SET.sens).toFixed(2);$('vFov').textContent=SET.fov+'°';$('vVol').textContent=Math.round(SET.vol*100)+'%';
+ $('vSnow').textContent=Math.round(SET.snow*100)+'%';$('vFog').textContent=Math.round(SET.fogK*100)+'%';$('vAur').textContent=Math.round(SET.aurK*100)+'%';$('vGren').textContent='×'+SET.gren;$('vDrop').textContent=Math.round(SET.drop*100)+'%'}
+function setTab(n){const t=$('tabs').children;for(let i=0;i<3;i++){t[i].classList.toggle('on',i===n);$('tab'+i).classList.toggle('hide',i!==n)}}
 
 /* ---------- quality / dynamic resolution ---------- */
 const SCALES=[.3,.36,.44,.52,.62,.74,.87,1];let scIdx=SOFT?2:MOB?4:7,ftAcc=0,ftN=0,scCeil=7,ceilT=0,skipF=0,fps=0;
@@ -1325,6 +1363,11 @@ $('bMenu').onclick=$('bMenu2').onclick=()=>{if(mode==='free'&&saveDirty){saveWor
 $('bEndless').onclick=()=>{G.endless=true;G.phase='inter';G.timer=8;setState('play');lock()};
 $('sQ').onchange=e=>{SET.q=e.target.value;applyQuality();skipF=10};$('sSens').oninput=e=>{SET.sens=+e.target.value;setLbl()};$('sFov').oninput=e=>{SET.fov=+e.target.value;setLbl()};
 $('sVol').oninput=e=>{SET.vol=+e.target.value;if(AU.m)AU.m.gain.value=SET.vol;setLbl()};
+[0,1,2].forEach(i=>{$('tabs').children[i].onclick=()=>{setTab(i);SFX.ui()}});
+$('sEnv').onchange=e=>{SET.env=e.target.value;applyEnv()};
+$('sSnow').oninput=e=>{SET.snow=+e.target.value;applyEnv();setLbl()};$('sFog').oninput=e=>{SET.fogK=+e.target.value;applyEnv();setLbl()};$('sAur').oninput=e=>{SET.aurK=+e.target.value;applyEnv();setLbl()};
+$('sAmmo').onchange=e=>{SET.ammo=+e.target.value};$('sGren').oninput=e=>{SET.gren=+e.target.value;setLbl()};$('sBlk').onchange=e=>{SET.blk=+e.target.value};$('sDrop').oninput=e=>{SET.drop=+e.target.value;setLbl()};
+$('sInfA').onchange=e=>{SET.infA=e.target.checked};$('sInfB').onchange=e=>{SET.infB=e.target.checked;hudHot()};
 $('pal').addEventListener('mousedown',e=>{if(e.target===$('pal'))togglePal(false)});
 
 /* ---------- touch controls: left thumb = move stick, right thumb = look, on-screen buttons ---------- */
@@ -1386,12 +1429,10 @@ async function boot(){const lt=$('ltxt'),lbr=$('lbar').firstElementChild,prog=(p
   prog(.64,'生成前哨地形');await tick();genWorld();relight();
   let n=0;for(const[name,v,f]of PLIST){prog(.68+n++/PLIST.length*.22,'編譯著色器 '+name+(SOFT?'（軟體渲染下較慢）':''));await tick();PR[name]=mkProg(name,SRC[v],SRC[f])}
   prog(.92,'建立場景');await tick();initStatic();uploadLight();buildProps();initDyn();applyQuality();fitRes();
-  skyT=0;bakeSky(SKYH,0);bakeSky(SKYH,0);for(const c of chunks)meshChunk(c);buildHUD();if(MOB)touchOn();
+  skyT=0;applyEnv();for(const c of chunks)meshChunk(c);buildHUD();if(MOB)touchOn();
   prog(.97,'暖機');await tick();menuCam(0);updateCam();fillDyn();render(0);gl.finish();await tick();
   prog(1,'');setState('menu');requestAnimationFrame(frame)}
  catch(e){console.error(e);$('lerr').textContent='啟動失敗：'+(e&&e.message||e);lt.textContent=''}}
-window.KO={P,WPN,G,CAM,R,SET,PROF,TC,getB,INV,HOT,step(n,dt){for(let i=0;i<n;i++)tickF((lastT+(dt||1/30))*1000)},drones,get state(){return state},start:startGame,setSel,setBlock,explode,spawnDrone,
- view(x,y,z,yaw,pitch){P.x=x;P.y=y;P.z=z;P.yaw=yaw;P.pitch=pitch;P.vx=P.vy=P.vz=0},keys,mb,stats(){return{fps,W:R.W,H:R.H,scale:R.scale,soft:SOFT,renderer:rendererName,parts:parts.length,tris:chunks.reduce((a,c)=>a+c.n/3,0)}}};
 boot();
 })();
 </script>
