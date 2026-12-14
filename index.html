@@ -142,7 +142,8 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 .gh{font-size:11px;letter-spacing:.3em;color:var(--c);margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--ln)}.gh:first-child{margin-top:0}
 #helpB{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 14px;font-size:12px;letter-spacing:.06em;margin-bottom:14px}#helpB b{color:var(--c);text-align:right;font-weight:600;white-space:nowrap}#helpB h4{display:none}
 #tX{position:absolute;right:calc(10px + 224px*var(--ts,1));top:8px;display:none;gap:8px;transform-origin:100% 0;transform:scale(var(--ts,1))}body.tools #tX{display:flex}
-#tX .tb{position:static;width:46px;height:44px;border-radius:8px;font-size:12px}#tX .tb.off{display:none}body.tools #tTools{background:rgba(127,231,255,.35);border-color:#fff}
+#tX .tb{position:static;width:46px;height:44px;border-radius:8px;font-size:12px}#tX .tb.off{display:none}body.tools #tTools{background:rgba(127,231,255,.35);border-color:#fff}body.tools.touch #top,body.tools.touch #cmp{opacity:0}
+@media(min-width:700px){.clist{width:min(900px,84vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px;align-content:start;overflow-x:hidden}.clist .gh{grid-column:1/-1}.clist .cr{margin-bottom:0}}   /* long lists in two columns */
 #mini{position:absolute;right:26px;top:22px;width:112px;height:112px;border:1px solid var(--ln);background:rgba(6,14,24,.5);image-rendering:pixelated}
 #mini:not(.hide)~#team{top:146px}
 #o2{font-size:12px;letter-spacing:.16em;color:#7fe7ff;margin-bottom:4px;text-shadow:0 1px 6px #000}#o2 b{font-weight:600}#o2.low{color:#ff8f7a}
@@ -199,7 +200,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
  #title .menu{flex-direction:row;width:auto;flex-wrap:wrap}#title .btn{min-width:170px;gap:14px}
  .btn{padding:9px 14px;font-size:15px}.panel{padding:14px 20px}.panel h3{font-size:18px;margin:2px 0 10px}.menu{gap:6px}
  .row{margin:8px 0}#stats{gap:3px 30px;margin-bottom:12px;font-size:13px}
- #palg{grid-template-columns:repeat(8,62px);gap:6px}.clist{max-height:50vh}.cr{padding:5px 8px}.pi{height:62px;font-size:10px}.pi canvas{width:32px;height:32px;margin-bottom:1px}}
+ #palg{grid-template-columns:repeat(8,62px);gap:6px}.clist{max-height:58vh}.cr{padding:4px 8px}.cr>b{font-size:12px}.cr>b small{font-size:10px;margin-top:1px}.cr button{min-width:54px;padding:6px 8px}.gh{margin:6px 0 3px}#pal .note{display:none}#pal .panel{padding:10px 16px}#pal h3{margin:0 0 8px}.pi{height:62px;font-size:10px}.pi canvas{width:32px;height:32px;margin-bottom:1px}}
 </style>
 </head>
 <body>
@@ -612,7 +613,7 @@ const MAPS=[
  {zh:'冰封都市',en:'FROZEN CITY',desc:'被冰雪掩埋的市區：街道狹窄，高樓林立，八樓有空橋相連。開局配備抓鉤，戰鬥會在屋頂、空橋與街道之間上下移動。',spawn:[34.5,34.5,0],cam:[32,GY+9,32,31,GY+22],hook:1},
  {zh:'軌道殘骸',en:'ORBITAL WRECK',desc:'解體的軌道站：中央環形甲板、四個艙段與漂流岩塊，全部懸在虛空中。重力只有三分之一，跳得又高又遠；掉出去會被拉回並扣血。',spawn:[31.5,35.5,0],cam:[32,17,32,31,25],sky:true,grav:.35,dry:true,look:{fogK:.12,snow:0,star:2.6,aur:.25,glow:.4}},
  {zh:'熔岩火口',en:'EMBER CALDERA',desc:'冰原上的活火山：火口裡是岩漿湖，三條岩漿河流向山腳。碰到岩漿會持續受傷，敵人也一樣。戰鬥中火山會噴發，熔岩彈落點有紅色預警。',spawn:[10.5,52.5,-.83],cam:[34,18,30,30,30],lava:true,look:{fog:[.09,.035,.018],fogK:1.5,snow:.55,aur:.2,star:.4}},
- {zh:'深海基地',en:'ABYSS STATION',desc:'海床上的觀測站：整張地圖都在水下，可以上浮下潛。穹頂、前哨與沉船裡有空氣，離開後氧氣會慢慢耗盡，記得回去補充。',spawn:[32.5,35.5,0,11],cam:[32,14,32,25,22],water:true,dry:true,air:[],look:{fog:[.006,.05,.075],fogK:3,snow:.5,aur:0,star:0,glow:0,skyK:[.02,.16,.22],disc:[0,0,0]}},
+ {zh:'深海基地',en:'ABYSS STATION',desc:'海床上的觀測站：整張地圖都在水下，可以上浮下潛。穹頂、前哨與沉船裡有空氣，離開後氧氣會慢慢耗盡，記得回去補充。',spawn:[30.5,33.5,0,11],cam:[32,14,32,25,22],water:true,dry:true,air:[],look:{fog:[.006,.05,.075],fogK:3,snow:.5,aur:0,star:0,glow:0,skyK:[.02,.16,.22],disc:[0,0,0]}},
  {zh:'霧松林',en:'PINE HOLLOW',desc:'起霧的松樹林：樹木遮蔽視線，一條結冰的溪谷把地圖切成兩半。冰面是薄冰，踩上去不久就會碎裂掉進谷底，兩座橋才是安全的路。',spawn:[10.5,32.5,-1.5708],cam:[32,16,32,30,26],look:{fogK:1.4}},
  {zh:'審判場',en:'WARDEN PIT',desc:'圓形競技場，四周是岩壁，場中只有八根柱子可以當掩體。這裡每一波都有典獄長，一波比一波硬，撐過三波就算守住。',spawn:[31.5,42.5,0],cam:[32,GY+4,32,27,GY+17],boss:true}];
 let mapI=0;
@@ -2141,7 +2142,7 @@ function tBtn(id,down,up,look){const el=$(id);let tid=-1,lx=0,ly=0;
  const en=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=-1;el.classList.remove('on');if(up)up()}};el.addEventListener('touchend',en);el.addEventListener('touchcancel',en)}
 tBtn('tFire',()=>{mb[0]=true},()=>{mb[0]=false},true);tBtn('tAlt',()=>{mb[2]=true},()=>{mb[2]=false},true);tBtn('tJump',()=>{keys.Space=true},()=>{keys.Space=false},true);
 tBtn('tGren',()=>{keys.KeyG=true},()=>{keys.KeyG=false});tBtn('tRel',()=>{keys.KeyR=true},()=>{keys.KeyR=false});
-tBtn('tHook',()=>hookFire());tBtn('tTools',()=>document.body.classList.toggle('tools'));tBtn('tHack',()=>hack());tBtn('tCarry',()=>carry());tBtn('tWarp',()=>warp());tBtn('tPing',()=>doPing());tBtn('tUndo',()=>{if(!palOpen)undo()});tBtn('tFly',()=>setFly(!P.fly));tBtn('tDown',()=>{keys.KeyC=true},()=>{keys.KeyC=false},true);tBtn('tRev',()=>{keys.KeyV=true},()=>{keys.KeyV=false});
+tBtn('tHook',()=>hookFire());tBtn('tTools',()=>document.body.classList.toggle('tools'));const tClose=()=>document.body.classList.remove('tools');tBtn('tHack',()=>{hack();tClose()});tBtn('tCarry',()=>{carry();tClose()});tBtn('tWarp',()=>{warp();tClose()});tBtn('tPing',()=>{doPing();tClose()});tBtn('tUndo',()=>{if(!palOpen)undo()});tBtn('tFly',()=>{setFly(!P.fly);tClose()});tBtn('tDown',()=>{keys.KeyC=true},()=>{keys.KeyC=false},true);tBtn('tRev',()=>{keys.KeyV=true},()=>{keys.KeyV=false});
 tBtn('tSwap',()=>{if(!palOpen)setSel(sel===0?lastBlk:0)});tBtn('tPal',()=>{togglePal(!palOpen)});tBtn('tPause',()=>{if(palOpen)togglePal(false);setState('pause')});
 $('obj').addEventListener('touchstart',()=>{if(state==='play'&&mode==='defend'&&G.phase==='inter'&&G.wave>0)G.timer=0},{passive:true});
 
