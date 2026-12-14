@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>KELVIN OUTPOST — 凱爾文前哨</title>
 <style>
 :root{--c:#7fe7ff;--w:#ffb46a;--d:#ff5040;--pan:rgba(6,12,20,.74);--ln:rgba(127,231,255,.26);
@@ -105,6 +105,41 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 #dbg{position:absolute;right:26px;top:22px;font:11px/1.6 Consolas,monospace;color:#9fe8ff;text-align:right;text-shadow:0 1px 3px #000;white-space:pre}
 #tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;color:#9fb3c3;text-shadow:0 1px 6px #000;white-space:nowrap}
 #tip b{color:var(--c);font-weight:500}
+/* ---------- touch devices ---------- */
+html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#touch{display:none;position:absolute;inset:0}
+body.touch #touch{display:block}
+#tR{position:absolute;right:0;bottom:0;width:230px;height:290px;transform-origin:100% 100%;transform:scale(var(--ts,1))}
+#tT{position:absolute;right:10px;top:8px;display:flex;gap:8px;transform-origin:100% 0;transform:scale(var(--ts,1))}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;border:1.5px solid rgba(127,231,255,.5);background:rgba(6,14,24,.42);color:#dff6ff;font:500 13px var(--f);letter-spacing:.08em;display:flex;align-items:center;justify-content:center;touch-action:none}
+.tb.on{background:rgba(127,231,255,.35);border-color:#fff}
+#tFire{right:26px;bottom:92px;width:88px;height:88px;font-size:15px;border-color:rgba(255,180,106,.85)}
+#tAlt{right:128px;bottom:66px;width:62px;height:62px}
+#tJump{right:34px;bottom:196px;width:60px;height:60px}
+#tGren{right:132px;bottom:142px;width:54px;height:54px;font-size:12px}
+#tRel{right:108px;bottom:210px;width:50px;height:50px;font-size:12px}
+#tT .tb{position:static;width:46px;height:44px;border-radius:8px;font-size:12px}
+#joy{display:none;position:absolute;width:0;height:0}
+#joy:before{content:"";position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:1.5px solid rgba(127,231,255,.4);background:rgba(6,14,24,.25)}
+#joyk{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:rgba(127,231,255,.4);border:1.5px solid #dff6ff}
+body.touch #vit{left:14px;top:10px;bottom:auto;width:170px}
+body.touch #hpt{font-size:22px}body.touch #hpt small{display:none}
+body.touch #tl{top:66px;left:14px;font-size:10px;line-height:1.5}body.touch #tl b{font-size:14px}
+body.touch #ammo{right:14px;top:60px;bottom:auto;transform:scale(.6);transform-origin:100% 0}
+body.touch #hot{bottom:8px;pointer-events:auto}body.touch .sl{width:42px;height:42px}body.touch .sl canvas{width:30px;height:30px}
+body.touch #hname{bottom:56px;font-size:10px}body.touch #tip{bottom:auto;top:66px;font-size:10px}
+body.touch #top{top:8px}body.touch #obj{font-size:16px;pointer-events:auto}body.touch #msg{font-size:20px;top:24%}
+body.touch #keys{display:none}
+.thint{display:none;margin-top:14px}body.touch .thint{display:block}
+#rot{display:none;position:fixed;inset:0;z-index:50;background:#03060c;align-items:center;justify-content:center;text-align:center;font-size:18px;letter-spacing:.2em;line-height:2.2}
+@media(orientation:portrait){body.touch #rot{display:flex}}
+.panel{max-height:96vh;overflow-y:auto}
+@media(max-height:520px){
+ #title{padding:4vh 5vw}#title h1{font-size:clamp(30px,15vh,128px)}#title p,#ver{display:none}#title .zh{margin:6px 0 10px;font-size:14px}
+ #title .menu{flex-direction:row;width:auto;flex-wrap:wrap}#title .btn{min-width:170px;gap:14px}
+ .btn{padding:9px 14px;font-size:15px}.panel{padding:14px 20px}.panel h3{font-size:18px;margin:2px 0 10px}.menu{gap:6px}
+ .row{margin:8px 0}#stats{gap:3px 30px;margin-bottom:12px;font-size:13px}
+ #palg{grid-template-columns:repeat(8,62px);gap:6px}.pi{height:62px;font-size:10px}.pi canvas{width:32px;height:32px;margin-bottom:1px}}
 </style>
 </head>
 <body>
@@ -124,7 +159,13 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
   <div id="msg"></div>
   <div id="dmg"></div><div id="frost"></div>
   <div id="dbg" class="hide"></div>
+  <div id="touch">
+    <div id="joy"><div id="joyk"></div></div>
+    <div id="tT"><div class="tb" id="tSwap">切換</div><div class="tb" id="tPal">方塊</div><div class="tb" id="tPause">暫停</div></div>
+    <div id="tR"><div class="tb" id="tRel">換彈</div><div class="tb" id="tJump">跳</div><div class="tb" id="tGren">榴彈</div><div class="tb" id="tAlt">瞄準</div><div class="tb" id="tFire">射擊</div></div>
+  </div>
 </div>
+<div id="rot">請將裝置橫放<br><span class="tag">Rotate to landscape</span></div>
 
 <div id="load" class="ov">
   <div class="tag">Outpost uplink · 前哨連線中</div>
@@ -145,6 +186,7 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
     <button class="btn warm" id="bFree"><span>自由建造</span><small>FREE BUILD</small></button>
     <button class="btn" id="bSet"><span>設定</span><small>SETTINGS</small></button>
   </div>
+  <div class="thint tag">觸控：左側拖曳移動（推到底衝刺）· 右側拖曳視角 · 點快捷列切換</div>
   <div id="keys">
     <h4>操作 CONTROLS</h4>
     <b>W A S D</b><span>移動</span><b>SHIFT / SPACE</b><span>衝刺 / 跳躍</span>
@@ -506,6 +548,7 @@ const gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil
 let rendererName='?',SOFT=false;
 if(gl){const de=gl.getExtension('WEBGL_debug_renderer_info');rendererName=String(de?gl.getParameter(de.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
  SOFT=/swiftshader|basic render|llvmpipe|software|warp/i.test(rendererName)}
+const MOB=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 const v3n=a=>{const l=Math.hypot(a[0],a[1],a[2]);return[a[0]/l,a[1]/l,a[2]/l]};
 const SUN=v3n([.5,.5,-.7]),SUNC=[.5,.62,.9],AMBS=[.07,.115,.22],AMBG=[.025,.033,.055],FOGC=[.035,.06,.115];
 const FOG_D=.008,FOG_B=12,FOG_F=.085,SHRES=2048,SKYW=1024,SKYH=512;
@@ -818,7 +861,7 @@ function initDyn(){
  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,20);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.FLOAT,false,40,36);
  const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++){ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6)}
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
- SNOWN=SOFT?2200:5000;const sd=new Float32Array(SNOWN*4);for(let i=0;i<sd.length;i++)sd[i]=rand();
+ SNOWN=SOFT?2200:MOB?2600:5000;const sd=new Float32Array(SNOWN*4);for(let i=0;i<sd.length;i++)sd[i]=rand();
  snowVAO=gl.createVertexArray();gl.bindVertexArray(snowVAO);const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,sd,gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
  const E=[];for(let a=0;a<3;a++)for(let i=0;i<2;i++)for(let j=0;j<2;j++){const p=[0,0,0],q=[0,0,0];p[(a+1)%3]=q[(a+1)%3]=i;p[(a+2)%3]=q[(a+2)%3]=j;q[a]=1;E.push(...p,...q)}
@@ -919,6 +962,7 @@ function render(time){
 const SET={q:'auto',sens:1,fov:78,vol:.6};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('ko_set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('ko_set',JSON.stringify(SET))}catch(e){}};
+const TC={on:false,fx:0,fy:0,sprint:false,jid:-1,jx:0,jy:0,lid:-1,lx:0,ly:0};
 let state='load',mode='defend',palOpen=false,locked=false,showDbg=false;
 const keys={};let mdx=0,mdy=0;const mb=[false,false,false];
 const P={x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0};
@@ -1038,9 +1082,9 @@ function moveAxis(ax,d){const n=Math.ceil(Math.abs(d)/.35)||1,st=d/n;
   else{const ny=P.y+st;if(collides(P.x,ny,P.z)){if(st<0){P.y=Math.floor(ny)+1;if(P.vy<-9){SFX.land(-P.vy);P.land=Math.min(1,-P.vy/16);if(P.vy<-17.5)hurtPlayer((-P.vy-17.5)*4.5,true)}P.ground=true}else P.y=Math.floor(ny+1.79)-1.7901;P.vy=0;return}P.y=ny}}}
 function updPlayer(dt){const s=SET.sens*.0022*lerp(1,.55,WPN.ads);P.yaw-=mdx*s;P.pitch=clamp(P.pitch-mdy*s,-1.54,1.54);
  WPN.swayX=lerp(WPN.swayX,clamp(mdx*.0025,-.06,.06),Math.min(1,dt*9));WPN.swayY=lerp(WPN.swayY,clamp(mdy*.0025,-.06,.06),Math.min(1,dt*9));mdx=mdy=0;
- const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
- let wx=-sy*f+cy*r,wz=-cy*f-sy*r;const wl=Math.hypot(wx,wz);if(wl>0){wx/=wl;wz/=wl}
- const sprint=(keys.ShiftLeft||keys.ShiftRight)&&f>0&&WPN.ads<.3,sp=WPN.ads>.5?2.7:sprint?7.1:4.7;P.sprint=sprint&&wl>0;
+ const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+TC.fy,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+TC.fx,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+ let wx=-sy*f+cy*r,wz=-cy*f-sy*r;const wl=Math.hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
+ const sprint=(keys.ShiftLeft||keys.ShiftRight||TC.sprint)&&f>.5&&WPN.ads<.3,sp=WPN.ads>.5?2.7:sprint?7.1:4.7;P.sprint=sprint&&wl>0;
  const k=Math.min(1,dt*(P.ground?13:2.4));P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;
  if(P.ground&&keys.Space){P.vy=7.5;P.ground=false;SFX.jump()}
  P.vy=Math.max(P.vy-22*dt,-45);
@@ -1197,12 +1241,13 @@ function rifleIcon(sz){const c=document.createElement('canvas');c.width=c.height
  x.fillRect(-20,-4,26,8);x.fillRect(6,-2.5,16,4);x.fillRect(-22,-2,6,9);x.fillRect(-8,4,5,10);x.fillRect(0,4,4,7);x.fillStyle='#7fe7ff';x.fillRect(6,-.5,12,1.5);x.fillRect(-10,-6.5,8,2);return c}
 const ICON={};
 function buildHUD(){for(let i=1;i<BL.length;i++)ICON[i]=blockIcon(i,64);ICON[0]=rifleIcon(64);
- const h=$('hot');h.innerHTML='';for(let i=0;i<HOT.length;i++){const d=document.createElement('div');d.className='sl';d.innerHTML='<s>'+(i+1)+'</s><u></u>';const c=document.createElement('canvas');c.width=c.height=64;d.prepend(c);h.appendChild(d)}
+ const h=$('hot');h.innerHTML='';for(let i=0;i<HOT.length;i++){const d=document.createElement('div');d.className='sl';d.innerHTML='<s>'+(i+1)+'</s><u></u>';const c=document.createElement('canvas');c.width=c.height=64;d.prepend(c);d.addEventListener('touchstart',e=>{e.preventDefault();if(state==='play'&&!palOpen)setSel(i)},{passive:false});h.appendChild(d)}
  const pg=$('palg');pg.innerHTML='';for(let i=1;i<BL.length;i++){if(i===B.BED||i===B.CORE)continue;const d=document.createElement('div');d.className='pi';d.dataset.id=i;const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(ICON[i],0,0);
   d.appendChild(c);d.insertAdjacentHTML('beforeend','<span>'+BL[i].zh+'</span><u></u>');d.onclick=()=>{if(sel===0)setSel(lastBlk);HOT[sel]=i;togglePal(false);hudHot();SFX.ui()};pg.appendChild(d)}
  hudHot()}
 function hudHot(){const ch=$('hot').children;for(let i=0;i<HOT.length;i++){const e=ch[i],id=HOT[i];if(!e)return;const cx=e.firstChild.getContext('2d');cx.clearRect(0,0,64,64);cx.drawImage(ICON[id],0,0);
   e.classList.toggle('on',i===sel);e.classList.toggle('z',i>0&&mode!=='free'&&INV[id]<=0);e.lastChild.textContent=i===0?'':mode==='free'?'∞':INV[id]}
+ if(TC.on){$('tFire').textContent=sel===0?'射擊':'挖掘';$('tAlt').textContent=sel===0?'瞄準':'放置';$('tGren').classList.toggle('hide',sel!==0);$('tRel').classList.toggle('hide',sel!==0)}
  const id=HOT[sel];$('hname').textContent=sel===0?'KR-7 脈衝步槍 · PULSE RIFLE':BL[id].zh+' · '+BL[id].en;
  if(palOpen)for(const d of $('palg').children){const i=+d.dataset.id;d.lastChild.textContent=mode==='free'?'∞':INV[i];d.classList.toggle('no',mode!=='free'&&INV[i]<=0)}}
 function say(big,small,dur){const m=$('msg');m.innerHTML=(big||'')+(small?'<small>'+small+'</small>':'');m.style.opacity=1;msgT=dur||2.4}
@@ -1213,18 +1258,18 @@ function hud(dt){if(state==='menu'||state==='load')return;
  dmgA=Math.max(0,dmgA-dt*1.2);$('dmg').style.opacity=Math.max(dmgA,P.hp<30?.35+.15*Math.sin(G.time*5):0);$('frost').style.opacity=P.sh<50&&G.time-P.hurtT>4.5?.5:0;
  setT('hpt',Math.ceil(P.hp)+'<small>生命 VITALS</small>');$('hpb').style.width=P.hp+'%';$('shb').style.width=P.sh*2+'%';$('hpw').classList.toggle('low',P.hp<30);
  if(mode==='defend'){setT('wave',G.endless?'ENDLESS · WAVE '+G.wave:'WAVE '+Math.max(G.wave,1)+' / 5');
-  setT('obj',G.phase==='inter'?'下一波 '+Math.ceil(G.timer)+'s'+(G.wave>0?' <span style="font-size:12px;color:#9fb3c3">ENTER 跳過</span>':''):'敵機 ×'+(drones.length+G.queue.length));
+  setT('obj',G.phase==='inter'?'下一波 '+Math.ceil(G.timer)+'s'+(G.wave>0?' <span style="font-size:12px;color:#9fb3c3">'+(TC.on?'點此跳過':'ENTER 跳過')+'</span>':''):'敵機 ×'+(drones.length+G.queue.length));
   setT('tl','SCORE<br><b>'+G.score+'</b><br>KILLS '+G.kills)}
  else{setT('wave','FREE BUILD · 自由建造');setT('obj','');setT('tl','PLACED '+G.placed+'<br>MINED '+G.mined)}
  if(sel===0){setT('wname','KR-7 PULSE RIFLE');setT('am1',WPN.reload>0?'··':String(WPN.mag));$('am1').classList.toggle('low',WPN.mag<=6);setT('am2',mode==='free'?'/ ∞':'/ '+WPN.res);setT('gren','◆ 榴彈 G ×'+(mode==='free'?'∞':WPN.gren))}
- else{const id=HOT[sel];setT('wname',BL[id].en);setT('am1',mode==='free'?'∞':String(INV[id]));$('am1').classList.remove('low');setT('am2','方塊 BLOCKS');setT('gren','左鍵 挖 · 右鍵 放')}
+ else{const id=HOT[sel];setT('wname',BL[id].en);setT('am1',mode==='free'?'∞':String(INV[id]));$('am1').classList.remove('low');setT('am2','方塊 BLOCKS');setT('gren',TC.on?'':'左鍵 挖 · 右鍵 放')}
  const gap=sel===0?4+(lerp(.016,.0035,WPN.ads)+WPN.heat*.022+Math.hypot(P.vx,P.vz)*.0012)*900:5;
  XH[0].style.top=-(gap+8)+'px';XH[1].style.top=gap+'px';XH[2].style.left=-(gap+8)+'px';XH[3].style.left=gap+'px';$('xh').style.opacity=WPN.ads>.6?.35:1;
  $('ring').firstElementChild.style.strokeDashoffset=100.5*(1-clamp(mineT,0,1));
- setT('tip',G.time<25?'<b>E</b> 方塊面板 · <b>Q</b> 步槍/方塊 · <b>G</b> 榴彈 · <b>右鍵</b> 瞄準/放置':'')}
+ setT('tip',G.time<25?(TC.on?'左側拖曳移動 · 右側拖曳視角 · 搖桿推到底衝刺':'<b>E</b> 方塊面板 · <b>Q</b> 步槍/方塊 · <b>G</b> 榴彈 · <b>右鍵</b> 瞄準/放置'):'')}
 
 /* ---------- menus & state ---------- */
-function setState(s){state=s;for(const id of['title','pause','end'])$(id).classList.add('hide');
+function setState(s){state=s;if(s!=='play'){mb[0]=mb[2]=false;keys.Space=keys.KeyG=keys.KeyR=false;TC.jid=TC.lid=-1;TC.fx=TC.fy=0;TC.sprint=false;$('joy').style.display='none'}for(const id of['title','pause','end'])$(id).classList.add('hide');
  if(s==='menu')$('title').classList.remove('hide');if(s==='pause')$('pause').classList.remove('hide');if(s==='end')$('end').classList.remove('hide');
  $('hud').classList.toggle('hide',s==='menu'||s==='load');$('load').classList.toggle('hide',s!=='load');$('bNew').classList.toggle('hide',mode!=='free')}
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -1238,6 +1283,7 @@ function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.l
 function startGame(m){mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();
  let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
  setState('play');hudHot();lock();
+ if(TC.on){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const q=f.call(d);if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
  if(m==='defend')say('守住前哨','DEFEND THE OUTPOST · 首波 9 秒後抵達',3.5);else say('自由建造','FREE BUILD · 無限方塊 · 自動存檔',3.5)}
 function endGame(win){for(const k in keys)keys[k]=false;mb[0]=mb[2]=false;$('eTag').textContent=win?'Mission complete':'Signal lost';$('eTitle').textContent=win?'前哨守住了':'前哨失守';
  const acc=G.shots?Math.round(G.hits/G.shots*100):0,mm=Math.floor(G.time/60),ss=String(Math.floor(G.time%60)).padStart(2,'0');
@@ -1247,7 +1293,7 @@ function openSet(on){$('sett').classList.toggle('hide',!on);if(on){$('sQ').value
 function setLbl(){$('vSens').textContent=(+SET.sens).toFixed(2);$('vFov').textContent=SET.fov+'°';$('vVol').textContent=Math.round(SET.vol*100)+'%'}
 
 /* ---------- quality / dynamic resolution ---------- */
-const SCALES=[.3,.36,.44,.52,.62,.74,.87,1];let scIdx=SOFT?2:7,ftAcc=0,ftN=0,scCeil=7,ceilT=0,skipF=0,fps=0;
+const SCALES=[.3,.36,.44,.52,.62,.74,.87,1];let scIdx=SOFT?2:MOB?4:7,ftAcc=0,ftN=0,scCeil=7,ceilT=0,skipF=0,fps=0;
 function applyQuality(){const q=SET.q;R.maxDpr=q==='ultra'?2:1.5;
  if(q==='auto'){R.scale=SCALES[scIdx];R.fog=true;R.fogSteps=SOFT?8:14}else if(q==='low'){R.scale=.45;R.fog=false}else if(q==='med'){R.scale=.66;R.fog=true;R.fogSteps=8}
  else if(q==='high'){R.scale=.85;R.fog=true;R.fogSteps=12}else{R.scale=1;R.fog=true;R.fogSteps=16}}
@@ -1280,6 +1326,29 @@ $('bEndless').onclick=()=>{G.endless=true;G.phase='inter';G.timer=8;setState('pl
 $('sQ').onchange=e=>{SET.q=e.target.value;applyQuality();skipF=10};$('sSens').oninput=e=>{SET.sens=+e.target.value;setLbl()};$('sFov').oninput=e=>{SET.fov=+e.target.value;setLbl()};
 $('sVol').oninput=e=>{SET.vol=+e.target.value;if(AU.m)AU.m.gain.value=SET.vol;setLbl()};
 $('pal').addEventListener('mousedown',e=>{if(e.target===$('pal'))togglePal(false)});
+
+/* ---------- touch controls: left thumb = move stick, right thumb = look, on-screen buttons ---------- */
+const LOOKK=2.3,JR=56;
+function tScale(){document.documentElement.style.setProperty('--ts',clamp(innerHeight/470,.62,1.25))}
+function touchOn(){if(TC.on)return;TC.on=true;document.body.classList.add('touch');tScale();hudHot()}
+function joyShow(x,y,dx,dy){const j=$('joy');j.style.display='block';j.style.left=x+'px';j.style.top=y+'px';$('joyk').style.transform='translate('+dx+'px,'+dy+'px)'}
+addEventListener('resize',tScale);addEventListener('touchstart',touchOn,{capture:true,passive:true});
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(state!=='play'||palOpen)return;initAudio();
+ for(const t of e.changedTouches){if(t.clientX<innerWidth*.42&&TC.jid<0){TC.jid=t.identifier;TC.jx=t.clientX;TC.jy=t.clientY;joyShow(t.clientX,t.clientY,0,0)}
+  else if(TC.lid<0){TC.lid=t.identifier;TC.lx=t.clientX;TC.ly=t.clientY}}},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
+  if(t.identifier===TC.jid){let dx=t.clientX-TC.jx,dy=t.clientY-TC.jy;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}TC.fx=dx/JR;TC.fy=-dy/JR;TC.sprint=l>JR*1.5&&TC.fy>.7;joyShow(TC.jx,TC.jy,dx,dy)}
+  else if(t.identifier===TC.lid){mdx+=(t.clientX-TC.lx)*LOOKK;mdy+=(t.clientY-TC.ly)*LOOKK;TC.lx=t.clientX;TC.ly=t.clientY}}},{passive:false});
+const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===TC.jid){TC.jid=-1;TC.fx=TC.fy=0;TC.sprint=false;$('joy').style.display='none'}if(t.identifier===TC.lid)TC.lid=-1}};
+cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
+function tBtn(id,down,up,look){const el=$(id);let tid=-1,lx=0,ly=0;
+ el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();const t=e.changedTouches[0];tid=t.identifier;lx=t.clientX;ly=t.clientY;el.classList.add('on');initAudio();if(state==='play')down()},{passive:false});
+ el.addEventListener('touchmove',e=>{e.preventDefault();if(!look||state!=='play')return;for(const t of e.changedTouches)if(t.identifier===tid){mdx+=(t.clientX-lx)*LOOKK;mdy+=(t.clientY-ly)*LOOKK;lx=t.clientX;ly=t.clientY}},{passive:false});
+ const en=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=-1;el.classList.remove('on');if(up)up()}};el.addEventListener('touchend',en);el.addEventListener('touchcancel',en)}
+tBtn('tFire',()=>{mb[0]=true},()=>{mb[0]=false},true);tBtn('tAlt',()=>{mb[2]=true},()=>{mb[2]=false},true);tBtn('tJump',()=>{keys.Space=true},()=>{keys.Space=false},true);
+tBtn('tGren',()=>{keys.KeyG=true},()=>{keys.KeyG=false});tBtn('tRel',()=>{keys.KeyR=true},()=>{keys.KeyR=false});
+tBtn('tSwap',()=>{if(!palOpen)setSel(sel===0?lastBlk:0)});tBtn('tPal',()=>{togglePal(!palOpen)});tBtn('tPause',()=>{if(palOpen)togglePal(false);setState('pause')});
+$('obj').addEventListener('touchstart',()=>{if(state==='play'&&mode==='defend'&&G.phase==='inter'&&G.wave>0)G.timer=0},{passive:true});
 
 /* ---------- main loop ---------- */
 let lastT=0,camT=0;
@@ -1317,11 +1386,11 @@ async function boot(){const lt=$('ltxt'),lbr=$('lbar').firstElementChild,prog=(p
   prog(.64,'生成前哨地形');await tick();genWorld();relight();
   let n=0;for(const[name,v,f]of PLIST){prog(.68+n++/PLIST.length*.22,'編譯著色器 '+name+(SOFT?'（軟體渲染下較慢）':''));await tick();PR[name]=mkProg(name,SRC[v],SRC[f])}
   prog(.92,'建立場景');await tick();initStatic();uploadLight();buildProps();initDyn();applyQuality();fitRes();
-  skyT=0;bakeSky(SKYH,0);bakeSky(SKYH,0);for(const c of chunks)meshChunk(c);buildHUD();
+  skyT=0;bakeSky(SKYH,0);bakeSky(SKYH,0);for(const c of chunks)meshChunk(c);buildHUD();if(MOB)touchOn();
   prog(.97,'暖機');await tick();menuCam(0);updateCam();fillDyn();render(0);gl.finish();await tick();
   prog(1,'');setState('menu');requestAnimationFrame(frame)}
  catch(e){console.error(e);$('lerr').textContent='啟動失敗：'+(e&&e.message||e);lt.textContent=''}}
-window.KO={P,WPN,G,CAM,R,SET,PROF,getB,INV,HOT,step(n,dt){for(let i=0;i<n;i++)tickF((lastT+(dt||1/30))*1000)},drones,get state(){return state},start:startGame,setSel,setBlock,explode,spawnDrone,
+window.KO={P,WPN,G,CAM,R,SET,PROF,TC,getB,INV,HOT,step(n,dt){for(let i=0;i<n;i++)tickF((lastT+(dt||1/30))*1000)},drones,get state(){return state},start:startGame,setSel,setBlock,explode,spawnDrone,
  view(x,y,z,yaw,pitch){P.x=x;P.y=y;P.z=z;P.yaw=yaw;P.pitch=pitch;P.vx=P.vy=P.vz=0},keys,mb,stats(){return{fps,W:R.W,H:R.H,scale:R.scale,soft:SOFT,renderer:rendererName,parts:parts.length,tris:chunks.reduce((a,c)=>a+c.n/3,0)}}};
 boot();
 })();
