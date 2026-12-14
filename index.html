@@ -139,6 +139,10 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 #tags{position:absolute;inset:0;overflow:hidden}
 #mini{position:absolute;right:26px;top:22px;width:112px;height:112px;border:1px solid var(--ln);background:rgba(6,14,24,.5);image-rendering:pixelated}
 #mini:not(.hide)~#team{top:146px}
+#o2{font-size:12px;letter-spacing:.16em;color:#7fe7ff;margin-bottom:4px;text-shadow:0 1px 6px #000}#o2 b{font-weight:600}#o2.low{color:#ff8f7a}
+#mgrid{display:grid;grid-template-columns:repeat(3,auto);gap:4px;margin:8px 0 2px;justify-content:start}
+#mgrid button{font:inherit;font-size:11px;letter-spacing:.12em;padding:5px 10px;background:rgba(127,231,255,.06);border:1px solid var(--ln);color:#9fb3c3;cursor:pointer;text-align:left}
+#mgrid button.on{background:rgba(127,231,255,.26);color:#fff;border-color:var(--c)}#mgrid button:hover{color:#fff}
 #rank{margin:-8px 0 12px;color:var(--w)}
 .tg{position:absolute;left:0;top:0;display:none}
 .tg span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;text-align:center;font-size:11px;letter-spacing:.12em;line-height:1.35;color:#dfeaf2;text-shadow:0 1px 4px #000,0 0 8px #000}
@@ -184,7 +188,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
 @media(orientation:portrait){body.touch #rot{display:flex}}
 .panel{max-height:96vh;overflow-y:auto}
 @media(max-height:520px){
- #title{padding:4vh 5vw}#title h1{font-size:clamp(30px,15vh,128px)}#title p,#ver{display:none}#mapsel{margin:6px 0 8px}#mapsel button{height:36px}#mName b{font-size:17px}#title .zh{margin:6px 0 10px;font-size:14px}
+ #mgrid{display:none}#title{padding:4vh 5vw}#title h1{font-size:clamp(30px,15vh,128px)}#title p,#ver{display:none}#mapsel{margin:6px 0 8px}#mapsel button{height:36px}#mName b{font-size:17px}#title .zh{margin:6px 0 10px;font-size:14px}
  #title .menu{flex-direction:row;width:auto;flex-wrap:wrap}#title .btn{min-width:170px;gap:14px}
  .btn{padding:9px 14px;font-size:15px}.panel{padding:14px 20px}.panel h3{font-size:18px;margin:2px 0 10px}.menu{gap:6px}
  .row{margin:8px 0}#stats{gap:3px 30px;margin-bottom:12px;font-size:13px}
@@ -200,7 +204,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div id="hitm"></div>
   <div id="top"><div id="wave"></div><div id="obj"></div></div>
   <div id="tl"></div>
-  <div id="vit"><div id="mats"></div><div id="hpt">100<small>生命 VITALS</small></div><div class="bar sh"><span id="shb"></span></div><div class="bar hp" id="hpw"><span id="hpb"></span></div></div>
+  <div id="vit"><div id="o2"></div><div id="mats"></div><div id="hpt">100<small>生命 VITALS</small></div><div class="bar sh"><span id="shb"></span></div><div class="bar hp" id="hpw"><span id="hpb"></span></div></div>
   <div id="ammo"><div id="wname"></div><div id="am1">30</div><div id="am2"></div><div id="gren"></div></div>
   <div id="hname"></div>
   <div id="tip"></div>
@@ -237,6 +241,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div class="zh">凱爾文前哨</div>
   <div class="tag" id="rank"></div>
   <div id="mapsel"><button id="mPrev" aria-label="上一張地圖">‹</button><div id="mName"></div><button id="mNext" aria-label="下一張地圖">›</button></div>
+  <div id="mgrid"></div>
   <p id="mDesc"></p>
   <div class="menu">
     <button class="btn warm hide" id="bCont"><span>繼續任務</span><small></small></button>
@@ -484,11 +489,16 @@ function gTurret(u,v){metalBase(u,v,231);const r=Math.hypot(u-.5,v-.5),lens=sste
  if(st){mc(.8,.5,.03,.85);o.me=.1;o.ro=.5}
  if(ring>0){mc(.04,.04,.05,ring);o.h=lerp(o.h,.95,ring);o.me=1}
  if(lens>0){mc(1,.3,.08,lens);o.em=lens*(.55+.45*sstep(.16,0,r));o.me=1-lens;o.ro=.15;o.h=lerp(o.h,.6,lens)}}
+function gLava(u,v){worley(u,v,5,241);const e=WL[1]-WL[0],crack=sstep(.16,0,e),n=fbm(u,v,5,4,242),n2=fbm(u,v,14,3,243),crust=sstep(.35,.62,n*.75+WL[2]*.35)*(1-crack);
+ o.h=.35+crust*.45+n2*.08;o.r=lerp(1,.07,crust);o.g=lerp(.3+.3*n2,.045,crust);o.b=.04;o.ro=lerp(.25,.75,crust);o.me=0;o.em=(1-crust)*(.6+.4*n2)}
+function gBasalt(u,v){worley(u,v,5,251);const e=sstep(0,.07,WL[1]-WL[0]),n=fbm(u,v,7,4,252),n2=fbm(u,v,22,2,253);o.h=(.35+.45*WL[2]+.15*n)*(.35+.65*e)+n2*.05;
+ const t=(.55+.7*n)*(.45+.55*e);o.r=.075*t;o.g=.07*t;o.b=.078*t;o.ro=.55+.2*n2;o.me=0;o.em=0}
+function gSilt(u,v){const n=fbm(u,v,4,4,261),n2=fbm(u,v,18,3,262),rip=.5+.5*Math.sin((v+n*.25)*TAU*7);o.h=.4+rip*.18+n2*.12;const t=.6+.5*n;o.r=.27*t;o.g=.22*t;o.b=.14*t;o.ro=.9;o.me=0;o.em=0}
 // layer table: [generator, normal strength, natural(2-block tile), sparkle]
 const LDEF=[
  [gSnow,2.4,1,255],[gSoil,3.2,1,0],[gRock,5,1,0],[gIce,1.3,1,40],[gConc,3,0,0],[gMetal,2.6,0,0],[gHaz,2.6,0,0],[gLampW,2,0,0],[gLampT,2,0,0],
  [gWin,1.6,0,0],[gCrS,3.2,0,0],[gCrT,3,0,0],[gOre,5,1,0],[gLogS,4.5,0,0],[gLogT,2,0,0],[gNdS,5,1,60],[gNdT,4,1,160],[gBed,5,1,0],
- [gBeacon,2,0,0],[gPad,3,0,0],[gCore,3,0,0],[gIron,5,1,0],[gFlux,5,1,0],[gTurret,2.6,0,0]];
+ [gBeacon,2,0,0],[gPad,3,0,0],[gCore,3,0,0],[gIron,5,1,0],[gFlux,5,1,0],[gTurret,2.6,0,0],[gLava,3,1,0],[gBasalt,5,1,0],[gSilt,2.5,1,0]];
 const DUST=[[1,.5],[2,.42],[4,.47],[5,.46],[11,.5],[14,.52],[19,.42],[6,.46]]; // base layer -> dusted variants (appended after the base layers)
 const NL=LDEF.length+DUST.length;
 const NAT=new Uint8Array(NL),SPK=new Uint8Array(NL),AVG=[];
@@ -526,27 +536,30 @@ function layerCanvas(i,sz){const c=document.createElement('canvas');c.width=c.he
 // t/s/b: top/side/bottom layer · d: snow-dusted top layer · hard: mining seconds · hp: rifle hits · bl: blast softness · L: light rgb 0..15
 const BL=[null,
  {zh:'雪',en:'SNOW',t:0,s:0,b:0,d:-1,hard:.28,hp:2,bl:1},
- {zh:'凍土',en:'PERMAFROST',t:1,s:1,b:1,d:24,hard:.5,hp:4,bl:.95},
- {zh:'岩石',en:'ROCK',t:2,s:2,b:2,d:25,hard:.9,hp:9,bl:.8},
+ {zh:'凍土',en:'PERMAFROST',t:1,s:1,b:1,d:27,hard:.5,hp:4,bl:.95},
+ {zh:'岩石',en:'ROCK',t:2,s:2,b:2,d:28,hard:.9,hp:9,bl:.8},
  {zh:'冰',en:'ICE',t:3,s:3,b:3,d:-1,hard:.45,hp:3,bl:.95},
- {zh:'混凝土',en:'CONCRETE',t:4,s:4,b:4,d:26,hard:1,hp:12,bl:.7},
- {zh:'鋼板',en:'STEEL',t:5,s:5,b:5,d:27,hard:1.3,hp:18,bl:.55},
- {zh:'警示鋼板',en:'HAZARD',t:6,s:6,b:6,d:31,hard:1.3,hp:18,bl:.55},
+ {zh:'混凝土',en:'CONCRETE',t:4,s:4,b:4,d:29,hard:1,hp:12,bl:.7},
+ {zh:'鋼板',en:'STEEL',t:5,s:5,b:5,d:30,hard:1.3,hp:18,bl:.55},
+ {zh:'警示鋼板',en:'HAZARD',t:6,s:6,b:6,d:34,hard:1.3,hp:18,bl:.55},
  {zh:'暖光燈',en:'LAMP',t:7,s:7,b:7,d:-1,hard:.5,hp:4,bl:.9,L:[15,12,7]},
  {zh:'冷光燈',en:'CRYO LAMP',t:8,s:8,b:8,d:-1,hard:.5,hp:4,bl:.9,L:[4,12,14]},
  {zh:'觀景窗',en:'WINDOW',t:9,s:9,b:9,d:-1,hard:.35,hp:2,bl:1,L:[7,5,3]},
- {zh:'貨櫃',en:'CRATE',t:11,s:10,b:11,d:28,hard:.6,hp:6,bl:.85},
+ {zh:'貨櫃',en:'CRATE',t:11,s:10,b:11,d:31,hard:.6,hp:6,bl:.85},
  {zh:'低溫晶礦',en:'CRYO ORE',t:12,s:12,b:12,d:-1,hard:1,hp:9,bl:.8,L:[2,9,7]},
- {zh:'松木',en:'PINE LOG',t:14,s:13,b:14,d:29,hard:.6,hp:5,bl:.9},
+ {zh:'松木',en:'PINE LOG',t:14,s:13,b:14,d:32,hard:.6,hp:5,bl:.9},
  {zh:'松針',en:'NEEDLES',t:16,s:15,b:15,d:-1,hard:.18,hp:1,bl:1},
  {zh:'基岩',en:'BEDROCK',t:17,s:17,b:17,d:-1,hard:Infinity,hp:Infinity,bl:0},
  {zh:'信標燈',en:'BEACON',t:18,s:18,b:18,d:-1,hard:.5,hp:4,bl:.9,L:[14,2,1]},
- {zh:'甲板',en:'DECK',t:19,s:19,b:19,d:30,hard:1.2,hp:16,bl:.55},
+ {zh:'甲板',en:'DECK',t:19,s:19,b:19,d:33,hard:1.2,hp:16,bl:.55},
  {zh:'反應爐核心',en:'CORE',t:20,s:20,b:20,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[8,14,15]},
  {zh:'鐵礦',en:'IRON ORE',t:21,s:21,b:21,d:-1,hard:1.1,hp:10,bl:.75},
  {zh:'能核礦',en:'FLUX ORE',t:22,s:22,b:22,d:-1,hard:1.6,hp:14,bl:.7,L:[12,8,2]},
- {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:27,hard:.8,hp:14,bl:.7,L:[6,2,1]}];
-const B={SNOW:1,SOIL:2,ROCK:3,ICE:4,CONC:5,STEEL:6,HAZ:7,LAMP:8,CRYO:9,WIN:10,CRATE:11,ORE:12,LOG:13,NDL:14,BED:15,BEAC:16,DECK:17,CORE:18,IRON:19,FLUX:20,TUR:21};
+ {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:30,hard:.8,hp:14,bl:.7,L:[6,2,1]},
+ {zh:'岩漿',en:'LAVA',t:24,s:24,b:24,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[12,5,1]},
+ {zh:'玄武岩',en:'BASALT',t:25,s:25,b:25,d:-1,hard:1,hp:10,bl:.75},
+ {zh:'海床沙',en:'SILT',t:26,s:26,b:26,d:-1,hard:.35,hp:3,bl:1}];
+const B={SNOW:1,SOIL:2,ROCK:3,ICE:4,CONC:5,STEEL:6,HAZ:7,LAMP:8,CRYO:9,WIN:10,CRATE:11,ORE:12,LOG:13,NDL:14,BED:15,BEAC:16,DECK:17,CORE:18,IRON:19,FLUX:20,TUR:21,LAVA:22,BASALT:23,SILT:24};
 
 /* ==========================================================================
    WORLD
@@ -565,12 +578,17 @@ const MAPS=[
  {zh:'冰隙峽谷',en:'RIFT CANYON',desc:'被冰河切開的深谷：冰橋、鋼橋、谷底墜毀的運輸艇，以及滿壁發光的晶礦。高低差極大。',spawn:[13.5,46.5,0],cam:[32,9,32,19,35]},
  {zh:'晶礦採場',en:'CRYO QUARRY',desc:'階梯狀露天礦坑：中央鑽塔、空橋、運礦坡道與礦道。坑壁佈滿外露礦脈，敵人會從四周湧入坑底。',spawn:[10.5,31.5,-1.5708],cam:[32,11,32,23,29]},
  {zh:'浮空群島',en:'DRIFT ISLES',desc:'雲海上的漂浮島群：主島很小，礦脈與資料核心都在外圍小島上，得自己鋪橋或用抓鉤過去。掉下去會被拉回主島並扣血。',spawn:[31.5,33.5,0],cam:[32,17,32,30,27],sky:true},
- {zh:'冰牆迷宮',en:'FROST LABYRINTH',desc:'冰牆圍成的迷宮：通道狹窄、視線很短，敵機從上方俯射，霜爬蟲會直接啃穿牆壁。中央廣場立著信標塔。',spawn:[4.5,4.5,-2.356],cam:[32,GY+3,32,30,GY+24]}];
+ {zh:'冰牆迷宮',en:'FROST LABYRINTH',desc:'冰牆圍成的迷宮：通道狹窄、視線很短，敵機從上方俯射，霜爬蟲會直接啃穿牆壁。中央廣場立著信標塔。',spawn:[4.5,4.5,-2.356],cam:[32,GY+3,32,30,GY+24]},
+ // flags: dry = no snow settles on top faces · sky = open void below · grav = gravity factor · water = swimming and oxygen · air = [x,y,z,r] breathable spheres · hook = grapple issued · look = scene overrides
+ {zh:'冰封都市',en:'FROZEN CITY',desc:'被冰雪掩埋的市區：街道狹窄，高樓林立，八樓有空橋相連。開局配備抓鉤，戰鬥會在屋頂、空橋與街道之間上下移動。',spawn:[34.5,34.5,0],cam:[32,GY+9,32,31,GY+22],hook:1},
+ {zh:'軌道殘骸',en:'ORBITAL WRECK',desc:'解體的軌道站：中央環形甲板、四個艙段與漂流岩塊，全部懸在虛空中。重力只有三分之一，跳得又高又遠；掉出去會被拉回並扣血。',spawn:[31.5,35.5,0],cam:[32,17,32,31,25],sky:true,grav:.35,dry:true,look:{fogK:.12,snow:0,star:2.6,aur:.25,glow:.4}},
+ {zh:'熔岩火口',en:'EMBER CALDERA',desc:'冰原上的活火山：火口裡是岩漿湖，三條岩漿河流向山腳。碰到岩漿會持續受傷，敵人也一樣。戰鬥中火山會噴發，熔岩彈落點有紅色預警。',spawn:[10.5,52.5,-.83],cam:[34,18,30,30,30],lava:true,look:{fog:[.09,.035,.018],fogK:1.5,snow:.55,aur:.2,star:.4}},
+ {zh:'深海基地',en:'ABYSS STATION',desc:'海床上的觀測站：整張地圖都在水下，可以上浮下潛。穹頂、前哨與沉船裡有空氣，離開後氧氣會慢慢耗盡，記得回去補充。',spawn:[32.5,35.5,0,11],cam:[32,14,32,25,22],water:true,dry:true,air:[],look:{fog:[.006,.05,.075],fogK:3,snow:.5,aur:0,star:0,glow:0,skyK:[.02,.16,.22],disc:[0,0,0]}}];
 let mapI=0;
 function genWorld(mi){vox.fill(0);const rnd=mulberry(90210+(mi||0)*131);
  const S=(x,y,z,id)=>{if(inb(x,y,z))vox[IX(x,y,z)]=id};
  const F=(x0,y0,z0,x1,y1,z1,id)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)S(x,y,z,id)};
- if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else genOutpost(S,F,rnd);
+ if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else genOutpost(S,F,rnd);
  worldBase=vox.slice()}
 function genOutpost(S,F,rnd){
  // --- terrain ---
@@ -758,6 +776,73 @@ function genMaze(S,F,rnd){const N=10,C=6,O=1,gy=GY;
  for(const[a,b]of[[27,27],[35,27],[27,35],[35,35]])wPost(S,F,a,b,4);S(28,gy+1,34,B.CRATE);S(34,gy+1,28,B.CRATE);S(3,gy+1,3,B.CRATE);S(1,gy+5,1,B.LAMP);
  MAPS[4].mis=[{t:'reach',zh:'穿過迷宮抵達中央信標廣場',pos:[31.5,gy+2.5,34.5],r:4},{t:'core',n:3,zh:'回收迷宮角落的資料核心',pts:[[57.5,4.5],[4.5,57.5],[57.5,57.5]]},
   {t:'mine',id:B.ICE,n:12,zh:'挖穿冰牆，開出自己的捷徑'},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
+/* ---------- map 6: FROZEN CITY — street grid, hollow towers, sky-bridges ---------- */
+function genCity(S,F,rnd){const gy=GY,st=v=>v%13<4;
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){wCol(x,z,gy,B.SNOW,B.SOIL,.8,true);if(st(x)||st(z))S(x,gy,z,(st(x)&&x%13===1&&z%4<2)||(st(z)&&z%13===1&&x%4<2)?B.HAZ:B.CONC)}
+ let tall=null;const lots=[];
+ for(let bz=0;bz<5;bz++)for(let bx=0;bx<5;bx++){const x0=4+bx*13,z0=4+bz*13,x1=Math.min(x0+8,WX-2),z1=Math.min(z0+8,WZ-2),edge=bx===0||bz===0||bx===4||bz===4;
+  if(bx===2&&bz===2){F(x0,gy,z0,x1,gy,z1,B.DECK);for(const[a,b]of[[x0,z0],[x1,z0],[x0,z1],[x1,z1]])wPost(S,F,a,b,3);S(x0+2,gy+1,z0+6,B.CRATE);S(x0+3,gy+1,z0+6,B.CRATE);S(x0+6,gy+1,z0+2,B.CRATE);continue}
+  const h=edge?5+((rnd()*5)|0):11+((rnd()*10)|0),top=gy+h,sty=(rnd()*3)|0,wall=sty===1?B.STEEL:B.CONC,lot=[bx,bz,x0,z0,x1,z1,top];lots.push(lot);if(!tall||top>tall[6])tall=lot;
+  for(let y=gy+1;y<=top;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const e=x===x0||x===x1||z===z0||z===z1;if(!e&&y<top&&y!==gy+8)continue;      // hollow shell with one inner floor at the bridge level
+   const cn=(x===x0||x===x1)&&(z===z0||z===z1),band=(y-gy)%4===0;S(x,y,z,!e?(y===top?wall:B.DECK):y===top||cn||band?wall:(x+z)%2===0&&(y-gy)%4>=2?B.WIN:wall)}
+  F(x0+3,gy+1,z0,x0+4,gy+2,z0,0);S(x0+4,top-1,z0+4,B.LAMP);S(x0+1,top+1,z0+1,sty?B.CRYO:B.LAMP);if(h>15){F(x1-1,top+1,z1-1,x1-1,top+4,z1-1,B.STEEL);S(x1-1,top+5,z1-1,B.BEAC)}}
+ let first=null;for(const a of lots)for(const b of lots)if(b[0]===a[0]+1&&b[1]===a[1]&&a[6]>=gy+10&&b[6]>=gy+10){const z=a[3]+4;      // sky-bridge with a doorway at each end
+   F(a[4]+1,gy+8,z,b[2]-1,gy+8,z+1,B.DECK);F(a[4],gy+9,z,a[4],gy+10,z+1,0);F(b[2],gy+9,z,b[2],gy+10,z+1,0);if(!first)first=a}
+ if(first){const x=first[4]+1,z0=first[3];for(let i=0;i<8;i++)F(x,gy+1,z0-4+i,x,gy+1+i,z0-4+i,B.CONC)}                              // outside staircase up to the first bridge
+ F(tall[2]+2,tall[6],tall[3]+2,tall[4]-2,tall[6],tall[5]-2,B.HAZ);F(tall[2]+3,tall[6],tall[3]+3,tall[4]-3,tall[6],tall[5]-3,B.DECK);  // helipad on the tallest tower
+ MAPS[5].mis=[{t:'core',n:3,zh:'回收街角的資料核心',pts:[[1.5,1.5],[53.5,1.5],[27.5,53.5]]},{t:'mine',id:B.WIN,n:6,zh:'敲掉大樓的窗戶，開出射擊孔'},
+  {t:'reach',zh:'登上最高那棟樓的停機坪',pos:[(tall[2]+tall[4])/2+.5,tall[6]+1.5,(tall[3]+tall[5])/2+.5],r:3},{t:'kill',n:15,zh:'擊退來襲的敵人'}]}
+/* ---------- map 7: ORBITAL WRECK — station pieces and drifting rock over a void, at a third of normal gravity ---------- */
+function genOrbit(S,F,rnd){
+ const blob=(cx,cy,cz,r,oreT)=>{for(let z=Math.floor(cz-r);z<=cz+r;z++)for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){if(y<2||!inb(x,y,z))continue;
+   if(Math.hypot(x+.5-cx,y+.5-cy,z+.5-cz)<r*(.75+.5*h3(x,y,z,31))){const q=oreAt(x,y,z,oreT);S(x,y,z,q||(h3(x,y,z,33)>.9?B.FLUX:B.ROCK))}}};
+ const mod=(x0,y0,z0,w,h,d,lamp)=>{const mx=x0+(w>>1),mz=z0+(d>>1);for(let z=z0;z<z0+d;z++)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const ex=x===x0||x===x0+w-1,ey=y===y0||y===y0+h-1,ez=z===z0||z===z0+d-1,n=(ex?1:0)+(ey?1:0)+(ez?1:0);
+   if(n)S(x,y,z,n>=2?B.STEEL:ey?B.DECK:(x+y+z)%3===0?B.WIN:B.STEEL)}
+  F(mx,y0+1,z0,mx,y0+2,z0,0);F(mx,y0+1,z0+d-1,mx,y0+2,z0+d-1,0);F(x0,y0+1,mz,x0,y0+2,mz,0);F(x0+w-1,y0+1,mz,x0+w-1,y0+2,mz,0);S(x0+1,y0+h-2,z0+1,lamp)};
+ for(let z=22;z<=41;z++)for(let x=22;x<=41;x++){const d=Math.hypot(x-31.5,z-31.5);if(d<9.6){S(x,16,z,d>8.2?B.HAZ:B.DECK);if(d>8.2&&(x+z)%5===0)S(x,17,z,B.CRYO)}}       // hub ring
+ F(31,17,31,32,23,32,B.STEEL);F(31,19,31,32,20,32,B.CORE);S(31,24,31,B.BEAC);S(32,24,32,B.BEAC);S(29,17,33,B.CRATE);S(34,17,29,B.CRATE);S(34,17,30,B.CRATE);
+ for(let i=42;i<=49;i++)if(i!==45&&i!==46){S(i,16,31,B.STEEL);S(i,16,32,B.STEEL)}mod(50,15,28,8,5,8,B.LAMP);                            // broken trusses to four modules
+ for(let i=14;i<=21;i++)if(i!==17&&i!==18){const y=16+((21-i)>>1);S(i,y,31,B.STEEL);S(i,y,32,B.STEEL)}mod(6,19,28,8,5,8,B.CRYO);
+ for(let i=42;i<=48;i++)if(i!==44){const y=16-((i-41)>>1);S(31,y,i,B.STEEL);S(32,y,i,B.STEEL)}mod(28,11,49,8,5,9,B.LAMP);
+ for(let i=13;i<=21;i++)if(i<16||i>18){const y=16+((21-i)>>1)*2;S(31,y,i,B.STEEL);S(32,y,i,B.STEEL)}mod(28,24,4,8,5,8,B.CRYO);
+ for(const[x0,z0]of[[44,42],[12,12]]){F(x0,21,z0,x0+8,21,z0+4,B.ICE);F(x0,21,z0+2,x0+8,21,z0+2,B.STEEL);F(x0+4,21,z0,x0+4,21,z0+4,B.STEEL)}   // solar wings
+ for(const[a,b,c,r]of[[14,14,47,3.2],[50,24,50,2.6],[48,9,14,3],[20,26,18,2.2],[40,22,20,1.8],[18,8,36,2.4],[44,27,36,1.6],[24,12,46,1.7],[38,10,44,1.5]])blob(a,b,c,r,.55);
+ MAPS[6].mis=[{t:'reach',zh:'跳過斷裂的桁架，進入北側高處的艙段',pos:[32,25.5,8],r:3},{t:'mine',id:B.ORE,n:5,zh:'採集漂流岩塊上的低溫晶礦'},
+  {t:'core',n:3,zh:'回收各艙段裡的資料核心',pts:[[54.5,32.5,16.6],[10.5,32.5,20.6],[32.5,53.5,12.6]]},{t:'kill',n:14,zh:'擊墜來襲的敵人'}]}
+/* ---------- map 8: EMBER CALDERA — a cone with a lava lake, three lava rivers and pools at the foot ---------- */
+function genVolcano(S,F,rnd){const cx=34,cz=30,AN=[.35,1.9,4.4],HM=new Int32Array(WX*WZ);
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,dx=x+.5-cx,dz=z+.5-cz,r0=Math.hypot(dx,dz),r=r0*(1+.14*(fbm(u,v,5,3,801)-.5)),an=Math.atan2(dz,dx);
+  let H=r<5?19:r<7?24:r<21?Math.round(24-(r-7)*1.02):Math.round(9+3*fbm(u,v,4,4,802)),top=r<5?B.LAVA:r<23?B.BASALT:r<27+3*fbm(u,v,6,2,803)?B.ROCK:B.SNOW;
+  for(const a of AN){let d=an-a;d=Math.atan2(Math.sin(d),Math.cos(d));const w=Math.abs(d)*r0;if(r>=5&&r<25&&w<1.25){H-=1;top=B.LAVA}else if(r>=5&&r<25&&w<2.3&&top!==B.LAVA)top=B.BASALT;
+   const pd=Math.hypot(x+.5-cx-Math.cos(a)*26,z+.5-cz-Math.sin(a)*26);if(pd<3.4){H=Math.min(H,8);top=B.LAVA}else if(pd<4.6&&top!==B.LAVA)top=B.BASALT}
+  HM[x+z*WX]=H;wCol(x,z,H,top,top===B.SNOW?B.SOIL:B.BASALT,.72,top===B.SNOW)}
+ const hb=HM[10+52*WX];for(let z=48;z<=56;z++)for(let x=6;x<=14;x++){for(let y=hb+1;y<WY;y++)S(x,y,z,0);for(let y=hb-3;y<=hb;y++)if(!getB(x,y,z)||y===hb)S(x,y,z,y===hb?B.DECK:B.BASALT)}   // outpost pad
+ for(let i=6;i<=14;i++){S(i,hb,48,B.HAZ);S(i,hb,56,B.HAZ);S(6,hb,i+42,B.HAZ);S(14,hb,i+42,B.HAZ)}
+ F(7,hb+1,54,9,hb+3,56,B.CONC);F(8,hb+1,54,8,hb+2,55,0);S(7,hb+2,55,B.WIN);S(8,hb+3,55,B.LAMP);S(13,hb+1,49,B.CRATE);S(13,hb+1,50,B.CRATE);S(12,hb+1,49,B.CRATE);
+ for(const[a,b]of[[6,48],[14,48],[14,56]])wPost(S,F,a,b,3);
+ const rx=17,rz=46,ry=topY(rx,rz);for(const[a,b]of[[rx,rz],[rx+3,rz],[rx,rz+3],[rx+3,rz+3]])F(a,topY(a,b)+1,b,a,ry+9,b,B.STEEL);                   // geothermal rig
+ F(rx,ry+5,rz,rx+3,ry+5,rz+3,B.DECK);F(rx,ry+9,rz,rx+3,ry+9,rz+3,B.STEEL);S(rx+1,ry+10,rz+1,B.BEAC);S(rx+2,ry+6,rz+2,B.CRYO);
+ for(const[a,b]of[[44,44],[20,24],[46,14],[40,50],[14,34]])wPost(S,F,a,b,3,B.CRYO);
+ MAPS[7].mis=[{t:'reach',zh:'爬上火口邊緣，俯瞰岩漿湖',pos:[cx+Math.cos(2.4)*6,25.6,cz+Math.sin(2.4)*6],r:3},{t:'mine',id:B.IRON,n:4,zh:'往玄武岩層裡挖，採集鐵礦'},
+  {t:'core',n:3,zh:'回收岩漿池周圍的資料核心',pts:[[52.5,35.5],[rx+1.5,rz+1.5,ry+6.6],[30.5,11.5]]},{t:'kill',n:15,zh:'擊退來襲的敵人'}]}
+/* ---------- map 9: ABYSS STATION — seabed, domes with air inside, a wreck; the whole map is under water ---------- */
+function genAbyss(S,F,rnd){const HM=new Int32Array(WX*WZ),air=[];
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,dc=Math.hypot(x-31.5,z-31.5);let H=Math.round(6+7*fbm(u,v,3,4,901)+2.5*fbm(u,v,9,2,902));H=Math.round(lerp(H,10,sstep(15,9,dc)));
+  const top=fbm(u,v,7,3,903)>.6&&dc>11?B.ROCK:B.SILT;HM[x+z*WX]=H;wCol(x,z,H,top,top===B.SILT?B.SOIL:B.ROCK,.7,false)}
+ const dome=(cx,fy,cz,R)=>{for(let z=Math.floor(cz-R-1);z<=cz+R+1;z++)for(let x=Math.floor(cx-R-1);x<=cx+R+1;x++){if(Math.hypot(x+.5-cx,z+.5-cz)>=R+.5)continue;for(let y=fy-3;y<=fy;y++)S(x,y,z,y===fy?B.DECK:B.ROCK);
+    for(let y=fy+1;y<=fy+R+1;y++){const d=Math.hypot(x+.5-cx,y-fy-.5,z+.5-cz);if(d<R-.6)S(x,y,z,0);else if(d<R+.4)S(x,y,z,x%4===0||z%4===0?B.STEEL:y===fy+2?B.WIN:B.ICE)}}
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const px=Math.floor(cx+a*(R-.2)),pz=Math.floor(cz+b*(R-.2));for(let k=-1;k<=1;k++)for(let w=0;w<=1;w++)F(px+a*k+b*w,fy+1,pz+b*k+a*w,px+a*k+b*w,fy+2,pz+b*k+a*w,0)}   // open doorways: a field keeps the air in
+  S(Math.floor(cx),fy+Math.floor(R)-1,Math.floor(cz),B.LAMP);for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])S(Math.floor(cx+a*R*.45),fy+1,Math.floor(cz+b*R*.45),B.CRYO);air.push([cx,fy+.5,cz,R-.5])};
+ dome(32,10,32,8);const fa=HM[12+50*WX],fb=HM[52+14*WX];dome(12.5,fa,50.5,4.5);dome(52.5,fb,14.5,4.5);S(30,11,29,B.CRATE);S(34,11,29,B.CRATE);S(35,11,30,B.CRATE);
+ for(let k=2;k<=5;k++){let x=Math.round(lerp(32,12.5,k/6.2)),z=Math.round(lerp(32,50.5,k/6.2));wPost(S,F,x,z,2,B.CRYO);x=Math.round(lerp(32,52.5,k/6.2));z=Math.round(lerp(32,14.5,k/6.2));wPost(S,F,x,z,2,B.CRYO)}   // guide lights to the outposts
+ const sy=HM[49+46*WX];for(let z=44;z<=49;z++)for(let y=sy+1;y<=sy+5;y++)for(let x=42;x<=57;x++){const ex=x===42||x===57,ey=y===sy+1||y===sy+5,ez=z===44||z===49,n=(ex?1:0)+(ey?1:0)+(ez?1:0);      // wreck
+   S(x,y,z,!n?0:y===sy+5?B.DECK:n>=2||x%5===0?B.STEEL:y===sy+3?B.HAZ:B.STEEL)}
+ F(46,sy+2,44,48,sy+4,44,0);F(53,sy+5,46,54,sy+5,47,0);F(42,sy+2,46,42,sy+3,47,0);F(50,sy+6,46,50,sy+10,46,B.STEEL);S(50,sy+11,46,B.BEAC);S(44,sy+2,48,B.CRATE);S(45,sy+2,48,B.CRATE);S(55,sy+4,45,B.CRYO);air.push([49.5,sy+3.5,46.5,2.7]);
+ let p=0;for(let t=0;t<600&&p<80;t++){const x=2+((rnd()*60)|0),z=2+((rnd()*60)|0),ty=topY(x,z),id=getB(x,ty,z);if(Math.hypot(x-31.5,z-31.5)<11)continue;
+  if(id===B.SILT){const hh=2+((rnd()*4)|0);F(x,ty+1,z,x,ty+hh,z,B.NDL);p++}else if(id===B.ROCK){F(x,ty+1,z,x,ty+1+((rnd()*2)|0),z,B.ORE);p++}}               // kelp stalks and glowing crystals
+ MAPS[8].air=air;
+ MAPS[8].mis=[{t:'reach',zh:'游到沉船的甲板上',pos:[50,sy+7.5,47],r:3.5},{t:'mine',id:B.ORE,n:5,zh:'採集海床岩石上的發光晶礦'},
+  {t:'core',n:3,zh:'回收前哨與沉船裡的資料核心',pts:[[12.5,51.5,fa+1.6],[52.5,15.5,fb+1.6],[45.5,46.5,sy+2.7]]},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
 MAPS[0].mis=[{t:'core',n:3,zh:'回收 3 個資料核心',pts:[[24.5,25.5,GY+2.3],[41.5,41.5],[47.5,15.5]]},{t:'mine',id:B.ORE,n:3,zh:'向下挖掘，採集低溫晶礦'},
  {t:'reach',zh:'築路登上通訊塔頂平台',pos:[23.5,GY+17,40.5],r:2.4},{t:'kill',n:12,zh:'擊墜來襲的敵人'}];
 
@@ -1031,7 +1116,7 @@ function meshChunk(c){let nv=0,ni=0;const x0=c.cx*16,z0=c.cz*16,ao=[0,0,0,0];
  for(let z=z0;z<z0+16;z++)for(let y=0;y<WY;y++)for(let x=x0;x<x0+16;x++){const id=vox[IX(x,y,z)];if(!id)continue;const d=BL[id];
   for(let f=0;f<6;f++){const n=FN[f],ax=x+n[0],ay=y+n[1],az=z+n[2];
    if(ay<0||ax<0||az<0||ax>=WX||az>=WZ)continue;if(ay<WY&&vox[IX(ax,ay,az)])continue;
-   let layer=f===2?d.t:f===3?d.b:d.s;if(f===2&&d.d>=0&&(ay>=WY||sky[IX(ax,ay,az)]===15))layer=d.d;
+   let layer=f===2?d.t:f===3?d.b:d.s;if(f===2&&d.d>=0&&!MAPS[mapI].dry&&(ay>=WY||sky[IX(ax,ay,az)]===15))layer=d.d;
    const a=FA[f],b=FB[f],base=nv>>3;if(nv+32>MV.length||ni+6>MI.length)break;
    for(let k=0;k<4;k++){const i=CI[k],j=CJ[k],si=2*i-1,sj=2*j-1;
     const s1=occl(ax+a[0]*si,ay+a[1]*si,az+a[2]*si),s2=occl(ax+b[0]*sj,ay+b[1]*sj,az+b[2]*sj),cr=occl(ax+a[0]*si+b[0]*sj,ay+a[1]*si+b[1]*sj,az+a[2]*si+b[2]*sj);
@@ -1262,13 +1347,15 @@ function envMix(){const t=dayT%1;let i=0;while(i<DAYK.length-2&&t>=DAYK[i+1][1])
  for(const f in a)o[f]=typeof a[f]==='number'?lerp(a[f],b[f],k):a[f].map((v,j)=>lerp(v,b[f][j],k));return o}
 function applyEnv(){if(SET.env!=='cycle'&&!ENVS[SET.env])SET.env='dusk';envUse(SET.env==='cycle'?envMix():ENVS[SET.env]);R.skyDirty=true}
 function envUse(e){for(let i=0;i<3;i++){SUNC[i]=e.sun[i];AMBS[i]=e.ambS[i];AMBG[i]=e.ambG[i];FOGC[i]=e.fog[i];ENV.skyK[i]=e.skyK[i];ENV.disc[i]=e.disc[i]}
- ENV.fogD=e.fogD*SET.fogK;R.exp=e.exp;ENV.aur=e.aur*SET.aurK;ENV.glow=e.glow;ENV.star=e.star;ENV.snow=e.snow*SET.snow;ENV.wind=e.wind}
+ ENV.fogD=e.fogD*SET.fogK;R.exp=e.exp;ENV.aur=e.aur*SET.aurK;ENV.glow=e.glow;ENV.star=e.star;ENV.snow=e.snow*SET.snow;ENV.wind=e.wind;
+ const L=MAPS[mapI].look;if(L){for(let i=0;i<3;i++){if(L.fog)FOGC[i]=lerp(FOGC[i],L.fog[i],.8);if(L.skyK)ENV.skyK[i]=L.skyK[i];if(L.disc)ENV.disc[i]=L.disc[i]}
+  if(L.fogK!==undefined)ENV.fogD*=L.fogK;for(const f of['snow','aur','star','glow'])if(L[f]!==undefined)ENV[f]*=L[f]}}
 const PROF={best:[0,0,0],clear:[0,0,0],kills:0,runs:0,xp:0};
 // service rank: experience comes from score, is kept between runs, and adds a little starting iron
 const RANKS=['新兵','哨兵','工兵','遊騎兵','守望者','指揮官'],lvl=()=>Math.min(30,1+Math.floor(Math.sqrt((PROF.xp|0)/120))),rankN=()=>RANKS[Math.min(RANKS.length-1,((lvl()-1)/5)|0)];
 try{const q=JSON.parse(localStorage.getItem('ko_prof')||'null');if(q&&q.best)Object.assign(PROF,q)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem('ko_prof',JSON.stringify(PROF))}catch(e){}};
-const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4'];
+const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4','ko_world5','ko_world6','ko_world7','ko_world8'];
 // the run is saved automatically every time a wave is cleared
 function saveRun(){if(mode!=='defend'||NET.on)return;try{const c=WS[WPN.cur];c.mag=WPN.mag;c.res=WPN.res;
  localStorage.setItem('ko_run',JSON.stringify({v:1,map:mapI,G:{wave:G.wave,score:G.score,kills:G.kills,time:G.time,endless:G.endless,shots:G.shots,hits:G.hits,mined:G.mined,placed:G.placed,diff:G.diff},
@@ -1290,7 +1377,7 @@ const saveSet=()=>{try{localStorage.setItem('ko_set',JSON.stringify(SET))}catch(
 const TC={on:false,fx:0,fy:0,sprint:false,jid:-1,jx:0,jy:0,lid:-1,lx:0,ly:0};
 let state='load',mode='defend',palOpen=false,locked=false,showDbg=false;
 const keys={};let mdx=0,mdy=0;const mb=[false,false,false];
-const P={x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0};
+const P={x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0};
 const WPN={mag:30,res:150,gren:4,cool:0,reload:0,kick:0,ads:0,swap:0,heat:0,gcool:0,swayX:0,swayY:0,swing:0,flash:0};
 const HOT=[0,B.CONC,B.STEEL,B.LAMP,B.WIN,B.CRATE,B.SNOW,B.ROCK,B.ICE];let sel=0,lastBlk=1;
 const INV=new Int32Array(BL.length);
@@ -1429,15 +1516,16 @@ function moveAxis(ax,d){const n=Math.ceil(Math.abs(d)/.35)||1,st=d/n;
  for(let i=0;i<n;i++){if(ax===0){const nx=P.x+st;if(collides(nx,P.y,P.z)){P.x=st>0?Math.floor(nx+.3)-.3001:Math.floor(nx-.3)+1.3001;P.vx=0;return}P.x=nx}
   else if(ax===2){const nz2=P.z+st;if(collides(P.x,P.y,nz2)){P.z=st>0?Math.floor(nz2+.3)-.3001:Math.floor(nz2-.3)+1.3001;P.vz=0;return}P.z=nz2}
   else{const ny=P.y+st;if(collides(P.x,ny,P.z)){if(st<0){P.y=Math.floor(ny)+1;if(P.vy<-9){SFX.land(-P.vy);P.land=Math.min(1,-P.vy/16);if(P.vy<-17.5)hurtPlayer((-P.vy-17.5)*4.5,true)}P.ground=true}else P.y=Math.floor(ny+1.79)-1.7901;P.vy=0;return}P.y=ny}}}
-function updPlayer(dt){const s=SET.sens*.0022*lerp(1,.55,WPN.ads);P.yaw-=mdx*s;P.pitch=clamp(P.pitch-mdy*s*(SET.invY?-1:1),-1.54,1.54);
+function updPlayer(dt){const M=MAPS[mapI],wt=P.wet=!!M.water&&!inAir(P.x,P.y+1,P.z),s=SET.sens*.0022*lerp(1,.55,WPN.ads);P.yaw-=mdx*s;P.pitch=clamp(P.pitch-mdy*s*(SET.invY?-1:1),-1.54,1.54);
  WPN.swayX=lerp(WPN.swayX,clamp(mdx*.0025,-.06,.06),Math.min(1,dt*9));WPN.swayY=lerp(WPN.swayY,clamp(mdy*.0025,-.06,.06),Math.min(1,dt*9));mdx=mdy=0;
  const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+TC.fy,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+TC.fx,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  let wx=-sy*f+cy*r,wz=-cy*f-sy*r;const wl=Math.hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- const sprint=(keys.ShiftLeft||keys.ShiftRight||TC.sprint)&&f>.5&&WPN.ads<.3,sp=(WPN.ads>.5?2.7:sprint?7.1:4.7)*(P.fly?1.6:1);P.sprint=sprint&&wl>0;
- const k=Math.min(1,dt*(P.ground||P.fly?13:2.4));P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;
+ const sprint=(keys.ShiftLeft||keys.ShiftRight||TC.sprint)&&f>.5&&WPN.ads<.3,sp=(WPN.ads>.5?2.7:sprint?7.1:4.7)*(P.fly?1.6:wt?.72:1);P.sprint=sprint&&wl>0;
+ const k=Math.min(1,dt*(P.ground||P.fly?13:wt?5:2.4));P.vx+=(wx*sp-P.vx)*k;P.vz+=(wz*sp-P.vz)*k;
  if(P.fly)P.vy+=(((keys.Space?1:0)-(keys.KeyC?1:0))*6.5-P.vy)*Math.min(1,dt*10);   // free-build flight: hover, Space up, C down
+ else if(wt){const up=(keys.Space?1:0)-(keys.KeyC?1:0);P.vy+=((up?up*3.4:-1.1)-P.vy)*Math.min(1,dt*4);if(P.ground&&keys.Space){P.vy=4.2;P.ground=false}}   // under water: slow sink, Space rises, C dives
  else{if(P.ground&&keys.Space){P.vy=7.5;P.ground=false;SFX.jump()}
-  P.vy=Math.max(P.vy-22*dt,-45)}
+  P.vy=Math.max(P.vy-22*(M.grav||1)*dt,-45)}
  if(GR.on){const gx=GR.x-P.x,gy=GR.y-P.y-1,gz=GR.z-P.z,gd=Math.hypot(gx,gy,gz);GR.t+=dt;                       // grapple: reel toward the anchor; Space lets go with a hop
   if(gd<1.9||GR.t>2.4||keys.Space&&GR.t>.25){GR.on=false;if(keys.Space)P.vy=Math.max(P.vy,6)}
   else{const a=46*dt/gd;P.vx+=gx*a;P.vy+=gy*a+20*dt;P.vz+=gz*a;const v=Math.hypot(P.vx,P.vy,P.vz);if(v>17){P.vx*=17/v;P.vy*=17/v;P.vz*=17/v}P.ground=false}}
@@ -1446,6 +1534,9 @@ function updPlayer(dt){const s=SET.sens*.0022*lerp(1,.55,WPN.ads);P.yaw-=mdx*s;P
  const hs=Math.hypot(P.vx,P.vz);TU.mv+=hs*dt;if(P.ground&&hs>.5){P.stepD+=hs*dt;P.bob+=hs*dt*1.7;if(P.stepD>(sprint?2.3:1.9)){P.stepD=0;SFX.step()}}
  P.land=Math.max(0,P.land-dt*4);
  if(G.time-P.hurtT>4.5&&P.sh<shMax())P.sh=Math.min(shMax(),P.sh+13*dt);
+ if(M.water&&mode==='defend'){if(wt){P.o2=Math.max(0,P.o2-dt*100/75);if(P.o2<=0){P.o2T+=dt;if(P.o2T>1){P.o2T=0;hurtPlayer(6,true);say('','氧氣耗盡 · 回到穹頂或沉船補充',1.2)}}}else P.o2=Math.min(100,P.o2+dt*45)}
+ if(wt&&rand()<dt*3)part(CAM.eye[0]+(rand()-.5)*.4,CAM.eye[1]-.25,CAM.eye[2]+(rand()-.5)*.4,(rand()-.5)*.3,.9,(rand()-.5)*.3,1.8,.025,.05,.5,.85,.95,.5,1,-1.2,1);
+ {const bx=Math.floor(P.x),bz=Math.floor(P.z);if(getB(bx,Math.floor(P.y-.2),bz)===B.LAVA||getB(bx,Math.floor(P.y+.3),bz)===B.LAVA){P.burn-=dt;if(P.burn<=0){P.burn=.4;hurtPlayer(7,true);fxSparks(P.x,P.y+.2,P.z,6,3,9,3,.5)}}else P.burn=0}
  if(P.y<-5){P.y=WY;P.vy=0}if(MAPS[mapI].sky&&P.y<1.02&&state==='play'&&!P.dead)voidFall()}
 function hurtPlayer(d,self,sx,sz){if(P.dead||mode==='free'||G.time<P.invT)return;if(sx!==undefined&&Math.hypot(sx-P.x,sz-P.z)>.3){dirYaw=Math.atan2(-(sx-P.x),-(sz-P.z));dirT=1}P.hurtT=G.time;dmgA=Math.min(1,dmgA+d/35+.25);shake=Math.max(shake,.35);
  if(P.sh>0){const a=Math.min(P.sh,d);P.sh-=a;d-=a;if(d<=0){SFX.shield();return}}
@@ -1598,7 +1689,8 @@ function updCrawler(d,dt,dx,dz,dist,T){const hw=.42,h=.8,hl=Math.hypot(dx,dz)||.
  else d.stuck=Math.max(0,d.stuck-dt*2);
  if(fy<-4){fy=WY;d.vy=0}d.y=fy+.4;
  let dyaw=Math.atan2(-dx,-dz)-d.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));d.yaw+=dyaw*Math.min(1,dt*7);
- d.bite-=dt;if(dist<1.75&&d.bite<=0&&!T.dead){d.bite=.9;d.flash=.8;hurtAt(T,11,d.x,d.z);nz(.3,.12,'bandpass',600,1800,2);fxSparks(d.x+wx*.6,d.y+.3,d.z+wz*.6,5,3,2,8,5)}}
+ d.bite-=dt;if(dist<1.75&&d.bite<=0&&!T.dead){d.bite=.9;d.flash=.8;hurtAt(T,11,d.x,d.z);nz(.3,.12,'bandpass',600,1800,2);fxSparks(d.x+wx*.6,d.y+.3,d.z+wz*.6,5,3,2,8,5)}
+ if(getB(Math.floor(d.x),Math.floor(d.y-.6),Math.floor(d.z))===B.LAVA){d.burn=(d.burn||0)-dt;if(d.burn<=0){d.burn=.5;NET.src='';hurtDrone(d,12,d.x,d.y,d.z,true);NET.src=null}}}
 function updDrones(dt){let near=99;
  for(const d of drones.slice()){d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6);const T=NET.host?nearP(d):P,px=T.x,py=T.y+1.3,pz=T.z;
   const dx=px-d.x,dy=py-d.y,dz=pz-d.z,dist=Math.hypot(dx,dy,dz)||.01,t=d.type;near=Math.min(near,dist);
@@ -1761,6 +1853,7 @@ drawScene=function(pass){
   {const mp=misPos();if(mp){beam(mp[0],mp[1]-1,mp[2],mp[0],mp[1]+26,mp[2],.16,1.4,1,.22,0);sprite(mp[0],mp[1],mp[2],.7,1.2,.9,.2,0,0)}}
   for(const p of picks){const c=PCOL[p.type];sprite(p.x,p.y,p.z,.5,c[0]*.4,c[1]*.4,c[2]*.4,0,0)}
   for(const n of nades)sprite(n.x,n.y,n.z,.3,3,1.4,.3,0,0);
+  for(const b of ER.l){const h=b.t*13;sprite(b.x,b.y+.15,b.z,1.1+.4*Math.sin(G.time*14),3.2,.5,.1,0,0);sprite(b.x,b.y+h,b.z,.7,6,2.2,.4,0,0);beam(b.x,b.y,b.z,b.x,b.y+h,b.z,.03,2,.5,.1,0)}
   if(GR.on){const e=CAM.eye,r=CAM.r,u=CAM.u,f=CAM.f;beam(e[0]+r[0]*.25-u[0]*.25+f[0]*.4,e[1]+r[1]*.25-u[1]*.25+f[1]*.4,e[2]+r[2]*.25-u[2]*.25+f[2]*.4,GR.x,GR.y,GR.z,.02,1.2,1.6,1.8,0);sprite(GR.x,GR.y,GR.z,.2,2,3,3.5,0,0)}}};
 
 /* ---------- HUD ---------- */
@@ -1781,7 +1874,7 @@ const WICON=[];
 const ICON={};
 function buildHUD(){for(let i=1;i<BL.length;i++)ICON[i]=blockIcon(i,64);for(let k=0;k<WD.length;k++)WICON[k]=wIcon(k,64);ICON[0]=WICON[0];
  const h=$('hot');h.innerHTML='';for(let i=0;i<HOT.length;i++){const d=document.createElement('div');d.className='sl';d.innerHTML='<s>'+(i+1)+'</s><u></u>';const c=document.createElement('canvas');c.width=c.height=64;d.prepend(c);d.addEventListener('touchstart',e=>{e.preventDefault();if(state==='play'&&!palOpen){if(i===0&&sel===0)cycleWeapon();else setSel(i)}},{passive:false});h.appendChild(d)}
- const pg=$('palg');pg.innerHTML='';for(let i=1;i<BL.length;i++){if(i===B.BED||i===B.CORE)continue;const d=document.createElement('div');d.className='pi';d.dataset.id=i;const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(ICON[i],0,0);
+ const pg=$('palg');pg.innerHTML='';for(let i=1;i<BL.length;i++){if(i===B.BED||i===B.CORE||i===B.LAVA)continue;const d=document.createElement('div');d.className='pi';d.dataset.id=i;const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(ICON[i],0,0);
   d.appendChild(c);d.insertAdjacentHTML('beforeend','<span>'+BL[i].zh+'</span><u></u>');d.onclick=()=>{if(sel===0)setSel(lastBlk);HOT[sel]=i;togglePal(false);hudHot();SFX.ui()};pg.appendChild(d)}
  {const c=$('cmp');for(let i=0;i<15;i++){const e=document.createElement('b');e.textContent=i<4?'NESW'[i]:i===4?'◆':'▾';if(i===4)e.className='o';if(i>4)e.className='e';c.appendChild(e);CMP.push(e)}}
  hudHot()}
@@ -1822,7 +1915,8 @@ function hud(dt){if(state==='menu'||state==='load')return;
  {const rv=NET.on&&!P.dead&&RV.q;let h='';if(P.dead&&NET.on&&state!=='end')h='<b>你倒下了</b> · 隊友可靠近救援 · '+Math.max(0,Math.ceil(P.resp))+' 秒後自動重新部署';
   else if(rv)h=(TC.on?'按住「救援」':'按住 <b>V</b>')+' 救起 <b>'+esc(rv.name)+'</b>';else h=tutText(dt);
   setT('hint',h);$('hint').style.display=h?'block':'none';$('tRev').style.display=rv?'flex':'none';
-  $('tUndo').classList.toggle('off',sel===0);$('tFly').classList.toggle('off',mode!=='free');$('tFly').classList.toggle('on',!!P.fly);$('tDown').style.display=P.fly?'flex':'none'}
+  $('tUndo').classList.toggle('off',sel===0);$('tFly').classList.toggle('off',mode!=='free');$('tFly').classList.toggle('on',!!P.fly);$('tDown').style.display=P.fly||P.wet?'flex':'none';
+  setT('o2',MAPS[mapI].water&&mode==='defend'?'氧氣 O₂ <b>'+Math.ceil(P.o2)+'%</b>'+(P.wet?'':' · 補充中'):'');$('o2').classList.toggle('low',P.o2<25)}
  setT('tip',SET.tut&&!hc.hint&&G.time<25?(TC.on?'左側拖曳移動 · 右側拖曳視角 · 搖桿推到底衝刺':'<b>E</b> 製造機 · <b>F</b> 換武器 · <b>Q</b> 武器/方塊 · <b>G</b> 榴彈'):'')}
 
 /* ---------- menus & state ---------- */
@@ -1832,13 +1926,13 @@ function setState(s){state=s;if(s!=='play'){mb[0]=mb[2]=false;keys.Space=keys.Ke
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function togglePal(on){palOpen=on;$('pal').classList.toggle('hide',!on);if(on){fabRender();hudHot();mb[0]=mb[2]=false;if(document.pointerLockElement)document.exitPointerLock()}else lock()}
 function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.length=dlights.length=tracers.length=0;
- {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0})}
+ {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0})}
  Object.assign(WPN,{mag:30,res:SET.ammo,gren:SET.gren,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0,cur:0,ch:0,hot:false,relT:1.65,bt:0});
- for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky)U.hook=1;
+ for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;ER.l.length=0;ER.t=30;
  Object.assign(G,{wave:0,phase:'inter',timer:9,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,bank:0,banked:0,xpB:0,xpG:0,sq:1,diff:SET.diff});GR.on=false;UNDO.length=0;PINGS.length=0;ST.clear();RV.t=0;RV.q=null;
  INV.fill(0);{const k=SET.blk;INV[B.CONC]=Math.round(24*k);INV[B.STEEL]=Math.round(12*k);INV[B.LAMP]=Math.round(4*k);INV[B.WIN]=Math.round(4*k);INV[B.CRATE]=Math.round(6*k);MAT[0]=Math.round(4*k)+Math.min(10,lvl()-1);MAT[1]=Math.round(2*k);MAT[2]=0}sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
  for(const k in keys)keys[k]=false;mb[0]=mb[1]=mb[2]=false}
-function startGame(m){if(isClient())return;if(NET.on&&m!=='defend')netClose();mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();P.y=topY(P.x,P.z)+1;misStart();
+function startGame(m){if(isClient())return;if(NET.on&&m!=='defend')netClose();mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();P.y=spawnY();misStart();
  let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
  setState('play');hudHot();lock();if(NET.host)for(const q of NET.peers.values())sendInit(q.id);
  if(TC.on){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const q=f.call(d);if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
@@ -1886,7 +1980,7 @@ addEventListener('mousemove',e=>{if(locked&&state==='play'){mdx+=e.movementX;mdy
 addEventListener('wheel',e=>{if(state==='play'&&!palOpen)setSel(sel+(e.deltaY>0?1:-1))},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked&&state==='play'&&!palOpen)setState('pause')});
-$('mPrev').onclick=()=>setMap(mapI-1);$('mNext').onclick=()=>setMap(mapI+1);
+$('mPrev').onclick=()=>setMap(mapI-1);$('mNext').onclick=()=>setMap(mapI+1);$('mgrid').addEventListener('click',e=>{const m=e.target.dataset.m;if(m!==undefined&&+m!==mapI)setMap(+m)});
 $('bCont').onclick=()=>loadRun();
 $('bDef').onclick=()=>startGame('defend');$('bFree').onclick=()=>startGame('free');
 $('bSet').onclick=$('bSet2').onclick=()=>{openSet(true);SFX.ui()};$('bSetOk').onclick=()=>{openSet(false);saveSet()};
@@ -1959,7 +2053,7 @@ function applyG(g){G.wave=g[0];G.phase=g[1]?'fight':'inter';G.timer=g[2];G.score
 function sendInit(id){const pl=[[NET.id,NET.name]];for(const q of NET.peers.values())pl.push([q.id,q.name]);hsend(id,{t:'init',map:mapI,world:encWorld(),g:gArr(),M:[MIS.i,MIS.p,MIS.done],pl})}
 function netInit(m){if(!MAPS[m.map])return;const re=NET.rj>0&&NET.on&&m.map===mapI&&mode==='defend';NET.rj=0;let t=0;
  if(re){if(!decWorld(m.world)){netLost('地圖資料無法讀取。');return}refreshWorld();drones.length=bolts.length=picks.length=0}   // rejoin after a dropped connection: keep position, weapons and inventory
- else{mapI=m.map;SET.map=mapI;genWorld(mapI);setMap(mapI,true);mode='defend';resetRun();decWorld(m.world);refreshWorld();P.x+=((NET.id-1)%4)*1.3;P.y=topY(P.x,P.z)+1}
+ else{mapI=m.map;SET.map=mapI;genWorld(mapI);setMap(mapI,true);mode='defend';resetRun();decWorld(m.world);refreshWorld();P.x+=((NET.id-1)%4)*1.3;P.y=spawnY()}
  while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
  MIS.list=MAPS[mapI].mis||[];MIS.i=m.M[0]|0;MIS.p=m.M[1]|0;MIS.done=m.M[2]|0;applyG(m.g);NET.peers.clear();for(const r of m.pl||[])if(r[0]!==NET.id)peer(r[0]).name=String(r[1]);
  if(re){say('已重新連線','RECONNECTED',2.2);return}
@@ -2004,6 +2098,7 @@ function netMsg(from,m){const t=m.t;
  else if(t==='gr')grantPick(m.y);
  else if(t==='rv')revived(m.n);
  else if(t==='bl'&&Array.isArray(m.a)&&Array.isArray(m.b)){const d=drones.find(o=>o.id===m.i);if(d){d.x=d.tx=m.b[0];d.y=d.ty=m.b[1];d.z=d.tz=m.b[2]}blinkFx(m.a[0],m.a[1],m.a[2],m.b[0],m.b[1],m.b[2])}
+ else if(t==='er'&&Array.isArray(m.l)){for(const b of m.l.slice(0,12))if(Array.isArray(b))ER.l.push({x:+b[0],y:+b[1],z:+b[2],t:+b[3]});say('火山噴發','熔岩彈落下 · 離開紅色標記',2.6)}
  else if(t==='lz'&&Array.isArray(m.a)&&Array.isArray(m.b))lanceFx(m.a[0],m.a[1],m.a[2],m.b[0],m.b[1],m.b[2]);
  else if(t==='pg'){const b=m.p;if(Array.isArray(b))addPing(+b[0],+b[1],+b[2],m.k,m.n)}
  else if(t==='say')say(m.a,m.b,m.d);
@@ -2024,7 +2119,7 @@ function netTick(dt){const k=Math.min(1,dt*12);for(const q of NET.peers.values()
 function netClient(dt){const k=Math.min(1,dt*12);for(const d of drones){d.x+=(d.tx-d.x)*k;d.y+=(d.ty-d.y)*k;d.z+=(d.tz-d.z)*k;let a=d.tyaw-d.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));d.yaw+=a*k;d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6)}
  for(const q of picks){q.t+=dt;if(!q.cl&&!P.dead&&Math.hypot(P.x-q.x,P.y+.9-q.y,P.z-q.z)<(q.fixed?1.5:1.3)){q.cl=1;csend({t:'g',i:q.id})}}
  if(AU.hg)AU.hg.gain.value=lerp(AU.hg.gain.value,drones.length?.04:0,.1)}
-function respawn(){const sp=MAPS[mapI].spawn;P.x=sp[0]+((NET.id-1)%4)*1.3;P.z=sp[1];P.y=topY(P.x,P.z)+1;P.vx=P.vy=P.vz=0;P.hp=Math.round(hpMax()*.6);P.sh=0;P.dead=false;P.invT=G.time+2;CAM.roll=0;say('重新部署','REDEPLOYED',1.6)}
+function respawn(){const sp=MAPS[mapI].spawn;P.x=sp[0]+((NET.id-1)%4)*1.3;P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;P.hp=Math.round(hpMax()*.6);P.sh=0;P.dead=false;P.invT=G.time+2;CAM.roll=0;say('重新部署','REDEPLOYED',1.6)}
 function drawPeers(){for(const q of NET.peers.values()){if(q.dead){M4.trs(MM,q.x,q.y+.3,q.z,q.yaw,-1.5,0,1);drawProp(MESH.avatar,MM,CAM.vp,ONE3,DOWNC,.15+.15*Math.sin(G.time*5));continue}M4.trs(MM,q.x,q.y,q.z,q.yaw,0,0,1);drawProp(MESH.avatar,MM,CAM.vp,ONE3,PTINT[q.id%4],0);
   if(!q.sel){const sy=Math.sin(q.yaw),cy=Math.cos(q.yaw);M4.trs(MM,q.x+cy*.24-sy*.42,q.y+1.2,q.z-sy*.24-cy*.42,q.yaw,q.pitch,0,1.15);drawProp(MESH['w'+(q.cur|0)]||MESH.w0,MM,CAM.vp,ONE3,ONE3,0)}}}
 function relayUrl(){let u=(SET.relay||RELAY||'').trim();if(!u)return'';u=u.replace(/^http/i,'ws').replace(/\/+$/,'');if(!/^wss?:\/\//i.test(u))u='wss://'+u;return u}
@@ -2090,8 +2185,16 @@ function setFly(on){if(mode!=='free'||state!=='play')return;P.fly=on;P.vy=0;say(
 function blinkFx(ax,ay,az,bx,by,bz){fxPuff(ax,ay,az,8,.5,.7,.4,1.2,.6,.6);fxPuff(bx,by,bz,8,.5,.7,.4,1.2,.6,.6);dlight(bx,by,bz,5,2.5,8,6,.2);const a=at3(bx,by,bz,50);tn(.3*a[0],.18,'sine',300,1500,a[1])}
 function lanceFx(ax,ay,az,bx,by,bz){tracers.push({a:[ax,ay,az],b:[bx,by,bz],t:0,c:[9,1.2,.8],w:.06,life:.3,full:1});dlight(bx,by,bz,8,1.5,1,6,.15);fxSparks(bx,by,bz,10,5,9,2,1);
  const a=at3(ax,ay,az,80),v=Math.max(a[0],.15);tn(.5*v,.25,'sawtooth',1900,140,a[1]);nz(.3*v,.2,'highpass',3000,900,.8,a[1])}
+const spawnY=()=>{const sp=MAPS[mapI].spawn;return sp[3]!==undefined?sp[3]:topY(P.x,P.z)+1};   // maps with a roof over the start give the height explicitly
+const inAir=(x,y,z)=>{const a=MAPS[mapI].air;if(a)for(const b of a)if(Math.hypot(x-b[0],y-b[1],z-b[2])<b[3])return true;return false};
+// volcano: while a wave is being fought the host schedules lava bombs; every landing point is marked for a few seconds first
+const ER={t:30,l:[]};
+function erupt(dt){if(mode==='defend'&&G.phase==='fight'&&!isClient()){ER.t-=dt;if(ER.t<=0){ER.t=28+rand()*14;const tg=[P,...NET.peers.values()].filter(q=>!q.dead),l=[];
+   for(let k=0;k<4+G.sq;k++){const q=tg[k%Math.max(1,tg.length)]||P,a=rand()*TAU,rr=k<tg.length?2+rand()*3:5+rand()*9,x=clamp(q.x+Math.cos(a)*rr,2,61),z=clamp(q.z+Math.sin(a)*rr,2,61);l.push([r2(x),topY(x,z)+1,r2(z),r2(2.6+k*.35)])}
+   for(const b of l)ER.l.push({x:b[0],y:b[1],z:b[2],t:b[3]});if(NET.host)hsend(0,{t:'er',l});sayAll('火山噴發','熔岩彈落下 · 離開紅色標記',2.6);SFX.boom(P.x,P.y+30,P.z)}}
+ for(let i=ER.l.length-1;i>=0;i--){const b=ER.l[i];b.t-=dt;if(b.t<=0){ER.l.splice(i,1);if(!isClient())explode(b.x,b.y,b.z,2.4,34,1,.4,.08,false)}}}
 // sky map: the level floor is the void. Falling to it costs health and puts the player back on the home island
-function voidFall(){const sp=MAPS[mapI].spawn;GR.on=false;P.x=sp[0];P.z=sp[1];P.y=topY(P.x,P.z)+1;P.vx=P.vy=P.vz=0;let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
+function voidFall(){const sp=MAPS[mapI].spawn;GR.on=false;P.x=sp[0];P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
  if(mode==='defend'){hurtPlayer(35,true);say('','墜入雲海 · 已拉回主島 · −35 生命',1.8)}else say('','墜入雲海 · 已拉回主島',1.4)}
 // grapple: X fires a line at the block under the crosshair and reels the player toward it
 const GR={on:false,x:0,y:0,z:0,t:0,cd:0};
@@ -2133,12 +2236,12 @@ function update(dt){G.time+=dt;const down=P.dead&&NET.on;if(down){P.resp-=dt;if(
  if(down){CAM.eye[1]=P.y+.45;CAM.roll=.4}
  CAM.fov=lerp(lerp(SET.fov,SET.fov+7,P.sprint?1:0),SET.fov*.62,WPN.ads);updateCam();
  if(!down)updTools(dt);if(NET.on)updRevive(dt);else RV.q=null;if(isClient())netClient(dt);else{updDrones(dt);updPicks(dt);updTurrets(dt);waveTick(dt);misTick()}
- updBolts(dt);updNades(dt);if(NET.on)netTick(dt);
+ updBolts(dt);updNades(dt);if(MAPS[mapI].lava)erupt(dt);if(NET.on)netTick(dt);
  if(mode==='free'&&saveDirty){saveT+=dt;if(saveT>4){saveT=0;saveDirty=false;saveWorld()}}}
 function menuCam(t){const c=MAPS[mapI].cam,a=t*.035+.9,ex=31.5+Math.cos(a)*c[3],ez=31.5+Math.sin(a)*c[3],ey=c[4]+Math.sin(t*.05)*1.5,dx=c[0]-ex,dy=c[1]-ey,dz=c[2]-ez,l=Math.hypot(dx,dy,dz);
  CAM.eye[0]=ex;CAM.eye[1]=ey;CAM.eye[2]=ez;CAM.yaw=Math.atan2(-dx,-dz);CAM.pitch=Math.asin(dy/l);CAM.roll=0;CAM.fov=62}
-function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';$('mDesc').textContent=m.desc;
- if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
+function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';$('mDesc').textContent=m.desc;$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
+ applyEnv();if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
 function frame(ts){requestAnimationFrame(frame);tickF(ts)}
 function tickF(ts){const t=ts/1000,raw=t-lastT;lastT=t;const dt=clamp(raw,.001,.05);
  if(raw>0&&raw<.5)autoScale(raw*1000);
