@@ -623,12 +623,16 @@ const MAPS=[
  // press = [x,z,phase] stamping presses · lift = staged elevator platform · storm = whiteouts · tw = weather towers [x,y,z] (set by the generator)
  {zh:'鑄造廠',en:'FOUNDRY',desc:'熔爐廠區：一圈輸送帶繞場運轉，會把人、補給和霜爬蟲一起帶走。帶上有四台沖壓機，落下前地面會亮紅光，被壓到的不管敵我都重傷。中央是岩漿池。',spawn:[14.5,31.5,-1.5708],cam:[32,GY+6,32,28,GY+18],press:[[22,22,0],[40,22,1.75],[40,41,3.5],[22,41,5.25]],look:{fog:[.06,.035,.02],fogK:1.3,snow:.3}},
  {zh:'軌道電梯',en:'SKYHOOK ANCHOR',desc:'巨型纜索的基座。第 2、4 波清完後，中央平台會帶著所有人上升一段：地面、雲層、高空，越高重力越低。從高處掉下去會被拉回平台並扣血。',spawn:[28.5,34.5,0],cam:[32,22,32,30,30],lift:true,hook:1},
- {zh:'白矇天稜線',en:'WHITEOUT RIDGE',desc:'暴風雪中的山脊。戰鬥中每隔一陣子會來一波白矇天，能見度驟降。稜線上有三座氣象塔，站到塔底的核心旁就能啟動，塔周圍的視野會清楚得多。',spawn:[10.5,45.5,-1.5708],cam:[32,24,32,30,30],storm:true,look:{fogK:1.5,snow:1.7}}];
+ {zh:'白矇天稜線',en:'WHITEOUT RIDGE',desc:'暴風雪中的山脊。戰鬥中每隔一陣子會來一波白矇天，能見度驟降。稜線上有三座氣象塔，站到塔底的核心旁就能啟動，塔周圍的視野會清楚得多。',spawn:[10.5,45.5,-1.5708],cam:[32,24,32,30,30],storm:true,look:{fogK:1.5,snow:1.7}},
+ // sk = power sockets, zone = what each socket switches on, cells = where the power cells lie · pl = pressure plates, br = timed bridges, door = vault door · gey = geysers [x,z,phase,standY,speed]
+ {zh:'擱淺的無畏艦',en:'STRANDED DREADNOUGHT',desc:'半埋在雪裡的巨艦殘骸，艦內斷電、一片漆黑。雪地上散落三顆能源核心，撿起來帶到艦內發光的插座，就能點亮那一區並啟動甲板上的砲塔替你作戰。',spawn:[19.5,19.5,3.1416],cam:[32,GY+5,32,30,GY+20],look:{fogK:1.2}},
+ {zh:'先驅者遺跡',en:'PRECURSOR VAULT',desc:'環形深溝圍著中央的寶庫。跨過深溝的光橋每 12 秒換一組，站在快熄滅的橋上會掉下去。踩下外圍三塊壓力板，寶庫的門才會打開。',spawn:[31.5,53.5,0],cam:[32,GY+6,32,30,GY+22]},
+ {zh:'地熱綠洲',en:'THERMAL OASIS',desc:'冰原中央冒著蒸氣的溫泉盆地。間歇泉每 6 秒噴發一次，站在噴口上會被噴上高空，是登上岩柱和中央岩台的唯一捷徑。沒對準落點會摔傷。',spawn:[31.5,51.5,0],cam:[32,18,32,30,28],look:{fog:[.07,.08,.08],fogK:1.25,snow:.25}}];
 let mapI=0;
 function genWorld(mi){vox.fill(0);const rnd=mulberry(90210+(mi||0)*131);
  const S=(x,y,z,id)=>{if(inb(x,y,z))vox[IX(x,y,z)]=id};
  const F=(x0,y0,z0,x1,y1,z1,id)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)S(x,y,z,id)};
- if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else if(mi===9)genForest(S,F,rnd);else if(mi===10)genArena(S,F,rnd);else if(mi===11)genFoundry(S,F,rnd);else if(mi===12)genLift(S,F,rnd);else if(mi===13)genRidge(S,F,rnd);else genOutpost(S,F,rnd);
+ if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else if(mi===9)genForest(S,F,rnd);else if(mi===10)genArena(S,F,rnd);else if(mi===11)genFoundry(S,F,rnd);else if(mi===12)genLift(S,F,rnd);else if(mi===13)genRidge(S,F,rnd);else if(mi===14)genWreck(S,F,rnd);else if(mi===15)genRuin(S,F,rnd);else if(mi===16)genOasis(S,F,rnd);else genOutpost(S,F,rnd);
  worldBase=vox.slice()}
 function genOutpost(S,F,rnd){
  // --- terrain ---
@@ -946,6 +950,41 @@ function genRidge(S,F,rnd){const HM=new Int32Array(WX*WZ),rz=x=>32+7*Math.sin(x/
  MAPS[13].tw=tw;
  MAPS[13].mis=[{t:'tower',n:1,zh:'啟動一座氣象塔：站到塔底發光的核心旁'},{t:'core',n:3,zh:'回收山坡上的資料核心',pts:[[21.5,Math.round(rz(21))+9.5],[43.5,Math.round(rz(43))-9.5],[32.5,Math.round(rz(32))+14.5]]},
   {t:'tower',n:2,zh:'再啟動兩次氣象塔（同一座熄滅後可以重啟）'},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
+/* ---------- map 15: STRANDED DREADNOUGHT — a dark hull in the snow; power cells switch its compartments and deck guns on ---------- */
+function genWreck(S,F,rnd){const gy=GY,x0=8,x1=55,z0=25,z1=38,y0=gy-1,y1=gy+7;
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ;wCol(x,z,Math.round(gy+2.2*fbm(u,v,4,3,991)),B.SNOW,B.SOIL,.8,true)}
+ for(let z=z0;z<=z1;z++)for(let y=y0;y<WY;y++)for(let x=x0;x<=x1;x++){const ex=x===x0||x===x1,ey=y===y0||y===y1,ez=z===z0||z===z1,n=(ex?1:0)+(ey?1:0)+(ez?1:0);
+   S(x,y,z,y>y1||!n?0:y===y1?B.DECK:n>=2||x%6===0?B.STEEL:y===gy+3&&ez?B.HAZ:B.STEEL)}
+ for(const x of[20,32,44]){F(x,gy,z0+1,x,gy+6,z1-1,B.STEEL);F(x,gy,31,x,gy+1,32,0)}                                             // bulkheads with doorways
+ F(17,gy,z0,20,gy+2,z0,0);F(30,y1,30,33,y1,33,0);F(x1,gy,z0+3,x1,gy+3,z1-3,0);for(let i=0;i<7;i++)F(24+i,gy+1,z1+1,24+i,gy+1+i,z1+2,B.SNOW);  // breaches and a drift up to the top deck
+ for(let z=29;z<=34;z++)for(let y=y1+1;y<=y1+5;y++)for(let x=44;x<=50;x++){const e=x===44||x===50||z===29||z===34||y===y1+5;if(e)S(x,y,z,B.STEEL)}F(44,y1+1,31,44,y1+2,32,0);S(47,y1+6,31,B.BEAC);   // bridge tower
+ const sk=[],zone=[];for(const xs of[14,38,50]){S(xs,gy,31,B.CORE);S(xs,gy+1,31,B.STEEL);sk.push([xs,gy,31]);zone.push({lamps:[[xs,gy+6,28],[xs,gy+6,35],[xs-3,gy+6,31]],tur:[[xs,y1+1,z0+1],[xs,y1+1,z1-1]]})}
+ for(const[a,b]of[[12,14],[50,16],[10,50],[52,52]])wPost(S,F,a,b,3,B.CRYO);S(22,gy+1+0,20,0);
+ MAPS[14].sk=sk;MAPS[14].zone=zone;MAPS[14].cells=[[30.5,50.5],[58.5,31.5],[12.5,12.5]];
+ MAPS[14].mis=[{t:'power',n:1,zh:'撿起雪地上的能源核心，帶到艦內發光的插座'},{t:'kill',n:10,zh:'擊退來襲的敵人'},{t:'power',n:2,zh:'再接通另外兩個插座'},{t:'kill',n:14,zh:'靠艦上的砲塔守到最後'}]}
+/* ---------- map 16: PRECURSOR VAULT — a moat around a sealed vault, crossed by bridges that swap every 12 s ---------- */
+function genRuin(S,F,rnd){const gy=GY,br=[[],[],[],[]],door=[],pl=[];
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,r=Math.hypot(x-31.5,z-31.5);if(r>=9&&r<15)wCol(x,z,4,B.BASALT,B.BASALT,.95,false);
+   else wCol(x,z,r<9?gy:Math.round(gy+1.6*fbm(u,v,4,3,995)),r<9?(((x+z)&1)?B.DECK:B.BASALT):B.SNOW,r<9?B.BASALT:B.SOIL,.8,r>=15)}
+ for(let z=29;z<=34;z++)for(let y=gy+1;y<=gy+5;y++)for(let x=29;x<=34;x++){const e=x===29||x===34||z===29||z===34||y===gy+5;if(e)S(x,y,z,y===gy+3?B.CRYO:B.BASALT)}   // vault
+ for(const x of[31,32])for(const y of[gy+1,gy+2]){S(x,y,34,B.CRYO);door.push([x,y,34])}
+ for(let i=0;i<6;i++)for(const w of[31,32]){br[0].push([w,gy,22-i]);br[2].push([w,gy,41+i]);br[1].push([41+i,gy,w]);br[3].push([22-i,gy,w])}       // N, E, S, W spans; N+S and E+W take turns
+ for(let i=0;i<8;i++){F(38+i,5,36,38+i,5+i,37,B.BASALT);F(25-i,5,26,25-i,5+i,27,B.BASALT)}                                  // two stairways out of the moat
+ for(let k=0;k<8;k++){const a=k/8*TAU+.39,x=Math.round(31.5+Math.cos(a)*20),z=Math.round(31.5+Math.sin(a)*20),ty=topY(x,z);F(x,ty+1,z,x,ty+6,z,B.BASALT);S(x,ty+3,z,B.CRYO);S(x,ty+7,z,B.CRYO)}
+ for(const a of[1.5708,3.665,5.76]){const x=Math.round(31.5+Math.cos(a)*25),z=Math.round(31.5+Math.sin(a)*25),ty=topY(x,z);F(x-1,ty,z-1,x+1,ty,z+1,B.DECK);for(let y=ty+1;y<ty+5;y++)F(x-1,y,z-1,x+1,y,z+1,0);S(x,ty,z,B.HAZ);pl.push([x,ty,z])}
+ MAPS[15].br=br;MAPS[15].door=door;MAPS[15].pl=pl;
+ MAPS[15].mis=[{t:'plate',n:3,zh:'踩下外圍三塊壓力板（站上去約一秒）'},{t:'core',n:2,zh:'過光橋進入開啟的寶庫，取回資料核心',pts:[[30.5,31.5,gy+1.6],[33.5,32.5,gy+1.6]]},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
+/* ---------- map 17: THERMAL OASIS — a steaming basin; geysers throw the player up to the spires ---------- */
+function genOasis(S,F,rnd){const gey=[];
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,r=Math.hypot(x-31.5,z-31.5),H=Math.round(9.5+r*.2+2*fbm(u,v,4,3,1001)),top=H<=10?B.ICE:r<20?(fbm(u,v,7,2,1002)>.5?B.SILT:B.ROCK):B.SNOW;
+   wCol(x,z,H,top,top===B.SNOW?B.SOIL:B.ROCK,.78,top===B.SNOW)}
+ const spire=(cx,cz,R,ty)=>{for(let z=Math.floor(cz-R-1);z<=cz+R+1;z++)for(let x=Math.floor(cx-R-1);x<=cx+R+1;x++){const d=Math.hypot(x+.5-cx,z+.5-cz);if(d<R*(.85+.3*h2(x,z,17)))for(let y=topY(x,z)+1;y<=ty;y++)S(x,y,z,y===ty?B.DECK:y%5===0?B.BASALT:B.ROCK)}};
+ spire(31.5,31.5,3.6,20);S(33,21,33,B.BEAC);for(const[a,b]of[[22,22],[41,22],[41,41],[22,41]]){spire(a+.5,b+.5,2.3,24);S(a,25,b,B.CRYO)}
+ const vent=(x,z,ph,sp)=>{const ty=topY(x,z);F(x-1,ty,z-1,x+1,ty,z+1,B.BASALT);S(x,ty,z,B.HAZ);for(let y=ty+1;y<ty+6;y++)F(x-1,y,z-1,x+1,y,z+1,0);gey.push([x,z,ph,ty+1,sp])};
+ vent(31,37,0,21);vent(32,26,3,21);vent(25,25,1,25.5);vent(38,25,2.5,25.5);vent(38,38,4,25.5);vent(25,38,5.5,25.5);
+ for(const[a,b]of[[14,31],[49,32],[31,14],[32,49]])wPost(S,F,a,b,3);
+ MAPS[16].gey=gey;
+ MAPS[16].mis=[{t:'reach',zh:'踩上間歇泉，被噴上中央岩台',pos:[31.5,21.5,31.5],r:3.6},{t:'core',n:4,zh:'回收四座岩柱頂端的資料核心',pts:[[23.5,22.5,25.6],[42.5,22.5,25.6],[42.5,41.5,25.6],[23.5,41.5,25.6]]},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
 MAPS[0].mis=[{t:'core',n:3,zh:'回收 3 個資料核心',pts:[[24.5,25.5,GY+2.3],[41.5,41.5],[47.5,15.5]]},{t:'mine',id:B.ORE,n:3,zh:'向下挖掘，採集低溫晶礦'},
  {t:'reach',zh:'築路登上通訊塔頂平台',pos:[23.5,GY+17,40.5],r:2.4},{t:'kill',n:12,zh:'擊墜來襲的敵人'}];
 
@@ -1475,7 +1514,7 @@ const nClear=()=>PROF.clear.filter(Boolean).length,ACH=[{k:'run',zh:'初陣',t:(
 const RANKS=['新兵','哨兵','工兵','遊騎兵','守望者','指揮官'],lvl=()=>Math.min(30,1+Math.floor(Math.sqrt((PROF.xp|0)/120))),rankN=()=>RANKS[Math.min(RANKS.length-1,((lvl()-1)/5)|0)];
 try{const q=JSON.parse(localStorage.getItem('ko_prof')||'null');if(q&&q.best)Object.assign(PROF,q)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem('ko_prof',JSON.stringify(PROF))}catch(e){}};
-const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4','ko_world5','ko_world6','ko_world7','ko_world8','ko_world9','ko_world10','ko_world11','ko_world12','ko_world13'];
+const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4','ko_world5','ko_world6','ko_world7','ko_world8','ko_world9','ko_world10','ko_world11','ko_world12','ko_world13','ko_world14','ko_world15','ko_world16'];
 // the run is saved automatically every time a wave is cleared
 function saveRun(){if(mode!=='defend'||NET.on)return;try{const c=WS[WPN.cur];c.mag=WPN.mag;c.res=WPN.res;
  localStorage.setItem('ko_run',JSON.stringify({v:1,map:mapI,G:{wave:G.wave,score:G.score,kills:G.kills,time:G.time,endless:G.endless,shots:G.shots,hits:G.hits,mined:G.mined,placed:G.placed,diff:G.diff,lift:LIFT.s},
@@ -1490,14 +1529,14 @@ function loadRun(){const r=runInfo();if(!r)return;mapI=r.map;SET.map=mapI;genWor
  r.W.ws.forEach((w,i)=>{if(WS[i]){WS[i].own=!!w[0]||!!WD[i].own;WS[i].mag=w[1]|0;WS[i].res=w[2]|0;WS[i].md=w[3]|0}});WPN.cur=WS[r.W.cur]&&WS[r.W.cur].own?r.W.cur:0;WPN.mag=WS[WPN.cur].mag;WPN.res=WS[WPN.cur].res;WPN.gren=r.W.gren|0;
  for(let i=0;i<3;i++)MAT[i]=r.MAT[i]|0;for(let i=0;i<INV.length;i++)INV[i]=r.INV[i]|0;for(let i=1;i<HOT.length;i++)if(r.HOT[i]>0&&r.HOT[i]<BL.length)HOT[i]=r.HOT[i];
  MIS.list=MAPS[mapI].mis||[];MIS.i=r.M[0]|0;MIS.p=r.M[1]|0;MIS.done=r.M[2]|0;for(const c of r.cores||[])picks.push({x:c[0],y:c[1],z:c[2],vy:0,type:3,t:rand()*5,fixed:true});
- let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;setState('play');hudHot();lock();say('繼續任務','已完成第 '+G.wave+' 波 · 下一波 12 秒後抵達',3.5)}
+ let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;setState('play');hudHot();lock();placeCells();say('繼續任務','已完成第 '+G.wave+' 波 · 下一波 12 秒後抵達',3.5)}
 function contBtn(){const r=runInfo(),b=$('bCont');b.classList.toggle('hide',!r);if(r)b.lastElementChild.textContent='WAVE '+r.G.wave+' · '+MAPS[r.map].en}
 const infA=()=>mode==='free'||SET.infA,infB=()=>mode==='free'||SET.infB;
 const saveSet=()=>{try{localStorage.setItem('ko_set',JSON.stringify(SET))}catch(e){}};
 const TC={on:false,fx:0,fy:0,sprint:false,jid:-1,jx:0,jy:0,lid:-1,lx:0,ly:0};
 let state='load',mode='defend',palOpen=false,locked=false,showDbg=false;
 const keys={};let mdx=0,mdy=0;const mb=[false,false,false];
-const P={x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0};
+const P={x:31.5,y:GY+1,z:38.5,vx:0,vy:0,vz:0,yaw:-.25,pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0,cells:0};
 const WPN={mag:30,res:150,gren:4,cool:0,reload:0,kick:0,ads:0,swap:0,heat:0,gcool:0,swayX:0,swayY:0,swing:0,flash:0};
 const HOT=[0,B.CONC,B.STEEL,B.LAMP,B.WIN,B.CRATE,B.SNOW,B.ROCK,B.ICE];let sel=0,lastBlk=1;
 const INV=new Int32Array(BL.length);
@@ -1901,7 +1940,7 @@ function updPicks(dt){for(let i=picks.length-1;i>=0;i--){const p=picks[i];p.t+=d
   else if(MAPS[mapI].sky){const sp=MAPS[mapI].spawn,hx=sp[0]-p.x,hz=sp[1]-p.z,hl=Math.hypot(hx,hz);if(hl>2.2){p.x+=hx/hl*4*dt;p.z+=hz/hl*4*dt}p.y+=(topY(sp[0],sp[1])+1.3-p.y)*Math.min(1,dt*1.5)}   // over the void, supplies drift to the home island
   else{p.vy-=12*dt;const ny=p.y+p.vy*dt;if(solidP(Math.floor(p.x),Math.floor(ny-.35),Math.floor(p.z))){p.vy=0}else p.y=ny}
   if(d<1.1&&!P.dead){picks.splice(i,1);grantPick(p.type)}
-  else if(p.t>(p.type>3?150:40))picks.splice(i,1)}}
+  else if(!p.keep&&p.t>(p.type>3?150:40))picks.splice(i,1)}}
 
 /* ---------- waves ---------- */
 // Co-op scaling. The squad size is sampled when a wave starts (G.sq), so a late joiner raises the next wave, not the current one.
@@ -1969,7 +2008,7 @@ function pop(t){$('pop').textContent=t;popT=1.4}
 
 /* ---------- drawing dynamic objects ---------- */
 const MM=new Float32Array(16),ML=new Float32Array(16);WPN.model=null;const WM=new Float32Array(16);
-const PCOL=[[.9,2.6,3],[.8,3,1.1],[3,1.6,.3],[3.2,2.4,.5],[2.6,1.5,.9],[.7,3,2.4],[3,2,.4]],HOTC=[2.2,2.2,2.2],ICEC=[.6,1.6,3],ICEM=[.7,1.1,1.5],SPLC=[.7,3,.9],SPLM=[.8,1.4,.8],ALYC=[.5,3,1.2],ALYM=[.6,1.5,.9],DBIG=[.75,1.2,6],DBIGC=[1.5,.75,.75],HL=[1,1,1];
+const PCOL=[[.9,2.6,3],[.8,3,1.1],[3,1.6,.3],[3.2,2.4,.5],[2.6,1.5,.9],[.7,3,2.4],[3,2,.4],[1,3,3.6]],HOTC=[2.2,2.2,2.2],ICEC=[.6,1.6,3],ICEM=[.7,1.1,1.5],SPLC=[.7,3,.9],SPLM=[.8,1.4,.8],ALYC=[.5,3,1.2],ALYM=[.6,1.5,.9],DBIG=[.75,1.2,6],DBIGC=[1.5,.75,.75],HL=[1,1,1];
 drawScene=function(pass){
  if(pass===0){
   for(const d of drones){const t=d.type;
@@ -2016,6 +2055,7 @@ drawScene=function(pass){
   for(const n of nades)sprite(n.x,n.y,n.z,.3,3,1.4,.3,0,0);
   for(const[i]of MACH){const id=vox[i],x=i%WX,y=((i/WX)|0)%WY,z=(i/SXY)|0;if(Math.abs(x-P.x)+Math.abs(z-P.z)>26)continue;      // moving dot on each belt shows its direction
    if(isConv(id)){const c=CDIR[id-B.CONV],f=(G.time*1.4+((x+z)&3)*.25)%1-.5;sprite(x+.5+c[0]*f,y+1.05,z+.5+c[1]*f,.11,1.2,2.6,3,0,0)}else if(id===B.PAD)sprite(x+.5,y+1.5+Math.sin(G.time*2+x)*.15,z+.5,.3,.6,2.2,3,0,0)}
+  if(MAPS[mapI].br&&mode==='defend'&&HT()%12>9.6&&Math.sin(G.time*18)>0)for(let k=0;k<4;k++)if((k&1)===Math.floor(HT()/12)%2){const c=MAPS[mapI].br[k];for(const q of[c[0],c[c.length-1]])sprite(q[0]+.5,q[1]+1.2,q[2]+.5,.7,3.2,.5,.2,0,0)}   // a bridge about to go out flashes at both ends
   if(MAPS[mapI].press&&mode==='defend')for(const p of MAPS[mapI].press){const c=pressC(p);if(c>4.6&&c<6.3)sprite(p[0]+.5,GY+1.15,p[1]+.5,1.5+.4*Math.sin(G.time*16),3.4,.45,.1,0,0)}
   for(const b of ER.l){const h=b.t*13;sprite(b.x,b.y+.15,b.z,1.1+.4*Math.sin(G.time*14),3.2,.5,.1,0,0);sprite(b.x,b.y+h,b.z,.7,6,2.2,.4,0,0);beam(b.x,b.y,b.z,b.x,b.y+h,b.z,.03,2,.5,.1,0)}
   if(GR.on){const e=CAM.eye,r=CAM.r,u=CAM.u,f=CAM.f;beam(e[0]+r[0]*.25-u[0]*.25+f[0]*.4,e[1]+r[1]*.25-u[1]*.25+f[1]*.4,e[2]+r[2]*.25-u[2]*.25+f[2]*.4,GR.x,GR.y,GR.z,.02,1.2,1.6,1.8,0);sprite(GR.x,GR.y,GR.z,.2,2,3,3.5,0,0)}}};
@@ -2082,7 +2122,7 @@ function hud(dt){if(state==='menu'||state==='load')return;
   setT('hint',h);$('hint').style.display=h?'block':'none';$('tRev').style.display=rv?'flex':'none';
   $('tUndo').classList.toggle('off',sel===0);$('tFly').classList.toggle('off',mode!=='free');$('tFly').classList.toggle('on',!!P.fly);$('tDown').style.display=P.fly||P.wet?'flex':'none';
   {const st=[],wm=MAPS[mapI].water&&mode==='defend',wc=warpCd-nowS();if(wm)st.push('氧氣 <b>'+Math.ceil(P.o2)+'%</b>'+(P.wet?'':' 補充中'));if(U.jet)st.push('燃料 <b>'+Math.round(Math.max(0,P.fuel)/1.4*100)+'%</b>');
-   if(P.buff)st.push(BUFN[P.buff]+' <b>'+Math.ceil(P.buffT)+'s</b>');if(P.frz>0)st.push('<b>冰凍</b>');if(ALLY.length)st.push('友軍 <b>'+ALLY.length+'</b>');if(wc>0)st.push('傳送 <b>'+Math.ceil(wc)+'s</b>');
+   if(P.buff)st.push(BUFN[P.buff]+' <b>'+Math.ceil(P.buffT)+'s</b>');if(P.frz>0)st.push('<b>冰凍</b>');if(ALLY.length)st.push('友軍 <b>'+ALLY.length+'</b>');if(P.cells)st.push('能源核心 <b>'+P.cells+'</b>');if(wc>0)st.push('傳送 <b>'+Math.ceil(wc)+'s</b>');
    setT('o2',st.join(' · '));$('o2').classList.toggle('low',wm&&P.o2<25)}}
  setT('tip',SET.tut&&!hc.hint&&G.time<25?(TC.on?'左側拖曳移動 · 右側拖曳視角 · 搖桿推到底衝刺':'<b>E</b> 製造機 · <b>F</b> 換武器 · <b>Q</b> 武器/方塊 · <b>G</b> 榴彈'):'')}
 
@@ -2093,13 +2133,13 @@ function setState(s){state=s;if(s!=='play'){mb[0]=mb[2]=false;keys.Space=keys.Ke
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function togglePal(on){palOpen=on;$('pal').classList.toggle('hide',!on);if(on){fabRender();hudHot();mb[0]=mb[2]=false;if(document.pointerLockElement)document.exitPointerLock()}else lock()}
 function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.length=dlights.length=tracers.length=0;
- {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0})}
+ {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0,cells:0})}
  Object.assign(WPN,{mag:30,res:SET.ammo,gren:SET.gren,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0,cur:0,ch:0,hot:false,relT:1.65,bt:0});
- for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].md=0;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;LIFT.s=0;stormK=0;stormOn=false;TIP.i=-1;TIP.w=2;TWS.t.fill(0);TWS.x.fill(0);if(MAPS[mapI].press)for(const p of MAPS[mapI].press)p[3]=-1;
+ for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].md=0;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;LIFT.s=0;stormK=0;stormOn=false;TIP.i=-1;TIP.w=2;ACT.p.fill(0);ACT.s.fill(0);if(MAPS[mapI].br){MAPS[mapI].bph=-1;MAPS[mapI].open=0}TWS.t.fill(0);TWS.x.fill(0);if(MAPS[mapI].press)for(const p of MAPS[mapI].press)p[3]=-1;
  Object.assign(G,{wave:0,phase:'inter',timer:9,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,bank:0,banked:0,xpB:0,xpG:0,newAch:[],sq:1,diff:SET.diff});GR.on=false;UNDO.length=0;PINGS.length=0;ST.clear();RV.t=0;RV.q=null;
  INV.fill(0);{const k=SET.blk;INV[B.CONC]=Math.round(24*k);INV[B.STEEL]=Math.round(12*k);INV[B.LAMP]=Math.round(4*k);INV[B.WIN]=Math.round(4*k);INV[B.CRATE]=Math.round(6*k);MAT[0]=Math.round(4*k)+Math.min(10,lvl()-1);MAT[1]=Math.round(2*k);MAT[2]=0}sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
  for(const k in keys)keys[k]=false;mb[0]=mb[1]=mb[2]=false}
-function startGame(m){if(isClient())return;if(NET.on&&m!=='defend')netClose();mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();P.y=spawnY();misStart();
+function startGame(m){if(isClient())return;if(NET.on&&m!=='defend')netClose();mode=m;initAudio();resetRun();if(m==='free'){loadWorld()}else vox.set(worldBase);refreshWorld();P.y=spawnY();misStart();placeCells();
  let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
  setState('play');hudHot();lock();if(NET.host)for(const q of NET.peers.values())sendInit(q.id);
  if(TC.on){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const q=f.call(d);if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
@@ -2253,7 +2293,7 @@ function netMsg(from,m){const t=m.t;
   if(!q)return;
   if(t==='p'){const b=m.p;q.vx=(b[0]-q.tx)*10;q.vz=(b[2]-q.tz)*10;q.tx=b[0];q.ty=b[1];q.tz=b[2];q.tyaw=b[3];q.pitch=b[4];q.hp=b[5];if(b[6]&&!q.dead)stat(q.name).dn++;q.dead=!!b[6];q.cur=b[7]|0;q.sel=b[8]|0}
   else if(t==='h'){const d=drones.find(o=>o.id===m.i);if(d){NET.src=q.name;hurtDrone(d,clamp(+m.d||0,0,400),d.x,d.y,d.z,true);NET.src=null;if(m.b&&d.hp>0)d.brn=3}}
-  else if(t==='e'){if(m.k==='mine'||m.k==='place'||m.k==='crush'||m.k==='tower')misEvent(m.k,m.a)}
+  else if(t==='e'){if(m.k==='mine'||m.k==='place'||m.k==='crush'||m.k==='tower'||m.k==='plate'||m.k==='power')misEvent(m.k,m.a)}
   else if(t==='rv'){const tg=m.i|0,tq=tg===NET.id?P:NET.peers.get(tg);if(tq&&tq.dead){stat(q.name).rv++;if(tq===P)revived(q.name);else{tq.rvT=nowS()+1;hsend(tg,{t:'rv',n:q.name})}}}
   else if(t==='pg'){const b=m.p;if(Array.isArray(b)){addPing(+b[0],+b[1],+b[2],m.k,q.name);relay(from,{t:'pg',p:[+b[0],+b[1],+b[2]],k:m.k?1:0,n:q.name})}}
   else if(t==='g'){const i=picks.findIndex(o=>o.id===m.i);if(i>=0){const k=picks[i];picks.splice(i,1);if(k.fixed){SFX.pick();misEvent('core')}else hsend(from,{t:'gr',y:k.type})}}
@@ -2330,7 +2370,7 @@ function mpGo(role){SET.name=$('mpName').value.trim().slice(0,12)||'玩家';SET.
 function sayAll(a,b,d){say(a,b,d);if(NET.host)hsend(0,{t:'say',a,b,d})}
 function grantWave(){INV[B.CONC]+=8;INV[B.STEEL]+=4;INV[B.LAMP]+=1;MAT[0]+=2;MAT[1]+=1;addAmmo(1.3);WPN.gren=Math.min(9+3*U.pack,WPN.gren+1);SFX.clear();hudHot()}
 function grantMis(){addAmmo(1.3);WPN.gren=Math.min(9+3*U.pack,WPN.gren+1);INV[B.CONC]+=6;INV[B.STEEL]+=3;MAT[0]+=2;MAT[1]+=2;MAT[2]+=1;SFX.clear();hudHot();pop('+500 任務完成')}
-function grantPick(y){if(y>=4){MAT[y-4]++;SFX.pick();pop('+1 '+MN[y-4]);return}SFX.pick();if(y===0){addAmmo(1);say('','彈藥補給 AMMO',.9)}else if(y===1){P.hp=Math.min(hpMax(),P.hp+30);say('','+30 生命 VITALS',.9)}else{WPN.gren=Math.min(9+3*U.pack,WPN.gren+2);say('','+2 榴彈 GRENADE',.9)}}
+function grantPick(y){if(y===7){P.cells=(P.cells|0)+1;SFX.pick();say('','取得能源核心 · 帶到艦內發光的插座',1.8);return}if(y>=4){MAT[y-4]++;SFX.pick();pop('+1 '+MN[y-4]);return}SFX.pick();if(y===0){addAmmo(1);say('','彈藥補給 AMMO',.9)}else if(y===1){P.hp=Math.min(hpMax(),P.hp+30);say('','+30 生命 VITALS',.9)}else{WPN.gren=Math.min(9+3*U.pack,WPN.gren+2);say('','+2 榴彈 GRENADE',.9)}}
 
 /* ---------- squad tools: revive, pings, name tags, per-player record, undo, first-run hints ---------- */
 const RV={t:0,q:null},PINGS=[],TG=[],T2=[0,0],ST=new Map(),UNDO=[],DOWNC=[1.25,.6,.5],esc=s=>String(s).replace(/[<>&]/g,''),nowS=()=>performance.now()/1000;
@@ -2419,6 +2459,21 @@ function stormApply(){const k=stormK;ENV.fogD=EB.fogD*(1+9*k);ENV.snow=EB.snow*(
 function towerTick(dt){const L=MAPS[mapI].tw,n=nowS();for(let i=0;i<L.length;i++){const w=L[i],lit=getB(w[0],w[1]+1,w[2])===B.LAMP;
   if(lit){if(TWS.x[i]&&n>TWS.x[i]){TWS.x[i]=0;setBlock(w[0],w[1]+1,w[2],B.STEEL)}continue}
   if(!P.dead&&Math.hypot(P.x-w[0]-.5,P.z-w[2]-.5)<2.4&&Math.abs(P.y-w[1])<3){TWS.t[i]+=dt;if(TWS.t[i]>1.2){TWS.t[i]=0;TWS.x[i]=n+40;setBlock(w[0],w[1]+1,w[2],B.LAMP);SFX.clear();say('氣象塔啟動','40 秒內這一帶的視野較清楚',2.4);misEvent('tower')}}else TWS.t[i]=0}}
+const ACT={p:[0,0,0],s:[0,0,0],hint:0};
+function placeCells(){const M=MAPS[mapI];if(!M.cells||isClient()||mode!=='defend')return;M.cells.forEach((c,i)=>{const k=M.sk[i];if(getB(k[0],k[1]+1,k[2])!==B.LAMP)picks.push({x:c[0],y:topY(c[0],c[1])+1.3,z:c[1],vy:0,type:7,t:rand()*5,keep:1})})}
+// pressure plates stay on once stepped on; sockets take one carried power cell and switch a compartment's lamps and deck guns on. The changed blocks are the shared state.
+function actTick(dt){const M=MAPS[mapI];if(P.dead)return;
+ if(M.pl)for(let i=0;i<M.pl.length;i++){const w=M.pl[i];if(getB(w[0],w[1],w[2])===B.CRYO)continue;if(Math.abs(P.x-w[0]-.5)<.9&&Math.abs(P.z-w[2]-.5)<.9&&Math.abs(P.y-w[1]-1)<1.2){ACT.p[i]+=dt;if(ACT.p[i]>1){ACT.p[i]=0;setBlock(w[0],w[1],w[2],B.CRYO);SFX.clear();say('壓力板啟動','',1.6);misEvent('plate')}}else ACT.p[i]=0}
+ if(M.sk)for(let i=0;i<M.sk.length;i++){const w=M.sk[i];if(getB(w[0],w[1]+1,w[2])===B.LAMP)continue;if(Math.hypot(P.x-w[0]-.5,P.z-w[2]-.5)<2.3&&Math.abs(P.y-w[1])<3){
+    if(!P.cells){if(nowS()>ACT.hint){ACT.hint=nowS()+6;say('','這個插座需要能源核心 · 雪地上有三顆',1.8)}continue}
+    ACT.s[i]+=dt;if(ACT.s[i]>1){ACT.s[i]=0;P.cells--;setBlock(w[0],w[1]+1,w[2],B.LAMP);for(const q of M.zone[i].lamps)setBlock(q[0],q[1],q[2],B.LAMP);for(const q of M.zone[i].tur)setBlock(q[0],q[1],q[2],B.TUR);SFX.wave();say('艙區通電','照明恢復 · 甲板砲塔上線',2.6);misEvent('power')}}else ACT.s[i]=0}}
+// host only: the bridge pairs swap on the shared clock, and the vault opens once every plate is lit
+function ruinTick(){const M=MAPS[mapI];if(isClient())return;const ph=Math.floor(HT()/12)%2;if(M.bph!==ph){M.bph=ph;for(let k=0;k<4;k++){const on=(k&1)===ph;for(const c of M.br[k])setBlock(c[0],c[1],c[2],on?B.CRYO:0)}}
+ if(!M.open&&M.pl.every(w=>getB(w[0],w[1],w[2])===B.CRYO)){M.open=1;for(const c of M.door)setBlock(c[0],c[1],c[2],0);SFX.wave();sayAll('寶庫開啟','三塊壓力板都啟動了',3)}}
+// geysers: every player checks their own position; the blast only sets upward speed
+function geyTick(dt){for(const g of MAPS[mapI].gey){const c=((HT()+g[2])%6+6)%6,x=g[0]+.5,z=g[1]+.5;if(c<1.1){if(rand()<dt*30)part(x+(rand()-.5)*.8,g[3],z+(rand()-.5)*.8,(rand()-.5)*1.5,9+rand()*8,(rand()-.5)*1.5,.9,.18,.5,.85,.9,.95,.5,1,2,1);
+   if(!P.dead&&Math.abs(P.x-x)<1.2&&Math.abs(P.z-z)<1.2&&Math.abs(P.y-g[3])<2.5&&P.vy<g[4]-2){P.vy=g[4];P.ground=false;GR.on=false;const a=at3(x,g[3],z,40);nz(.6*a[0],.6,'highpass',700,2600,.6,a[1])}}
+  else if(c>5&&rand()<dt*8)part(x+(rand()-.5)*.6,g[3],z+(rand()-.5)*.6,0,1.5,0,.8,.1,.3,.8,.85,.9,.35,1,-.3,1)}}
 function chill(t){if(P.dead||mode==='free')return;if(P.frz<=0)say('','被凍住了 · 移動變慢',1.2);P.frz=Math.max(P.frz,t)}
 // sky map: the level floor is the void. Falling to it costs health and puts the player back on the home island
 function voidFall(){const sp=MAPS[mapI].spawn;GR.on=false;P.x=sp[0];P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
@@ -2461,6 +2516,9 @@ const TIPS=[{k:'mWater',t:()=>MAPS[mapI].water,pc:'水下：<b>空白鍵</b> 上
  {k:'mPress',t:()=>MAPS[mapI].press,pc:'鑄造廠：輸送帶會帶著你走 · 沖壓機底下亮紅光時快離開，也可以把敵人引過去',tc:'鑄造廠：輸送帶會帶著你走 · 沖壓機底下亮紅光時快離開，也可以把敵人引過去'},
  {k:'mLift',t:()=>MAPS[mapI].lift,pc:'軌道電梯：第 2、4 波清完後平台會上升，所有人自動回到平台 · 越高重力越低',tc:'軌道電梯：第 2、4 波清完後平台會上升，所有人自動回到平台 · 越高重力越低'},
  {k:'mStorm',t:()=>MAPS[mapI].storm,pc:'白矇天稜線：站到氣象塔底的核心旁約一秒就能啟動，暴風來時塔附近視野較清楚',tc:'白矇天稜線：站到氣象塔底的核心旁約一秒就能啟動，暴風來時塔附近視野較清楚'},
+ {k:'mWreck',t:()=>MAPS[mapI].sk,pc:'無畏艦：先到雪地撿能源核心（小地圖上的青色點），帶到艦內發光的插座旁站一秒',tc:'無畏艦：先到雪地撿能源核心（小地圖上的青色點），帶到艦內發光的插座旁站一秒'},
+ {k:'mRuin',t:()=>MAPS[mapI].br,pc:'遺跡：光橋每 12 秒換一組，兩端閃紅光表示快熄了 · 掉進深溝可以走樓梯上來',tc:'遺跡：光橋每 12 秒換一組，兩端閃紅光表示快熄了 · 掉進深溝可以走樓梯上來'},
+ {k:'mOasis',t:()=>MAPS[mapI].gey,pc:'綠洲：間歇泉噴發時站在黃黑噴口上會被噴上高空，在空中可以微調落點',tc:'綠洲：間歇泉噴發時站在黃黑噴口上會被噴上高空，在空中可以微調落點'},
  {k:'craft',t:()=>G.wave>=1&&G.phase==='inter',pc:'備戰時間：<b>E</b> 製造機的「合成」有砲塔、採礦機、口糧 ·「升級」分三類',tc:'備戰時間：「方塊」打開製造機，「合成」有砲塔、採礦機、口糧 ·「升級」分三類'},
  {k:'mods',t:()=>WS.some((w,i)=>i>0&&w.own),pc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件',tc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件'},
  {k:'drill',t:()=>INV[B.DRILL]>0,pc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來',tc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來'},
@@ -2484,11 +2542,11 @@ function update(dt){G.time+=dt;const down=P.dead&&NET.on;if(down){P.resp-=dt;if(
  if(down){CAM.eye[1]=P.y+.45;CAM.roll=.4}
  CAM.fov=lerp(lerp(SET.fov,SET.fov+7,P.sprint?1:0),SET.fov*.62,WPN.ads);updateCam();
  if(!down)updTools(dt);if(ALLY.length)updAllies(dt);if(NET.on)updRevive(dt);else RV.q=null;if(isClient())netClient(dt);else{updDrones(dt);updPicks(dt);updTurrets(dt);updMach(dt);waveTick(dt);misTick()}
- updBolts(dt);updNades(dt);if(MAPS[mapI].lava)erupt(dt);if(MAPS[mapI].press&&mode==='defend')pressTick();if(MAPS[mapI].tw&&mode==='defend')towerTick(dt);if(NET.on)netTick(dt);
+ updBolts(dt);updNades(dt);if(MAPS[mapI].lava)erupt(dt);if(MAPS[mapI].press&&mode==='defend')pressTick();if(MAPS[mapI].tw&&mode==='defend')towerTick(dt);if((MAPS[mapI].pl||MAPS[mapI].sk)&&mode==='defend')actTick(dt);if(MAPS[mapI].br&&mode==='defend')ruinTick();if(MAPS[mapI].gey)geyTick(dt);if(NET.on)netTick(dt);
  if(mode==='free'&&saveDirty){saveT+=dt;if(saveT>4){saveT=0;saveDirty=false;saveWorld()}}}
 function menuCam(t){const c=MAPS[mapI].cam,a=t*.035+.9,ex=31.5+Math.cos(a)*c[3],ez=31.5+Math.sin(a)*c[3],ey=c[4]+Math.sin(t*.05)*1.5,dx=c[0]-ex,dy=c[1]-ey,dz=c[2]-ez,l=Math.hypot(dx,dy,dz);
  CAM.eye[0]=ex;CAM.eye[1]=ey;CAM.eye[2]=ez;CAM.yaw=Math.atan2(-dx,-dz);CAM.pitch=Math.asin(dy/l);CAM.roll=0;CAM.fov=62}
-function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.press)tg.push('輸送帶產線 · 沖壓機');if(m.lift)tg.push('分段上升 · 重力遞減');if(m.storm)tg.push('白矇天 · 氣象塔');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
+function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.press)tg.push('輸送帶產線 · 沖壓機');if(m.lift)tg.push('分段上升 · 重力遞減');if(m.storm)tg.push('白矇天 · 氣象塔');if(m.sk)tg.push('能源核心 · 啟動砲塔');if(m.br)tg.push('定時光橋 · 壓力板');if(m.gey)tg.push('間歇泉彈射');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
   $('mDesc').textContent=m.desc+(tg.length?'　【'+tg.join(' · ')+'】':'')}$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
  applyEnv();if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
 function frame(ts){requestAnimationFrame(frame);tickF(ts)}
