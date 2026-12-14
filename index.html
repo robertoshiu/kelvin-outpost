@@ -139,6 +139,7 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 .note{font-size:11px;color:#8fa6b8;letter-spacing:.08em;margin-top:10px;line-height:1.6}
 .row input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}
 #tags{position:absolute;inset:0;overflow:hidden}
+.wg{display:flex;flex-direction:column;gap:3px}.cr.md{padding:4px 6px;gap:5px}.cr.md button{flex:1;min-width:0;font-size:11px;letter-spacing:.04em;line-height:1.35;padding:4px 3px}.cr.md button.on{background:rgba(255,180,106,.28);border-color:var(--w)}.cr.md button.no{background:transparent;border-color:var(--ln);color:#8fa6b8}
 .gh{font-size:11px;letter-spacing:.3em;color:var(--c);margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--ln)}.gh:first-child{margin-top:0}
 #helpB{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 14px;font-size:12px;letter-spacing:.06em;margin-bottom:14px}#helpB b{color:var(--c);text-align:right;font-weight:600;white-space:nowrap}#helpB h4{display:none}
 #tX{position:absolute;right:calc(10px + 224px*var(--ts,1));top:8px;display:none;gap:8px;transform-origin:100% 0;transform:scale(var(--ts,1))}body.tools #tX{display:flex}
@@ -366,7 +367,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div class="tabs" id="ftabs"><button class="tab on">方塊</button><button class="tab">合成</button><button class="tab">武器</button><button class="tab">升級</button></div>
   <div id="ft0"><div id="palg"></div><div class="note">點選方塊，指派到目前的快捷欄位。礦石挖掘後會直接變成材料。</div></div>
   <div id="ft1" class="hide"><div class="clist" id="crafts"></div></div>
-  <div id="ft2" class="hide"><div class="clist" id="weps"></div></div>
+  <div id="ft2" class="hide"><div class="clist" id="weps"></div><div class="note">每把槍下方是它自己的改裝件：燃燒彈頭＝命中點燃 3 秒 · 穿甲槍管＝貫穿第一個敵人 · 穩定瞄具＝散佈 -40%、瞄準時傷害 +30%。改裝只在本局有效。</div></div>
   <div id="ft3" class="hide"><div class="clist" id="upgs"></div><div class="note">升級只在本局有效，重新開始會重置。</div></div>
 </div></div>
 
@@ -518,11 +519,13 @@ function gLava(u,v){worley(u,v,5,241);const e=WL[1]-WL[0],crack=sstep(.16,0,e),n
 function gBasalt(u,v){worley(u,v,5,251);const e=sstep(0,.07,WL[1]-WL[0]),n=fbm(u,v,7,4,252),n2=fbm(u,v,22,2,253);o.h=(.35+.45*WL[2]+.15*n)*(.35+.65*e)+n2*.05;
  const t=(.55+.7*n)*(.45+.55*e);o.r=.075*t;o.g=.07*t;o.b=.078*t;o.ro=.55+.2*n2;o.me=0;o.em=0}
 function gSilt(u,v){const n=fbm(u,v,4,4,261),n2=fbm(u,v,18,3,262),rip=.5+.5*Math.sin((v+n*.25)*TAU*7);o.h=.4+rip*.18+n2*.12;const t=.6+.5*n;o.r=.27*t;o.g=.22*t;o.b=.14*t;o.ro=.9;o.me=0;o.em=0}
+function gKelp(u,v){const w=vn(u*9,v*3,9,3,271),st=.5+.5*Math.sin((u+w*.12)*TAU*6),n=fbm(u,v,6,3,272),rib=sstep(.35,.9,st);o.h=.3+rib*.5+n*.1;const t=.55+.6*n;
+ o.r=lerp(.02,.07,rib)*t;o.g=lerp(.1,.3,rib)*t;o.b=lerp(.07,.13,rib)*t;o.ro=.45;o.me=0;o.em=rib*sstep(.6,.9,n)*.25}
 // layer table: [generator, normal strength, natural(2-block tile), sparkle]
 const LDEF=[
  [gSnow,2.4,1,255],[gSoil,3.2,1,0],[gRock,5,1,0],[gIce,1.3,1,40],[gConc,3,0,0],[gMetal,2.6,0,0],[gHaz,2.6,0,0],[gLampW,2,0,0],[gLampT,2,0,0],
  [gWin,1.6,0,0],[gCrS,3.2,0,0],[gCrT,3,0,0],[gOre,5,1,0],[gLogS,4.5,0,0],[gLogT,2,0,0],[gNdS,5,1,60],[gNdT,4,1,160],[gBed,5,1,0],
- [gBeacon,2,0,0],[gPad,3,0,0],[gCore,3,0,0],[gIron,5,1,0],[gFlux,5,1,0],[gTurret,2.6,0,0],[gLava,3,1,0],[gBasalt,5,1,0],[gSilt,2.5,1,0]];
+ [gBeacon,2,0,0],[gPad,3,0,0],[gCore,3,0,0],[gIron,5,1,0],[gFlux,5,1,0],[gTurret,2.6,0,0],[gLava,3,1,0],[gBasalt,5,1,0],[gSilt,2.5,1,0],[gKelp,3,1,0]];
 const DUST=[[1,.5],[2,.42],[4,.47],[5,.46],[11,.5],[14,.52],[19,.42],[6,.46]]; // base layer -> dusted variants (appended after the base layers)
 const NL=LDEF.length+DUST.length;
 const NAT=new Uint8Array(NL),SPK=new Uint8Array(NL),AVG=[];
@@ -560,26 +563,26 @@ function layerCanvas(i,sz){const c=document.createElement('canvas');c.width=c.he
 // t/s/b: top/side/bottom layer · d: snow-dusted top layer · hard: mining seconds · hp: rifle hits · bl: blast softness · L: light rgb 0..15
 const BL=[null,
  {zh:'雪',en:'SNOW',t:0,s:0,b:0,d:-1,hard:.28,hp:2,bl:1},
- {zh:'凍土',en:'PERMAFROST',t:1,s:1,b:1,d:27,hard:.5,hp:4,bl:.95},
- {zh:'岩石',en:'ROCK',t:2,s:2,b:2,d:28,hard:.9,hp:9,bl:.8},
+ {zh:'凍土',en:'PERMAFROST',t:1,s:1,b:1,d:28,hard:.5,hp:4,bl:.95},
+ {zh:'岩石',en:'ROCK',t:2,s:2,b:2,d:29,hard:.9,hp:9,bl:.8},
  {zh:'冰',en:'ICE',t:3,s:3,b:3,d:-1,hard:.45,hp:3,bl:.95},
- {zh:'混凝土',en:'CONCRETE',t:4,s:4,b:4,d:29,hard:1,hp:12,bl:.7},
- {zh:'鋼板',en:'STEEL',t:5,s:5,b:5,d:30,hard:1.3,hp:18,bl:.55},
- {zh:'警示鋼板',en:'HAZARD',t:6,s:6,b:6,d:34,hard:1.3,hp:18,bl:.55},
+ {zh:'混凝土',en:'CONCRETE',t:4,s:4,b:4,d:30,hard:1,hp:12,bl:.7},
+ {zh:'鋼板',en:'STEEL',t:5,s:5,b:5,d:31,hard:1.3,hp:18,bl:.55},
+ {zh:'警示鋼板',en:'HAZARD',t:6,s:6,b:6,d:35,hard:1.3,hp:18,bl:.55},
  {zh:'暖光燈',en:'LAMP',t:7,s:7,b:7,d:-1,hard:.5,hp:4,bl:.9,L:[15,12,7]},
  {zh:'冷光燈',en:'CRYO LAMP',t:8,s:8,b:8,d:-1,hard:.5,hp:4,bl:.9,L:[4,12,14]},
  {zh:'觀景窗',en:'WINDOW',t:9,s:9,b:9,d:-1,hard:.35,hp:2,bl:1,L:[7,5,3]},
- {zh:'貨櫃',en:'CRATE',t:11,s:10,b:11,d:31,hard:.6,hp:6,bl:.85},
+ {zh:'貨櫃',en:'CRATE',t:11,s:10,b:11,d:32,hard:.6,hp:6,bl:.85},
  {zh:'低溫晶礦',en:'CRYO ORE',t:12,s:12,b:12,d:-1,hard:1,hp:9,bl:.8,L:[2,9,7]},
- {zh:'松木',en:'PINE LOG',t:14,s:13,b:14,d:32,hard:.6,hp:5,bl:.9},
+ {zh:'松木',en:'PINE LOG',t:14,s:13,b:14,d:33,hard:.6,hp:5,bl:.9},
  {zh:'松針',en:'NEEDLES',t:16,s:15,b:15,d:-1,hard:.18,hp:1,bl:1},
  {zh:'基岩',en:'BEDROCK',t:17,s:17,b:17,d:-1,hard:Infinity,hp:Infinity,bl:0},
  {zh:'信標燈',en:'BEACON',t:18,s:18,b:18,d:-1,hard:.5,hp:4,bl:.9,L:[14,2,1]},
- {zh:'甲板',en:'DECK',t:19,s:19,b:19,d:33,hard:1.2,hp:16,bl:.55},
+ {zh:'甲板',en:'DECK',t:19,s:19,b:19,d:34,hard:1.2,hp:16,bl:.55},
  {zh:'反應爐核心',en:'CORE',t:20,s:20,b:20,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[8,14,15]},
  {zh:'鐵礦',en:'IRON ORE',t:21,s:21,b:21,d:-1,hard:1.1,hp:10,bl:.75},
  {zh:'能核礦',en:'FLUX ORE',t:22,s:22,b:22,d:-1,hard:1.6,hp:14,bl:.7,L:[12,8,2]},
- {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:30,hard:.8,hp:14,bl:.7,L:[6,2,1]},
+ {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:31,hard:.8,hp:14,bl:.7,L:[6,2,1]},
  {zh:'岩漿',en:'LAVA',t:24,s:24,b:24,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[12,5,1]},
  {zh:'玄武岩',en:'BASALT',t:25,s:25,b:25,d:-1,hard:1,hp:10,bl:.75},
  {zh:'海床沙',en:'SILT',t:26,s:26,b:26,d:-1,hard:.35,hp:3,bl:1},
@@ -587,8 +590,9 @@ const BL=[null,
  {zh:'自動採礦機',en:'AUTO DRILL',t:19,s:6,b:5,d:-1,hard:.8,hp:14,bl:.7,L:[8,5,1]},
  {zh:'輸送帶',en:'CONVEYOR',t:6,s:5,b:5,d:-1,hard:.5,hp:8,bl:.8},{zh:'輸送帶',en:'CONVEYOR',t:6,s:5,b:5,d:-1,hard:.5,hp:8,bl:.8},   // four ids, one per direction; the inventory only ever holds the first
  {zh:'輸送帶',en:'CONVEYOR',t:6,s:5,b:5,d:-1,hard:.5,hp:8,bl:.8},{zh:'輸送帶',en:'CONVEYOR',t:6,s:5,b:5,d:-1,hard:.5,hp:8,bl:.8},
- {zh:'傳送信標',en:'WARP PAD',t:8,s:19,b:19,d:-1,hard:.8,hp:14,bl:.7,L:[4,10,14]}];   // looks like ice, gives way shortly after something stands on it
-const B={SNOW:1,SOIL:2,ROCK:3,ICE:4,CONC:5,STEEL:6,HAZ:7,LAMP:8,CRYO:9,WIN:10,CRATE:11,ORE:12,LOG:13,NDL:14,BED:15,BEAC:16,DECK:17,CORE:18,IRON:19,FLUX:20,TUR:21,LAVA:22,BASALT:23,SILT:24,THIN:25,DRILL:26,CONV:27,PAD:31};
+ {zh:'傳送信標',en:'WARP PAD',t:8,s:19,b:19,d:-1,hard:.8,hp:14,bl:.7,L:[4,10,14]},
+ {zh:'海帶',en:'KELP',t:27,s:27,b:27,d:-1,hard:.15,hp:1,bl:1}];   // looks like ice, gives way shortly after something stands on it
+const B={SNOW:1,SOIL:2,ROCK:3,ICE:4,CONC:5,STEEL:6,HAZ:7,LAMP:8,CRYO:9,WIN:10,CRATE:11,ORE:12,LOG:13,NDL:14,BED:15,BEAC:16,DECK:17,CORE:18,IRON:19,FLUX:20,TUR:21,LAVA:22,BASALT:23,SILT:24,THIN:25,DRILL:26,CONV:27,PAD:31,KELP:32};
 const CDIR=[[1,0],[0,1],[-1,0],[0,-1]],isConv=id=>id>=B.CONV&&id<=B.CONV+3,invId=id=>isConv(id)?B.CONV:id;
 
 /* ==========================================================================
@@ -871,7 +875,7 @@ function genAbyss(S,F,rnd){const HM=new Int32Array(WX*WZ),air=[];
    S(x,y,z,!n?0:y===sy+5?B.DECK:n>=2||x%5===0?B.STEEL:y===sy+3?B.HAZ:B.STEEL)}
  F(46,sy+2,44,48,sy+4,44,0);F(53,sy+5,46,54,sy+5,47,0);F(42,sy+2,46,42,sy+3,47,0);F(50,sy+6,46,50,sy+10,46,B.STEEL);S(50,sy+11,46,B.BEAC);S(44,sy+2,48,B.CRATE);S(45,sy+2,48,B.CRATE);S(55,sy+4,45,B.CRYO);air.push([49.5,sy+3.5,46.5,2.7]);
  let p=0;for(let t=0;t<600&&p<80;t++){const x=2+((rnd()*60)|0),z=2+((rnd()*60)|0),ty=topY(x,z),id=getB(x,ty,z);if(Math.hypot(x-31.5,z-31.5)<11)continue;
-  if(id===B.SILT){const hh=2+((rnd()*4)|0);F(x,ty+1,z,x,ty+hh,z,B.NDL);p++}else if(id===B.ROCK){F(x,ty+1,z,x,ty+1+((rnd()*2)|0),z,B.ORE);p++}}               // kelp stalks and glowing crystals
+  if(id===B.SILT){const hh=2+((rnd()*4)|0);F(x,ty+1,z,x,ty+hh,z,B.KELP);p++}else if(id===B.ROCK){F(x,ty+1,z,x,ty+1+((rnd()*2)|0),z,B.ORE);p++}}               // kelp stalks and glowing crystals
  MAPS[8].air=air;
  MAPS[8].mis=[{t:'reach',zh:'游到沉船的甲板上',pos:[50,sy+7.5,47],r:3.5},{t:'mine',id:B.ORE,n:5,zh:'採集海床岩石上的發光晶礦'},
   {t:'core',n:3,zh:'回收前哨與沉船裡的資料核心',pts:[[12.5,51.5,fa+1.6],[52.5,15.5,fb+1.6],[45.5,46.5,sy+2.7]]},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
@@ -1348,7 +1352,7 @@ function render(time){
  if(!R.lite||R.frame%4===0)bakeSky(SOFT?8:R.lite?128:64,time);   // lite: the same sky refresh in a quarter of the target switches
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[skyFront]);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
- if(R.shadowDirty){R.shadowDirty=false;gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFB);gl.viewport(0,0,SHRES,SHRES);gl.clear(gl.DEPTH_BUFFER_BIT);
+ if(R.shadowDirty&&time-(R.shT||-9)>(R.lite?.4:.15)){R.shadowDirty=false;R.shT=time;gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFB);gl.viewport(0,0,SHRES,SHRES);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,shadowVP);drawChunks(false);gl.disable(gl.POLYGON_OFFSET_FILL)}
  updateCam();
  const W=R.W,H=R.H;
@@ -1395,7 +1399,7 @@ function render(time){
 /* ==========================================================================
    GAME
    ========================================================================== */
-const SET={q:'auto',sens:1,fov:78,vol:.6,map:0,name:'',relay:'',env:'cycle',snow:1,fogK:1,aurK:1,ammo:150,gren:4,blk:1,drop:1,infA:false,infB:false,diff:1,invY:false,tsz:1,mus:.35,tut:0,mini:true,pipe:'auto'};
+const SET={q:'auto',sens:1,fov:78,vol:.6,map:0,name:'',relay:'',env:'cycle',snow:1,fogK:1,aurK:1,ammo:150,gren:4,blk:1,drop:1,infA:false,infB:false,diff:1,invY:false,tsz:1,mus:.35,tut:0,mini:true,pipe:'auto',tipd:{}};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('ko_set')||'{}'))}catch(e){}
 SET.diff=clamp(SET.diff|0,0,2);
 // scene presets: light colours, fog, sky tint, aurora, weather
@@ -1426,7 +1430,7 @@ const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','
 // the run is saved automatically every time a wave is cleared
 function saveRun(){if(mode!=='defend'||NET.on)return;try{const c=WS[WPN.cur];c.mag=WPN.mag;c.res=WPN.res;
  localStorage.setItem('ko_run',JSON.stringify({v:1,map:mapI,G:{wave:G.wave,score:G.score,kills:G.kills,time:G.time,endless:G.endless,shots:G.shots,hits:G.hits,mined:G.mined,placed:G.placed,diff:G.diff},
-  P:[P.x,P.y,P.z,P.yaw,P.hp,P.sh],W:{cur:WPN.cur,gren:WPN.gren,ws:WS.map(w=>[w.own?1:0,w.mag,w.res])},U,MAT,INV:Array.from(INV),HOT,M:[MIS.i,MIS.p,MIS.done],
+  P:[P.x,P.y,P.z,P.yaw,P.hp,P.sh],W:{cur:WPN.cur,gren:WPN.gren,ws:WS.map(w=>[w.own?1:0,w.mag,w.res,w.md])},U,MAT,INV:Array.from(INV),HOT,M:[MIS.i,MIS.p,MIS.done],
   cores:picks.filter(q=>q.fixed).map(q=>[q.x,q.y,q.z]),world:encWorld()}))}catch(e){}}
 function runInfo(){try{const r=JSON.parse(localStorage.getItem('ko_run')||'null');return r&&r.v===1&&MAPS[r.map]&&r.world?r:null}catch(e){return null}}
 function clearRun(){try{localStorage.removeItem('ko_run')}catch(e){}}
@@ -1434,7 +1438,7 @@ function loadRun(){const r=runInfo();if(!r)return;mapI=r.map;SET.map=mapI;genWor
  if(!decWorld(r.world)){clearRun();startGame('defend');return}refreshWorld();
  Object.assign(G,r.G,{phase:'inter',timer:12,queue:[],spawnT:0});P.x=r.P[0];P.y=r.P[1];P.z=r.P[2];P.yaw=r.P[3];
  for(const u of UPG)U[u.k]=Math.min(u.max,r.U[u.k]|0);P.hp=clamp(r.P[4],1,hpMax());P.sh=clamp(r.P[5],0,shMax());
- r.W.ws.forEach((w,i)=>{if(WS[i]){WS[i].own=!!w[0]||!!WD[i].own;WS[i].mag=w[1]|0;WS[i].res=w[2]|0}});WPN.cur=WS[r.W.cur]&&WS[r.W.cur].own?r.W.cur:0;WPN.mag=WS[WPN.cur].mag;WPN.res=WS[WPN.cur].res;WPN.gren=r.W.gren|0;
+ r.W.ws.forEach((w,i)=>{if(WS[i]){WS[i].own=!!w[0]||!!WD[i].own;WS[i].mag=w[1]|0;WS[i].res=w[2]|0;WS[i].md=w[3]|0}});WPN.cur=WS[r.W.cur]&&WS[r.W.cur].own?r.W.cur:0;WPN.mag=WS[WPN.cur].mag;WPN.res=WS[WPN.cur].res;WPN.gren=r.W.gren|0;
  for(let i=0;i<3;i++)MAT[i]=r.MAT[i]|0;for(let i=0;i<INV.length;i++)INV[i]=r.INV[i]|0;for(let i=1;i<HOT.length;i++)if(r.HOT[i]>0&&r.HOT[i]<BL.length)HOT[i]=r.HOT[i];
  MIS.list=MAPS[mapI].mis||[];MIS.i=r.M[0]|0;MIS.p=r.M[1]|0;MIS.done=r.M[2]|0;for(const c of r.cores||[])picks.push({x:c[0],y:c[1],z:c[2],vy:0,type:3,t:rand()*5,fixed:true});
  let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;setState('play');hudHot();lock();say('繼續任務','已完成第 '+G.wave+' 波 · 下一波 12 秒後抵達',3.5)}
@@ -1523,7 +1527,11 @@ function markChunk(cx,cz){if(cx<0||cz<0||cx>=WX/16||cz>=WZ/16)return;chunks[cz*(
 function setBlock(x,y,z,id){if(!inb(x,y,z))return false;const i=IX(x,y,z);if(vox[i]===id)return false;vox[i]=id;bdmg.delete(i);if(id===B.TUR)turrets.set(i,0);else turrets.delete(i);if(id===B.DRILL||id===B.PAD||isConv(id))MACH.set(i,3);else MACH.delete(i);if(NET.on&&!NET.ap)NET.edits.push([i,id]);
  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)markChunk((x+k)>>4,(z+j)>>4);
  lightDirty=true;R.shadowDirty=true;saveDirty=true;return true}
-function worldTick(){if(lightDirty){relight();uploadLight();lightDirty=false}for(const c of chunks)if(c.dirty)meshChunk(c)}
+// Block changes come in bursts (mining, explosions, a drill ticking). The light volume is rebuilt at most a few times a second instead of on every changed frame,
+// and after a burst the chunk meshes are rebuilt a few per frame; a full reload (new map, new game) still rebuilds everything at once.
+let relitT=0;
+function worldTick(){const now=performance.now();if(lightDirty&&now-relitT>(R.lite?320:140)){relight();uploadLight();lightDirty=false;relitT=now}
+ let nd=0;for(const c of chunks)if(c.dirty)nd++;if(!nd)return;const cap=nd>8?99:R.lite?2:4;let k=0;for(const c of chunks)if(c.dirty){meshChunk(c);if(++k>=cap)break}}
 function raycast(ox,oy,oz,dx,dy,dz,maxT){dx=dx||1e-9;dy=dy||1e-9;dz=dz||1e-9;let x=Math.floor(ox),y=Math.floor(oy),z=Math.floor(oz);
  const sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1,tdx=Math.abs(1/dx),tdy=Math.abs(1/dy),tdz=Math.abs(1/dz);
  let tx=(dx>0?x+1-ox:ox-x)*tdx,ty=(dy>0?y+1-oy:oy-y)*tdy,tz=(dz>0?z+1-oz:oz-z)*tdz,t=0,nx=0,ny=0,nz=0;
@@ -1628,7 +1636,9 @@ const WD=[
  {zh:'RL-9 軌道槍',en:'RL-9 RAILGUN',mag:4,rate:.85,dmg:150,pel:1,spr:.0015,ads:0,rel:2.5,res:12,bd:9,kick:3.2,amt:4,mz:-1,c:[6,4,10],pierce:1,cost:[12,8,2]},
  {zh:'ML-1 熔切雷射',en:'ML-1 CUTTER',beam:1,dps:75,range:13,mag:0,rate:1,rel:1,res:0,spr:.004,ads:.004,kick:0,amt:0,mz:-.62,c:[9,5,1.2],cost:[6,6,0]},
  {zh:'CP-2 破冰矛',en:'CP-2 ICE LANCE',melee:1,mag:1,rate:1.5,dmg:42,pel:1,spr:0,ads:0,rel:1,res:0,bd:3,kick:1.4,amt:0,mz:-.9,c:[4,9,10],cost:[5,2,0]}];
-const WS=WD.map(w=>({own:!!w.own,mag:w.mag,res:w.res}));
+const WS=WD.map(w=>({own:!!w.own,mag:w.mag,res:w.res,md:0}));
+// mods are fitted to one weapon each; WS[i].md is a bit set in this order
+const MODS=[{zh:'燃燒彈頭',d:'命中點燃敵人，3 秒內每秒 8 傷害',c:[2,1,1]},{zh:'穿甲槍管',d:'貫穿第一個敵人，以六成傷害打中後面那個',c:[3,2,0]},{zh:'穩定瞄具',d:'散佈 -40%，瞄準時傷害 +30%',c:[2,3,0]}],wm=b=>WS[WPN.cur].md&b;let burnShot=false;
 // upgrades are bought with materials; c[level] = [iron, crystal, flux]
 const UPG=[{k:'dmg',zh:'武器傷害',d:'所有武器 +15% / 級',max:3,c:[[4,2,0],[8,4,1],[12,8,2]]},{k:'mag',zh:'擴充彈匣',d:'彈匣容量 +25% / 級',max:2,c:[[5,0,0],[10,3,0]]},
  {k:'rel',zh:'快速換彈',d:'換彈時間 -18% / 級',max:2,c:[[4,2,0],[8,5,1]]},{k:'sh',zh:'護盾容量',d:'護盾上限 +25 / 級',max:3,c:[[3,3,0],[6,6,1],[10,10,2]]},
@@ -1638,8 +1648,7 @@ const UPG=[{k:'dmg',zh:'武器傷害',d:'所有武器 +15% / 級',max:3,c:[[4,2,
  {k:'bot',zh:'回收無人機',d:'隨行無人機把遠處的補給吸回來（每級範圍 +7 格）',max:2,c:[[4,3,0],[8,6,1]]},{k:'jet',zh:'噴射背包',d:'在空中按住空白鍵向上噴射，燃料約 1.4 秒（約升高 7 格），落地回充',max:1,c:[[8,4,1]]},
  {k:'cryo',zh:'冷凍榴彈',d:'榴彈會凍住爆炸範圍內的敵人，動作只剩三分之一（每級更久）',max:2,c:[[3,5,0],[6,9,1]]},{k:'scoot',zh:'水下推進器',d:'在水中按住衝刺高速前進並跟著視角升降，耗氧少三成；深海基地開局即配備',max:1,c:[[4,4,0]]},
  {k:'pack',zh:'背包擴充',d:'榴彈攜帶上限 +3、撿到的彈藥 +25%（每級）',max:2,c:[[4,2,0],[8,5,1]]},
- {k:'mBurn',zh:'改裝 · 燃燒彈頭',d:'命中會點燃敵人，3 秒內每秒 8 點傷害',max:1,c:[[4,2,1]]},{k:'mPierce',zh:'改裝 · 穿甲槍管',d:'子彈貫穿第一個敵人，以六成傷害打中同一直線上的另一個',max:1,c:[[6,3,0]]},
- {k:'mScope',zh:'改裝 · 穩定瞄具',d:'散佈 -40%；舉槍瞄準時傷害 +30%',max:1,c:[[3,5,0]]},{k:'hack',zh:'駭入模組',d:'按 H 駭入 12 格內生命三成以下的敵機，變成隨行友軍 45 秒（最多兩台，典獄長除外）',max:1,c:[[4,6,1]]}];
+ {k:'hack',zh:'駭入模組',d:'按 H 駭入 12 格內生命三成以下的敵機，變成隨行友軍 45 秒（最多兩台，典獄長除外）',max:1,c:[[4,6,1]]}];
 const U={};for(const u of UPG)U[u.k]=0;
 WPN.cur=0;WPN.ch=0;WPN.hot=false;WPN.relT=1.65;WPN.bt=0;
 const magSize=()=>Math.round(WD[WPN.cur].mag*(1+.25*U.mag)),dmgMul=()=>1+.15*U.dmg,shMax=()=>50+25*U.sh,hpMax=()=>100+25*U.hp,mineMul=()=>(mode==='free'?3.3:1)*(1+.35*U.mine);
@@ -1659,8 +1668,9 @@ function mineDone(t){const bid=t.id;setBlock(t.x,t.y,t.z,0);G.mined++;if(mode===
     if(left>0&&getB(x,y,z)===bid){left--;got++;setBlock(x,y,z,0);MAT[bid===B.IRON?0:bid===B.ORE?1:2]++;G.mined++;misEvent('mine',bid);fxBreak(x,y,z,bid);q.push([x,y,z])}}}
   if(got)pop('連鎖採礦 +'+got+' '+MN[bid===B.IRON?0:bid===B.ORE?1:2])}
  misEvent('mine',bid);fxBreak(t.x,t.y,t.z,bid);SFX.brk(bid);mineT=0;mineKey=-1;hudHot()}
-function fire(){const w=WD[WPN.cur],dm=dmgMul()*(U.mScope&&WPN.ads>.6?1.3:1);if(w.melee){stab(w,dm);return}WPN.mag--;WPN.cool=1/w.rate;WPN.kick=w.kick;WPN.flash=1;G.shots++;SFX['w'+WPN.cur]();
- const sp=lerp(w.spr,w.ads,WPN.ads)*(U.mScope?.6:1)+(w.pel>1?0:WPN.heat*.022)+(P.ground?0:.02)+Math.hypot(P.vx,P.vz)*.0012;WPN.heat=Math.min(1,WPN.heat+.13);
+function fire(){burnShot=!!wm(1);fire0();burnShot=false}   // burnShot: the hits made inside this call come from a weapon with incendiary rounds
+function fire0(){const w=WD[WPN.cur],dm=dmgMul()*(wm(4)&&WPN.ads>.6?1.3:1);if(w.melee){stab(w,dm);return}WPN.mag--;WPN.cool=1/w.rate;WPN.kick=w.kick;WPN.flash=1;G.shots++;SFX['w'+WPN.cur]();
+ const sp=lerp(w.spr,w.ads,WPN.ads)*(wm(4)?.6:1)+(w.pel>1?0:WPN.heat*.022)+(P.ground?0:.02)+Math.hypot(P.vx,P.vz)*.0012;WPN.heat=Math.min(1,WPN.heat+.13);
  const ex=CAM.eye[0],ey=CAM.eye[1],ez=CAM.eye[2],m=muzzle(T3),mx=m[0],my=m[1],mz=m[2];let any=false;
  for(let q=0;q<w.pel;q++){const a=rand()*TAU,rr=Math.sqrt(rand())*sp,gx=Math.cos(a)*rr,gy=Math.sin(a)*rr;
   let dx=CAM.f[0]+CAM.r[0]*gx+CAM.u[0]*gy,dy=CAM.f[1]+CAM.r[1]*gx+CAM.u[1]*gy,dz=CAM.f[2]+CAM.r[2]*gx+CAM.u[2]*gy;const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;
@@ -1672,7 +1682,7 @@ function fire(){const w=WD[WPN.cur],dm=dmgMul()*(U.mScope&&WPN.ads>.6?1.3:1);if(
    ntr({a:[mx,my,mz],b:[ex+dx*end,ey+dy*end,ez+dz*end],t:0,c:w.c,w:.05,life:.35,full:1});dlight(ex+dx*4,ey+dy*4,ez+dz*4,4,2.5,7,10,.15)}
   else{const hd=rayDrones(ex,ey,ez,dx,dy,dz,140),best=RD[0],rc=raycast(ex,ey,ez,dx,dy,dz,best);let t=best;
    if(rc.hit&&rc.t<best){t=rc.t;hitBlock(rc,w.bd,ex+dx*t+rc.nx*.03,ey+dy*t+rc.ny*.03,ez+dz*t+rc.nz*.03);if(q<2)dlight(ex+dx*t+rc.nx*.3,ey+dy*t+rc.ny*.3,ez+dz*t+rc.nz*.3,w.c[0]*.27,w.c[1]*.34,w.c[2]*.37,3,.07)}
-   else if(hd){any=true;hurtDrone(hd,w.dmg*dm,ex+dx*t,ey+dy*t,ez+dz*t);if(U.mPierce){const all=[];rayDrones(ex,ey,ez,dx,dy,dz,140,all);for(const o of all)if(o!==hd){hurtDrone(o,w.dmg*dm*.6,o.x,o.y,o.z);break}}}
+   else if(hd){any=true;hurtDrone(hd,w.dmg*dm,ex+dx*t,ey+dy*t,ez+dz*t);if(wm(2)){const all=[];rayDrones(ex,ey,ez,dx,dy,dz,140,all);for(const o of all)if(o!==hd){hurtDrone(o,w.dmg*dm*.6,o.x,o.y,o.z);break}}}
    ntr({a:[mx,my,mz],b:[ex+dx*t,ey+dy*t,ez+dz*t],t:0,c:w.c})}}
  if(any)G.hits++;
  dlight(mx+CAM.f[0]*.3,my+CAM.f[1]*.3,mz+CAM.f[2]*.3,w.c[0]*.55,w.c[1]*.55,w.c[2]*.55,9,.06);
@@ -1742,9 +1752,9 @@ function spawnDrone(type,sx,sy,sz){const e=ET[type],a=rand()*TAU;let x,y,z;
  const hp=Math.round(e.hp*(type===4?(1+.7*(G.sq-1))*dfc().hp*(MAPS[mapI].boss?.45+.2*G.wave:1):type===1?(1+.2*(G.sq-1))*dfc().hp:1)),d={id:NET.nid++,type,x,y,z,vx:0,vy:0,vz:0,hp,hp0:hp,r:e.r,yaw:0,tilt:0,roll:0,fire:1.2+rand()*2,orb:rand()*TAU,orbS:(rand()<.5?-1:1)*(.22+rand()*.25),
   rad:ERAD[type]||7.5+rand()*5,alt:EALT[type]||3.2+rand()*3.2,ch:0,ax:x,ay:y,az:z,burst:0,flash:0,ph:rand()*9,stuck:0,bite:.5,gnd:false,t2:5,t3:9};
  drones.push(d);if(type===2)fxPuff(x,y-.5,z,5,.6,.9,.95,1,.4,1.2);return d}
-function hurtDrone(d,dmg,x,y,z,quiet){if(isClient()){d.flash=1;if(!quiet){hitT=.16;SFX.dhit()}fxSparks(x,y,z,4,5,8,4,1.5);csend({t:'h',i:d.id,d:r2(dmg),b:U.mBurn&&!quiet?1:0});return}
+function hurtDrone(d,dmg,x,y,z,quiet){if(isClient()){d.flash=1;if(!quiet){hitT=.16;SFX.dhit()}fxSparks(x,y,z,4,5,8,4,1.5);csend({t:'h',i:d.id,d:r2(dmg),b:burnShot?1:0});return}
  if(NET.on&&NET.src!==''&&d.hp>0){const st=stat(NET.src||NET.name);st.d+=Math.min(dmg,d.hp);if(d.hp<=dmg)st.k++}
- if(U.mBurn&&!quiet&&NET.src===null)d.brn=3;
+ if(burnShot&&NET.src===null)d.brn=3;
  d.hp-=dmg;d.flash=1;if(d.type===5&&d.hp>0&&rand()<.35)d.t2=Math.min(d.t2,.05);const cr=d.type===2;fxSparks(x,y,z,quiet?2:5,5,cr?2:8,cr?8:4,cr?5:1.5);if(!quiet){hitT=.16;SFX.dhit()}
  if(d.hp<=0){const i=drones.indexOf(d);if(i<0)return;drones.splice(i,1);const e=ET[d.type],sc=Math.round(e.sc*dfc().sc);G.kills++;G.score+=sc;if(d.type===4)PROF.boss=(PROF.boss|0)+1;const gm=d.type===4||G.sq<2||rand()<1/sqK();if(gm){const g=KM[d.type];MAT[0]+=g[0];MAT[1]+=g[1];MAT[2]+=g[2]}if(!quiet){hitT=.3;$('hitm').classList.add('k')}pop('+'+sc+' '+e.zh);if(NET.host)hsend(0,{t:'k',y:d.type,m:gm?1:0,p:[r2(d.x),r2(d.y),r2(d.z)]});
   SFX.dkill(d.x,d.y,d.z);if(d.type===9)for(const k of[-1,1])spawnDrone(10,d.x+k*.8,d.y,d.z+k*.5);
@@ -1865,7 +1875,7 @@ function waveTick(dt){if(mode!=='defend')return;
 /* ---------- fabricator: recipes, weapon manufacture, upgrades ---------- */
 // o: {b:block,n} | {a:weapon ammo,n} | {g:grenades} | {h:health} · m: materials [iron,crystal,flux] · b: block ingredients · need: weapon that must be owned
 // list headings in the fabricator: upgrades by purpose, recipes by what they produce
-const UGN=['戰鬥','武器改裝','機動','採集與後勤'],UG={dmg:0,mag:0,rel:0,sh:0,hp:0,nade:0,cryo:0,hack:0,mBurn:1,mPierce:1,mScope:1,hook:2,jet:2,scoot:2,mine:3,yield:3,vein:3,bot:3,pack:3},
+const UGN=['戰鬥','機動','採集與後勤'],UG={dmg:0,mag:0,rel:0,sh:0,hp:0,nade:0,cryo:0,hack:0,hook:1,jet:1,scoot:1,mine:2,yield:2,vein:2,bot:2,pack:2},
  RGN=['建材','設備','補給','口糧'],rcG=r=>{const o=r.o;return o.f?3:o.b===undefined?2:o.b===B.TUR||o.b===B.DRILL||o.b===B.CONV||o.b===B.PAD||o.b===B.THIN?1:0};
 const RC=[{zh:'自動採礦機 ×1',d:'每 4 秒採下方 5×5、深 12 格內的一塊礦並吐出材料；旁邊有輸送帶就放到帶上',o:{b:B.DRILL,n:1},m:[6,2,1]},
  {zh:'輸送帶 ×6',d:'朝放置時面對的方向運送補給與材料，站上去也會被帶著走',o:{b:B.CONV,n:6},m:[1,0,0],b:[[B.STEEL,1]]},
@@ -1886,10 +1896,12 @@ function craft(i){const r=RC[i];if(!canPay(r.m,r.b))return;pay(r.m,r.b);const o=
  SFX.pick();fabRender();hudHot()}
 function buyWeapon(i){const w=WD[i];if(WS[i].own||!canPay(w.cost))return;pay(w.cost);WS[i].own=true;SFX.clear();fabRender();hudHot()}
 function buyUpg(i){const u=UPG[i],l=U[u.k];if(l>=u.max||!canPay(u.c[l]))return;pay(u.c[l]);U[u.k]++;if(u.k==='hp')P.hp+=25;SFX.clear();fabRender();hudHot()}
+function modRow(i){return'<div class="cr md">'+MODS.map((m,j)=>{const on=WS[i].md&(1<<j),ok=on||canPay(m.c);return'<button data-mw="'+i+'" data-mb="'+(1<<j)+'" class="'+(on?'on':ok?'':'no')+'" title="'+m.d+'">'+m.zh+(on?' ✓':'<br>'+costTxt(m.c))+'</button>'}).join('')+'</div>'}
+function buyMod(i,b){const j=b===1?0:b===2?1:2,m=MODS[j];if(!WS[i]||!(WS[i].own||isFree())||WS[i].md&b||!canPay(m.c))return;pay(m.c);WS[i].md|=b;SFX.clear();fabRender()}
 function fabTab(n){const t=$('ftabs').children;for(let i=0;i<4;i++){t[i].classList.toggle('on',i===n);$('ft'+i).classList.toggle('hide',i!==n)}}
 function fabRender(){$('fmat').innerHTML=isFree()?'材料 ∞':MN.map((n,i)=>n+' <b>'+MAT[i]+'</b>').join(' · ');let h='';
  RGN.forEach((gn,gi)=>{let q='';RC.forEach((r,i)=>{if(rcG(r)!==gi)return;if(r.need!==undefined&&!WS[r.need].own&&!isFree())return;const ok=canPay(r.m,r.b);q+='<div class="cr'+(ok?'':' no')+'"><b>'+r.zh+(r.d?'<small>'+r.d+'</small>':'')+'</b><i>'+costTxt(r.m,r.b)+'</i><button data-c="'+i+'">合成</button></div>'});if(q)h+='<div class="gh">'+gn+'</div>'+q});$('crafts').innerHTML=h;h='';
- WD.forEach((w,i)=>{const own=WS[i].own||isFree(),ok=own||canPay(w.cost);h+='<div class="cr'+(ok?'':' no')+'"><b>'+w.zh+'<small>'+WDESC[i]+'</small></b><i>'+(own?'已擁有':costTxt(w.cost))+'</i>'+(own?'<button data-e="'+i+'">'+(i===WPN.cur?'使用中':'裝備')+'</button>':'<button data-w="'+i+'">製造</button>')+'</div>'});$('weps').innerHTML=h;h='';
+ WD.forEach((w,i)=>{const own=WS[i].own||isFree(),ok=own||canPay(w.cost);h+='<div class="wg"><div class="cr'+(ok?'':' no')+'"><b>'+w.zh+'<small>'+WDESC[i]+'</small></b><i>'+(own?'已擁有':costTxt(w.cost))+'</i>'+(own?'<button data-e="'+i+'">'+(i===WPN.cur?'使用中':'裝備')+'</button>':'<button data-w="'+i+'">製造</button>')+'</div>'+(own&&!w.beam?modRow(i):'')+'</div>'});$('weps').innerHTML=h;h='';
  UGN.forEach((gn,gi)=>{h+='<div class="gh">'+gn+'</div>';UPG.forEach((u,i)=>{if((UG[u.k]|0)!==gi)return;const l=U[u.k],mx=l>=u.max,ok=!mx&&canPay(u.c[l]);h+='<div class="cr'+(ok?'':' no')+'"><b>'+u.zh+'<em>'+'●'.repeat(l)+'○'.repeat(u.max-l)+'</em><small>'+u.d+'</small></b><i>'+(mx?'已滿級':costTxt(u.c[l]))+'</i><button data-u="'+i+'">'+(mx?'MAX':'升級')+'</button></div>'})});$('upgs').innerHTML=h}
 
 /* ---------- missions: a per-map chain of objectives that runs alongside the waves ---------- */
@@ -2014,7 +2026,7 @@ function hud(dt){if(state==='menu'||state==='load')return;
  {let bs=null;for(const d of drones)if(d.type===4)bs=d;$('boss').classList.toggle('hide',!bs);if(bs)$('bossb').style.width=Math.max(0,bs.hp/bs.hp0*100)+'%'}
  hudTags(dt);miniDraw(dt);$('tHook').classList.toggle('off',!(U.hook||mode==='free'));{let hp=false;for(const[i]of MACH)if(vox[i]===B.PAD){hp=true;break}$('tWarp').classList.toggle('off',!hp);$('tHack').classList.toggle('off',!(U.hack||mode==='free'))}
  {const rv=NET.on&&!P.dead&&RV.q;let h='';if(P.dead&&NET.on&&state!=='end')h='<b>你倒下了</b> · 隊友可靠近救援 · '+Math.max(0,Math.ceil(P.resp))+' 秒後自動重新部署';
-  else if(rv)h=(TC.on?'按住「救援」':'按住 <b>V</b>')+' 救起 <b>'+esc(rv.name)+'</b>';else h=tutText(dt);
+  else if(rv)h=(TC.on?'按住「救援」':'按住 <b>V</b>')+' 救起 <b>'+esc(rv.name)+'</b>';else h=tutText(dt)||tipText(dt);
   setT('hint',h);$('hint').style.display=h?'block':'none';$('tRev').style.display=rv?'flex':'none';
   $('tUndo').classList.toggle('off',sel===0);$('tFly').classList.toggle('off',mode!=='free');$('tFly').classList.toggle('on',!!P.fly);$('tDown').style.display=P.fly||P.wet?'flex':'none';
   {const st=[],wm=MAPS[mapI].water&&mode==='defend',wc=warpCd-nowS();if(wm)st.push('氧氣 <b>'+Math.ceil(P.o2)+'%</b>'+(P.wet?'':' 補充中'));if(U.jet)st.push('燃料 <b>'+Math.round(Math.max(0,P.fuel)/1.4*100)+'%</b>');
@@ -2031,7 +2043,7 @@ function togglePal(on){palOpen=on;$('pal').classList.toggle('hide',!on);if(on){f
 function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.length=dlights.length=tracers.length=0;
  {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0})}
  Object.assign(WPN,{mag:30,res:SET.ammo,gren:SET.gren,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0,cur:0,ch:0,hot:false,relT:1.65,bt:0});
- for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;
+ for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].md=0;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;
  Object.assign(G,{wave:0,phase:'inter',timer:9,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,bank:0,banked:0,xpB:0,xpG:0,newAch:[],sq:1,diff:SET.diff});GR.on=false;UNDO.length=0;PINGS.length=0;ST.clear();RV.t=0;RV.q=null;
  INV.fill(0);{const k=SET.blk;INV[B.CONC]=Math.round(24*k);INV[B.STEEL]=Math.round(12*k);INV[B.LAMP]=Math.round(4*k);INV[B.WIN]=Math.round(4*k);INV[B.CRATE]=Math.round(6*k);MAT[0]=Math.round(4*k)+Math.min(10,lvl()-1);MAT[1]=Math.round(2*k);MAT[2]=0}sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
  for(const k in keys)keys[k]=false;mb[0]=mb[1]=mb[2]=false}
@@ -2106,7 +2118,7 @@ $('bEndless').onclick=()=>{G.endless=true;G.phase='inter';G.timer=8;setState('pl
 $('sQ').onchange=e=>{SET.q=e.target.value;applyQuality();skipF=10};$('sPipe').onchange=e=>{SET.pipe=e.target.value;applyQuality();skipF=10};$('sSens').oninput=e=>{SET.sens=+e.target.value;setLbl()};$('sFov').oninput=e=>{SET.fov=+e.target.value;setLbl()};
 $('sVol').oninput=e=>{SET.vol=+e.target.value;if(AU.m)AU.m.gain.value=SET.vol;setLbl()};
 $('sMus').oninput=e=>{SET.mus=+e.target.value;if(AU.mu)AU.mu.gain.value=SET.mus;setLbl()};$('sInvY').onchange=e=>{SET.invY=e.target.checked};$('sMini').onchange=e=>{SET.mini=e.target.checked};$('sTsz').oninput=e=>{SET.tsz=+e.target.value;tScale();setLbl()};
-$('sDiff').onchange=e=>{SET.diff=clamp(+e.target.value|0,0,2)};$('bTut').onclick=()=>{SET.tut=0;TU.i=0;TU.t=0;TU.mv=0;$('bTut').textContent='下次遊玩時顯示';SFX.ui()};
+$('sDiff').onchange=e=>{SET.diff=clamp(+e.target.value|0,0,2)};$('bTut').onclick=()=>{SET.tipd={};TIP.i=-1;TIP.w=2;SET.tut=0;TU.i=0;TU.t=0;TU.mv=0;$('bTut').textContent='下次遊玩時顯示';SFX.ui()};
 [0,1,2,3].forEach(i=>{$('tabs').children[i].onclick=()=>{setTab(i);SFX.ui()}});
 $('bExp').onclick=()=>{saveSet();const o={};for(const k of SAVEKEYS){const v=localStorage.getItem(k);if(v)o[k]=v}const t=$('svCode');t.value='KO1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));t.select();
  try{navigator.clipboard.writeText(t.value).catch(()=>{})}catch(e){}$('profTxt').textContent='已產生存檔碼（'+Math.round(t.value.length/1024)+' KB），並嘗試複製到剪貼簿。';SFX.ui()};
@@ -2120,7 +2132,7 @@ $('sInfA').onchange=e=>{SET.infA=e.target.checked};$('sInfB').onchange=e=>{SET.i
 $('pal').addEventListener('mousedown',e=>{if(e.target===$('pal'))togglePal(false)});
 [0,1,2,3].forEach(i=>{$('ftabs').children[i].onclick=()=>{fabTab(i);SFX.ui()}});
 $('fab').addEventListener('click',e=>{const t=e.target;if(t.tagName!=='BUTTON')return;const d=t.dataset;
- if(d.c!==undefined)craft(+d.c);else if(d.w!==undefined)buyWeapon(+d.w);else if(d.u!==undefined)buyUpg(+d.u);else if(d.e!==undefined){if(sel!==0)setSel(0);setWeapon(+d.e);fabRender()}});
+ if(d.mw!==undefined)buyMod(+d.mw,+d.mb);else if(d.c!==undefined)craft(+d.c);else if(d.w!==undefined)buyWeapon(+d.w);else if(d.u!==undefined)buyUpg(+d.u);else if(d.e!==undefined){if(sel!==0)setSel(0);setWeapon(+d.e);fabRender()}});
 
 /* ---------- touch controls: left thumb = move stick, right thumb = look, on-screen buttons ---------- */
 const LOOKK=2.3,JR=56;
@@ -2370,6 +2382,23 @@ const TU={i:0,mv:0,t:0},TUT=[
  ['<b>右鍵</b> 放置方塊 · 按住 <b>左鍵</b> 挖掘 · <b>Z</b> 撤銷','按「放置」放方塊 · 按住「挖掘」挖掉 ·「撤銷」可復原',()=>G.placed+G.mined>0],
  ['<b>E</b> 開啟製造機：合成方塊、製造武器、升級','按「方塊」開啟製造機：合成、武器、升級',()=>palOpen],
  ['<b>G</b> 榴彈 · <b>F</b> 換武器 · <b>T</b> 標記位置 · <b>ENTER</b> 跳過備戰','「榴彈」炸開地形 ·「工具」裡有標記、收回、傳送等功能 · 點上方倒數可跳過備戰',()=>TU.t>7]];
+// one-time tips for systems the opening tutorial does not reach; each appears once, when it first becomes relevant
+const TIPS=[{k:'mWater',t:()=>MAPS[mapI].water,pc:'水下：<b>空白鍵</b> 上浮、<b>C</b> 下潛 · 氧氣在穹頂、前哨與沉船內補充',tc:'水下：「跳」上浮、「降」下潛 · 氧氣在穹頂、前哨與沉船內補充'},
+ {k:'mGrav',t:()=>MAPS[mapI].grav,pc:'低重力：跳得又高又遠 · 掉出去會被拉回並扣血 · <b>X</b> 抓鉤',tc:'低重力：跳得又高又遠 · 掉出去會被拉回並扣血 · 右下「鉤」是抓鉤'},
+ {k:'mSky',t:()=>MAPS[mapI].sky&&!MAPS[mapI].grav,pc:'浮空島：用方塊鋪橋或按 <b>X</b> 用抓鉤到別的島 · 掉下去會被拉回主島',tc:'浮空島：鋪橋或用右下「鉤」到別的島 · 掉下去會被拉回主島'},
+ {k:'mLava',t:()=>MAPS[mapI].lava,pc:'岩漿會持續灼傷 · 火山噴發時離開地上的紅色標記',tc:'岩漿會持續灼傷 · 火山噴發時離開地上的紅色標記'},
+ {k:'mBoss',t:()=>MAPS[mapI].boss,pc:'審判場：每一波都有典獄長，分三個階段 · 用柱子當掩體',tc:'審判場：每一波都有典獄長，分三個階段 · 用柱子當掩體'},
+ {k:'mCity',t:()=>MAPS[mapI].hook&&!MAPS[mapI].sky,pc:'這張圖開局就有抓鉤：準星對準牆面或屋頂按 <b>X</b>',tc:'這張圖開局就有抓鉤：對準牆面或屋頂按右下「鉤」'},
+ {k:'craft',t:()=>G.wave>=1&&G.phase==='inter',pc:'備戰時間：<b>E</b> 製造機的「合成」有砲塔、採礦機、口糧 ·「升級」分三類',tc:'備戰時間：「方塊」打開製造機，「合成」有砲塔、採礦機、口糧 ·「升級」分三類'},
+ {k:'mods',t:()=>WS.some((w,i)=>i>0&&w.own),pc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件',tc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件'},
+ {k:'drill',t:()=>INV[B.DRILL]>0,pc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來',tc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來'},
+ {k:'conv',t:()=>INV[B.CONV]>0,pc:'輸送帶會朝你<b>放置時面對的方向</b>運送 · 光點顯示方向',tc:'輸送帶會朝你放置時面對的方向運送 · 光點顯示方向'},
+ {k:'pad',t:()=>INV[B.PAD]>0,pc:'傳送信標：放兩個以上，站在上面按 <b>B</b> 互傳；不在信標上按 <b>B</b> 會傳回最後放的那個',tc:'傳送信標：放兩個以上，用「工具 → 傳送」互傳'},
+ {k:'hack',t:()=>U.hack>0,pc:'駭入：把敵機打到三成生命以下，準星對準它按 <b>H</b>，它會替你作戰 45 秒',tc:'駭入：把敵機打到三成生命以下，對準它按「工具 → 駭入」'},
+ {k:'carry',t:()=>turrets.size+MACH.size>0,pc:'放錯位置？對著砲塔、採礦機、輸送帶或信標按 <b>N</b> 可以直接收回',tc:'放錯位置？對著設備按「工具 → 收回」可以直接收回'}];
+const TIP={i:-1,t:0,w:2};
+function tipText(dt){if(!SET.tut||state!=='play'||P.dead)return'';if(TIP.i>=0){TIP.t-=dt;if(TIP.t>0)return'<small>提示</small>'+TIPS[TIP.i][TC.on?'tc':'pc'];TIP.i=-1;TIP.w=4;return''}
+ TIP.w-=dt;if(TIP.w>0)return'';TIP.w=1;if(!SET.tipd)SET.tipd={};for(let i=0;i<TIPS.length;i++){const q=TIPS[i];if(!SET.tipd[q.k]&&q.t()){SET.tipd[q.k]=1;saveSet();TIP.i=i;TIP.t=8;SFX.ui();return'<small>提示</small>'+q[TC.on?'tc':'pc']}}return''}
 function tutText(dt){if(SET.tut||state!=='play')return'';const st=TUT[TU.i];if(!st){SET.tut=1;saveSet();return''}TU.t+=dt;if(TU.t>1.2&&st[2]()){TU.i++;TU.t=0;TU.mv=0;SFX.ui();return tutText(0)}
  return'<small>教學 '+(TU.i+1)+' / '+TUT.length+'</small>'+st[TC.on?1:0]}
 
@@ -2405,13 +2434,23 @@ function tickF(ts){if(R.lost)return;const t=ts/1000,raw=t-lastT;lastT=t;const dt
  if(showDbg)$('dbg').textContent=fps.toFixed(0)+' fps  '+R.W+'×'+R.H+'  ×'+R.scale.toFixed(2)+(R.fog?'  fog'+R.fogSteps:'')+(R.lite?'  lite  target '+Math.round(1000/capMs)+' Hz':'  full')+(R.prepass?'':'  no-prepass')+'\n'+rendererName.slice(0,60)+'\nparts '+parts.length+'  drones '+drones.length+'  pos '+P.x.toFixed(1)+','+P.y.toFixed(1)+','+P.z.toFixed(1)}
 
 /* ---------- boot ---------- */
+// The texture arrays take a few seconds to synthesise. They only depend on the generator code, so they are kept in IndexedDB under a hash of that code.
+function texKey(){let h=2166136261;const src='t3|'+TS+'|'+LDEF.map(d=>d[0].toString()+d[1]+d[2]+d[3]).join('|')+JSON.stringify(DUST)+[fbm,worley,vn,frost,metalBase,bakeDust,packLayer].map(String).join('|');
+ for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)+'.'+src.length}
+function idb(mode,val){return new Promise((res,rej)=>{let done=false;const fin=(f,v)=>{if(!done){done=true;f(v)}};setTimeout(()=>fin(rej,'timeout'),2500);
+  try{const rq=indexedDB.open('ko_cache',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');rq.onerror=()=>fin(rej,rq.error);
+   rq.onsuccess=()=>{try{const tx=rq.result.transaction('s',mode),st=tx.objectStore('s'),q=val?st.put(val,'tex'):st.get('tex');q.onsuccess=()=>fin(res,q.result);q.onerror=()=>fin(rej,q.error)}catch(e){fin(rej,e)}}}catch(e){fin(rej,e)}})}
 async function boot(){const lt=$('ltxt'),lbr=$('lbar').firstElementChild,prog=(p,t)=>{lbr.style.width=(p*100)+'%';lt.textContent=t};
  try{if(!gl)throw new Error('此瀏覽器不支援 WebGL2，無法執行。');
   if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))throw new Error('顯示裝置不支援浮點渲染目標（EXT_color_buffer_float）。');
   $('gpu').textContent=(SOFT?'CPU 軟體渲染 · ':'')+rendererName.replace(/ANGLE \(|\)$/g,'').slice(0,46);
-  for(let i=0;i<LDEF.length;i++){prog(i/NL*.5,'合成 PBR 材質 '+(i+1)+' / '+NL);await tick();bakeRaw(i)}
-  for(let k=0;k<DUST.length;k++){prog((LDEF.length+k)/NL*.5,'積雪變體 '+(k+1)+' / '+DUST.length);await tick();bakeDust(k)}
-  for(let i=0;i<NL;i++){if(i%4===0){prog(.5+i/NL*.12,'計算法線與凹洞遮蔽');await tick()}packLayer(i)}
+  const ck=texKey();let hit=false;prog(.02,'讀取材質快取');await tick();
+  try{const c=await idb('readonly');if(c&&c.k===ck&&c.A&&c.A.length===texA.length&&c.B.length===texB.length){texA.set(c.A);texB.set(c.B);for(let i=0;i<NL;i++){AVG[i]=c.AVG[i];NAT[i]=c.NAT[i];SPK[i]=c.SPK[i]}hit=true}}catch(e){}
+  if(!hit){for(let i=0;i<LDEF.length;i++){prog(i/NL*.5,'合成 PBR 材質 '+(i+1)+' / '+NL);await tick();bakeRaw(i)}
+   for(let k=0;k<DUST.length;k++){prog((LDEF.length+k)/NL*.5,'積雪變體 '+(k+1)+' / '+DUST.length);await tick();bakeDust(k)}
+   for(let i=0;i<NL;i++){if(i%4===0){prog(.5+i/NL*.12,'計算法線與凹洞遮蔽');await tick()}packLayer(i)}
+   idb('readwrite',{k:ck,A:texA,B:texB,AVG:AVG.slice(),NAT:Array.from(NAT),SPK:Array.from(SPK)}).catch(()=>{})}
+  R.texCache=hit;
   prog(.64,'生成地形');await tick();mapI=MAPS[SET.map]?SET.map:0;genWorld(mapI);relight();
   let n=0;for(const[name,v,f]of PLIST){prog(.68+n++/PLIST.length*.22,'編譯著色器 '+name+(SOFT?'（軟體渲染下較慢）':''));await tick();PR[name]=mkProg(name,SRC[v],SRC[f])}
   prog(.92,'建立場景');await tick();initStatic();uploadLight();buildProps();initDyn();applyQuality();fitRes();
