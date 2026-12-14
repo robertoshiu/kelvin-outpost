@@ -139,6 +139,10 @@ background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 5
 .note{font-size:11px;color:#8fa6b8;letter-spacing:.08em;margin-top:10px;line-height:1.6}
 .row input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}
 #tags{position:absolute;inset:0;overflow:hidden}
+.gh{font-size:11px;letter-spacing:.3em;color:var(--c);margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--ln)}.gh:first-child{margin-top:0}
+#helpB{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 14px;font-size:12px;letter-spacing:.06em;margin-bottom:14px}#helpB b{color:var(--c);text-align:right;font-weight:600;white-space:nowrap}#helpB h4{display:none}
+#tX{position:absolute;right:calc(10px + 224px*var(--ts,1));top:8px;display:none;gap:8px;transform-origin:100% 0;transform:scale(var(--ts,1))}body.tools #tX{display:flex}
+#tX .tb{position:static;width:46px;height:44px;border-radius:8px;font-size:12px}#tX .tb.off{display:none}body.tools #tTools{background:rgba(127,231,255,.35);border-color:#fff}
 #mini{position:absolute;right:26px;top:22px;width:112px;height:112px;border:1px solid var(--ln);background:rgba(6,14,24,.5);image-rendering:pixelated}
 #mini:not(.hide)~#team{top:146px}
 #o2{font-size:12px;letter-spacing:.16em;color:#7fe7ff;margin-bottom:4px;text-shadow:0 1px 6px #000}#o2 b{font-weight:600}#o2.low{color:#ff8f7a}
@@ -222,7 +226,8 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div id="dbg" class="hide"></div>
   <div id="touch">
     <div id="joy"><div id="joyk"></div></div>
-    <div id="tT"><div class="tb off" id="tFly">飛行</div><div class="tb off" id="tWarp">傳送</div><div class="tb off" id="tUndo">撤銷</div><div class="tb" id="tPing">標記</div><div class="tb" id="tSwap">切換</div><div class="tb" id="tPal">方塊</div><div class="tb" id="tPause">暫停</div></div>
+    <div id="tX"><div class="tb off" id="tFly">飛行</div><div class="tb off" id="tWarp">傳送</div><div class="tb off" id="tUndo">撤銷</div><div class="tb off" id="tHack">駭入</div><div class="tb" id="tCarry">收回</div><div class="tb" id="tPing">標記</div></div>
+    <div id="tT"><div class="tb" id="tTools">工具</div><div class="tb" id="tSwap">切換</div><div class="tb" id="tPal">方塊</div><div class="tb" id="tPause">暫停</div></div>
     <div id="tR"><div class="tb off" id="tHook">鉤</div><div class="tb" id="tDown">降</div><div class="tb" id="tRel">換彈</div><div class="tb" id="tJump">跳</div><div class="tb" id="tGren">榴彈</div><div class="tb" id="tAlt">瞄準</div><div class="tb" id="tFire">射擊</div></div>
     <div class="tb" id="tRev">救援</div>
   </div>
@@ -273,6 +278,7 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div class="menu">
     <button class="btn" id="bRes"><span>繼續</span><small>RESUME</small></button>
     <button class="btn" id="bSet2"><span>設定</span><small>SETTINGS</small></button>
+    <button class="btn" id="bHelp"><span>操作說明</span><small>CONTROLS</small></button>
     <button class="btn" id="bRst"><span>重新開始</span><small>RESTART</small></button>
     <button class="btn warm" id="bNew"><span>重置世界</span><small>RESET WORLD</small></button>
     <button class="btn" id="bMenu"><span>回主選單</span><small>MAIN MENU</small></button>
@@ -329,6 +335,12 @@ body.touch #cmp{top:56px;width:220px;margin-left:-110px}body.touch #boss{top:80p
   <div class="menu"><button class="btn warm" id="mpJoin"><span>加入房間</span><small>JOIN</small></button><button class="btn" id="mpBack"><span>返回</span><small>BACK</small></button></div>
   <div class="note" id="mpSt"></div>
   <div class="note">房主的瀏覽器負責模擬敵人，請保持該分頁在前景。合作模式不會暫停，也不寫入單人進度存檔。訪客斷線時會自動嘗試重新連線。</div>
+</div></div>
+
+<div id="help" class="ov dim hide"><div class="panel cut">
+  <div class="tag">Controls</div><h3>操作說明</h3><div id="helpB"></div>
+  <div class="note" style="margin:0 0 14px">觸控：左側拖曳移動（推到底衝刺）· 右側拖曳視角 · 右上「工具」展開標記、收回、傳送、撤銷、駭入、飛行 · 抓鉤與下潛在右下角。</div>
+  <div class="menu"><button class="btn" id="bHelpOk"><span>關閉</span><small>CLOSE</small></button></div>
 </div></div>
 
 <div id="lost" class="ov dim hide"><div class="panel cut">
@@ -1851,6 +1863,9 @@ function waveTick(dt){if(mode!=='defend')return;
 
 /* ---------- fabricator: recipes, weapon manufacture, upgrades ---------- */
 // o: {b:block,n} | {a:weapon ammo,n} | {g:grenades} | {h:health} · m: materials [iron,crystal,flux] · b: block ingredients · need: weapon that must be owned
+// list headings in the fabricator: upgrades by purpose, recipes by what they produce
+const UGN=['戰鬥','武器改裝','機動','採集與後勤'],UG={dmg:0,mag:0,rel:0,sh:0,hp:0,nade:0,cryo:0,hack:0,mBurn:1,mPierce:1,mScope:1,hook:2,jet:2,scoot:2,mine:3,yield:3,vein:3,bot:3,pack:3},
+ RGN=['建材','設備','補給','口糧'],rcG=r=>{const o=r.o;return o.f?3:o.b===undefined?2:o.b===B.TUR||o.b===B.DRILL||o.b===B.CONV||o.b===B.PAD||o.b===B.THIN?1:0};
 const RC=[{zh:'自動採礦機 ×1',d:'每 4 秒採下方 5×5、深 12 格內的一塊礦並吐出材料；旁邊有輸送帶就放到帶上',o:{b:B.DRILL,n:1},m:[6,2,1]},
  {zh:'輸送帶 ×6',d:'朝放置時面對的方向運送補給與材料，站上去也會被帶著走',o:{b:B.CONV,n:6},m:[1,0,0],b:[[B.STEEL,1]]},
  {zh:'傳送信標 ×1',d:'放兩個以上，按 B 在信標之間傳送；不在信標上時傳回最後放的那個（冷卻 12 秒）',o:{b:B.PAD,n:1},m:[3,3,1]},
@@ -1872,9 +1887,9 @@ function buyWeapon(i){const w=WD[i];if(WS[i].own||!canPay(w.cost))return;pay(w.c
 function buyUpg(i){const u=UPG[i],l=U[u.k];if(l>=u.max||!canPay(u.c[l]))return;pay(u.c[l]);U[u.k]++;if(u.k==='hp')P.hp+=25;SFX.clear();fabRender();hudHot()}
 function fabTab(n){const t=$('ftabs').children;for(let i=0;i<4;i++){t[i].classList.toggle('on',i===n);$('ft'+i).classList.toggle('hide',i!==n)}}
 function fabRender(){$('fmat').innerHTML=isFree()?'材料 ∞':MN.map((n,i)=>n+' <b>'+MAT[i]+'</b>').join(' · ');let h='';
- RC.forEach((r,i)=>{if(r.need!==undefined&&!WS[r.need].own&&!isFree())return;const ok=canPay(r.m,r.b);h+='<div class="cr'+(ok?'':' no')+'"><b>'+r.zh+(r.d?'<small>'+r.d+'</small>':'')+'</b><i>'+costTxt(r.m,r.b)+'</i><button data-c="'+i+'">合成</button></div>'});$('crafts').innerHTML=h;h='';
+ RGN.forEach((gn,gi)=>{let q='';RC.forEach((r,i)=>{if(rcG(r)!==gi)return;if(r.need!==undefined&&!WS[r.need].own&&!isFree())return;const ok=canPay(r.m,r.b);q+='<div class="cr'+(ok?'':' no')+'"><b>'+r.zh+(r.d?'<small>'+r.d+'</small>':'')+'</b><i>'+costTxt(r.m,r.b)+'</i><button data-c="'+i+'">合成</button></div>'});if(q)h+='<div class="gh">'+gn+'</div>'+q});$('crafts').innerHTML=h;h='';
  WD.forEach((w,i)=>{const own=WS[i].own||isFree(),ok=own||canPay(w.cost);h+='<div class="cr'+(ok?'':' no')+'"><b>'+w.zh+'<small>'+WDESC[i]+'</small></b><i>'+(own?'已擁有':costTxt(w.cost))+'</i>'+(own?'<button data-e="'+i+'">'+(i===WPN.cur?'使用中':'裝備')+'</button>':'<button data-w="'+i+'">製造</button>')+'</div>'});$('weps').innerHTML=h;h='';
- UPG.forEach((u,i)=>{const l=U[u.k],mx=l>=u.max,ok=!mx&&canPay(u.c[l]);h+='<div class="cr'+(ok?'':' no')+'"><b>'+u.zh+'<em>'+'●'.repeat(l)+'○'.repeat(u.max-l)+'</em><small>'+u.d+'</small></b><i>'+(mx?'已滿級':costTxt(u.c[l]))+'</i><button data-u="'+i+'">'+(mx?'MAX':'升級')+'</button></div>'});$('upgs').innerHTML=h}
+ UGN.forEach((gn,gi)=>{h+='<div class="gh">'+gn+'</div>';UPG.forEach((u,i)=>{if((UG[u.k]|0)!==gi)return;const l=U[u.k],mx=l>=u.max,ok=!mx&&canPay(u.c[l]);h+='<div class="cr'+(ok?'':' no')+'"><b>'+u.zh+'<em>'+'●'.repeat(l)+'○'.repeat(u.max-l)+'</em><small>'+u.d+'</small></b><i>'+(mx?'已滿級':costTxt(u.c[l]))+'</i><button data-u="'+i+'">'+(mx?'MAX':'升級')+'</button></div>'})});$('upgs').innerHTML=h}
 
 /* ---------- missions: a per-map chain of objectives that runs alongside the waves ---------- */
 const MIS={i:0,p:0,done:0,list:[]};
@@ -1996,12 +2011,14 @@ function hud(dt){if(state==='menu'||state==='load')return;
   put(CMP[0],0,1);put(CMP[1],-Math.PI/2,1);put(CMP[2],Math.PI,1);put(CMP[3],Math.PI/2,1);const mp=misPos();put(CMP[4],mp?Math.atan2(-(mp[0]-P.x),-(mp[2]-P.z)):0,!!mp,1);
   for(let i=0;i<10;i++){const d=drones[i];put(CMP[5+i],d?Math.atan2(-(d.x-P.x),-(d.z-P.z)):0,!!d,1)}}
  {let bs=null;for(const d of drones)if(d.type===4)bs=d;$('boss').classList.toggle('hide',!bs);if(bs)$('bossb').style.width=Math.max(0,bs.hp/bs.hp0*100)+'%'}
- hudTags(dt);miniDraw(dt);$('tHook').classList.toggle('off',!(U.hook||mode==='free'));{let hp=false;for(const[i]of MACH)if(vox[i]===B.PAD){hp=true;break}$('tWarp').classList.toggle('off',!hp)}
+ hudTags(dt);miniDraw(dt);$('tHook').classList.toggle('off',!(U.hook||mode==='free'));{let hp=false;for(const[i]of MACH)if(vox[i]===B.PAD){hp=true;break}$('tWarp').classList.toggle('off',!hp);$('tHack').classList.toggle('off',!(U.hack||mode==='free'))}
  {const rv=NET.on&&!P.dead&&RV.q;let h='';if(P.dead&&NET.on&&state!=='end')h='<b>你倒下了</b> · 隊友可靠近救援 · '+Math.max(0,Math.ceil(P.resp))+' 秒後自動重新部署';
   else if(rv)h=(TC.on?'按住「救援」':'按住 <b>V</b>')+' 救起 <b>'+esc(rv.name)+'</b>';else h=tutText(dt);
   setT('hint',h);$('hint').style.display=h?'block':'none';$('tRev').style.display=rv?'flex':'none';
   $('tUndo').classList.toggle('off',sel===0);$('tFly').classList.toggle('off',mode!=='free');$('tFly').classList.toggle('on',!!P.fly);$('tDown').style.display=P.fly||P.wet?'flex':'none';
-  setT('o2',(MAPS[mapI].water&&mode==='defend'?'氧氣 O₂ <b>'+Math.ceil(P.o2)+'%</b>'+(P.wet?'':' · 補充中'):U.jet?'燃料 FUEL <b>'+Math.round(Math.max(0,P.fuel)/1.4*100)+'%</b>':'')+(P.buff?' <b>口糧 '+Math.ceil(P.buffT)+'s</b>':''));$('o2').classList.toggle('low',P.o2<25)}
+  {const st=[],wm=MAPS[mapI].water&&mode==='defend',wc=warpCd-nowS();if(wm)st.push('氧氣 <b>'+Math.ceil(P.o2)+'%</b>'+(P.wet?'':' 補充中'));if(U.jet)st.push('燃料 <b>'+Math.round(Math.max(0,P.fuel)/1.4*100)+'%</b>');
+   if(P.buff)st.push(BUFN[P.buff]+' <b>'+Math.ceil(P.buffT)+'s</b>');if(P.frz>0)st.push('<b>冰凍</b>');if(ALLY.length)st.push('友軍 <b>'+ALLY.length+'</b>');if(wc>0)st.push('傳送 <b>'+Math.ceil(wc)+'s</b>');
+   setT('o2',st.join(' · '));$('o2').classList.toggle('low',wm&&P.o2<25)}}
  setT('tip',SET.tut&&!hc.hint&&G.time<25?(TC.on?'左側拖曳移動 · 右側拖曳視角 · 搖桿推到底衝刺':'<b>E</b> 製造機 · <b>F</b> 換武器 · <b>Q</b> 武器/方塊 · <b>G</b> 榴彈'):'')}
 
 /* ---------- menus & state ---------- */
@@ -2080,7 +2097,7 @@ $('mPrev').onclick=()=>setMap(mapI-1);$('mNext').onclick=()=>setMap(mapI+1);$('m
 $('bCont').onclick=()=>loadRun();
 $('bDef').onclick=()=>startGame('defend');$('bFree').onclick=()=>startGame('free');
 $('bSet').onclick=$('bSet2').onclick=()=>{openSet(true);SFX.ui()};$('bSetOk').onclick=()=>{openSet(false);saveSet()};
-$('bRes').onclick=()=>{setState('play');lock()};$('bRst').onclick=$('bAgain').onclick=()=>startGame(mode);
+$('bRes').onclick=()=>{setState('play');lock()};$('bHelp').onclick=()=>{$('helpB').innerHTML=$('keys').innerHTML;$('help').classList.remove('hide');SFX.ui()};$('bHelpOk').onclick=()=>$('help').classList.add('hide');$('bRst').onclick=$('bAgain').onclick=()=>startGame(mode);
 $('bMp').onclick=()=>{openMp(true);SFX.ui()};$('mpBack').onclick=()=>{netClose();openMp(false)};$('mpHost').onclick=()=>mpGo('host');$('mpJoin').onclick=()=>mpGo('join');
 $('bNew').onclick=()=>{try{localStorage.removeItem(wKey())}catch(e){}vox.set(worldBase);startGame('free')};
 $('bMenu').onclick=$('bMenu2').onclick=()=>{if(NET.ws){netClose();genWorld(mapI)}if(mode==='free'&&saveDirty){saveWorld();saveDirty=false}drones.length=bolts.length=nades.length=picks.length=0;vox.set(worldBase);refreshWorld();setState('menu')};
@@ -2124,7 +2141,7 @@ function tBtn(id,down,up,look){const el=$(id);let tid=-1,lx=0,ly=0;
  const en=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=-1;el.classList.remove('on');if(up)up()}};el.addEventListener('touchend',en);el.addEventListener('touchcancel',en)}
 tBtn('tFire',()=>{mb[0]=true},()=>{mb[0]=false},true);tBtn('tAlt',()=>{mb[2]=true},()=>{mb[2]=false},true);tBtn('tJump',()=>{keys.Space=true},()=>{keys.Space=false},true);
 tBtn('tGren',()=>{keys.KeyG=true},()=>{keys.KeyG=false});tBtn('tRel',()=>{keys.KeyR=true},()=>{keys.KeyR=false});
-tBtn('tHook',()=>hookFire());tBtn('tWarp',()=>warp());tBtn('tPing',()=>doPing());tBtn('tUndo',()=>{if(!palOpen)undo()});tBtn('tFly',()=>setFly(!P.fly));tBtn('tDown',()=>{keys.KeyC=true},()=>{keys.KeyC=false},true);tBtn('tRev',()=>{keys.KeyV=true},()=>{keys.KeyV=false});
+tBtn('tHook',()=>hookFire());tBtn('tTools',()=>document.body.classList.toggle('tools'));tBtn('tHack',()=>hack());tBtn('tCarry',()=>carry());tBtn('tWarp',()=>warp());tBtn('tPing',()=>doPing());tBtn('tUndo',()=>{if(!palOpen)undo()});tBtn('tFly',()=>setFly(!P.fly));tBtn('tDown',()=>{keys.KeyC=true},()=>{keys.KeyC=false},true);tBtn('tRev',()=>{keys.KeyV=true},()=>{keys.KeyV=false});
 tBtn('tSwap',()=>{if(!palOpen)setSel(sel===0?lastBlk:0)});tBtn('tPal',()=>{togglePal(!palOpen)});tBtn('tPause',()=>{if(palOpen)togglePal(false);setState('pause')});
 $('obj').addEventListener('touchstart',()=>{if(state==='play'&&mode==='defend'&&G.phase==='inter'&&G.wave>0)G.timer=0},{passive:true});
 
@@ -2183,7 +2200,7 @@ function netMsg(from,m){const t=m.t;
    for(const id of[...NET.peers.keys()])if(!seen.has(id))NET.peers.delete(id);
    const old=new Map();for(const d of drones)old.set(d.id,d);drones.length=0;
    for(const r of m.dr){let d=old.get(r[0]);if(!d){const e=ET[r[1]]||ET[0];d={id:r[0],type:r[1],x:r[2],y:r[3],z:r[4],yaw:r[5],tilt:0,roll:0,flash:0,ph:rand()*9,r:e.r,hp0:e.hp,hp:e.hp}}
-    d.tx=r[2];d.ty=r[3];d.tz=r[4];d.tyaw=r[5];d.hp=r[6]*d.hp0;if(r[7])d.flash=Math.max(d.flash,.8);if(r.length>8){d.ch=r[8];d.ax=r[9];d.ay=r[10];d.az=r[11]}drones.push(d)}
+    d.tx=r[2];d.ty=r[3];d.tz=r[4];d.tyaw=r[5];d.hp=r[6]*d.hp0;if(r[7]&1)d.flash=Math.max(d.flash,.8);d.frz=r[7]&2?1:0;d.brn=r[7]&4?1:0;if(r.length>8){d.ch=r[8];d.ax=r[9];d.ay=r[10];d.az=r[11]}drones.push(d)}
    const op=new Map();for(const k of picks)op.set(k.id,k);picks.length=0;
    for(const r of m.pk){const k=op.get(r[0])||{id:r[0],t:rand()*5,vy:0};k.type=r[1];k.x=r[2];k.y=r[3];k.z=r[4];k.fixed=!!r[5];picks.push(k)}
    applyG(m.g);MIS.i=m.m[0];MIS.p=m.m[1];MIS.done=m.m[2];return}
@@ -2209,7 +2226,7 @@ function netTick(dt){const k=Math.min(1,dt*12);for(const q of NET.peers.values()
  if(!NET.peers.size)return;
  const pl=[[NET.id,r2(P.x),r2(P.y),r2(P.z),r2(P.yaw),r2(P.pitch),r2(P.hp/hpMax()),P.dead?1:0,WPN.cur,sel,NET.name]];
  for(const q of NET.peers.values())pl.push([q.id,q.tx,q.ty,q.tz,q.tyaw,q.pitch,q.hp,q.dead?1:0,q.cur,q.sel,q.name]);
- hsend(0,{t:'s',pl,dr:drones.map(d=>{const a=[d.id,d.type,r2(d.x),r2(d.y),r2(d.z),r2(d.yaw),r2(Math.max(0,d.hp/d.hp0)),d.flash>.3?1:0];if(d.type===8)a.push(r2(d.ch),r2(d.ax),r2(d.ay),r2(d.az));return a}),
+ hsend(0,{t:'s',pl,dr:drones.map(d=>{const a=[d.id,d.type,r2(d.x),r2(d.y),r2(d.z),r2(d.yaw),r2(Math.max(0,d.hp/d.hp0)),(d.flash>.3?1:0)|(d.frz>0?2:0)|(d.brn>0?4:0)];if(d.type===8)a.push(r2(d.ch),r2(d.ax),r2(d.ay),r2(d.az));return a}),
   pk:picks.map(k=>[k.id||(k.id=NET.nid++),k.type,r2(k.x),r2(k.y),r2(k.z),k.fixed?1:0]),g:gArr(),m:[MIS.i,MIS.p,MIS.done]})}
 // client: ease enemies toward the latest snapshot and claim pickups by walking into them
 function netClient(dt){const k=Math.min(1,dt*12);for(const d of drones){d.x+=(d.tx-d.x)*k;d.y+=(d.ty-d.y)*k;d.z+=(d.tz-d.z)*k;let a=d.tyaw-d.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));d.yaw+=a*k;d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6)}
@@ -2308,7 +2325,7 @@ function warp(){if(state!=='play'||P.dead||palOpen)return;const l=[];for(const[i
  const i=l[k<0?l.length-1:(k+1)%l.length],x=i%WX,y=((i/WX)|0)%WY,z=(i/SXY)|0;if(collides(x+.5,y+1,z+.5)){say('','目的地被方塊擋住了',1);return}
  blinkFx(P.x,P.y+1,P.z,x+.5,y+2,z+.5);P.x=x+.5;P.y=y+1;P.z=z+.5;P.vx=P.vy=P.vz=0;GR.on=false;warpCd=n+12;say('','已傳送 · WARPED',.9)}
 // hack: a weakened enemy under the crosshair is destroyed and comes back as a short-lived escort that shoots for the player
-const ALLY=[];
+const ALLY=[],BUFN=['','修復','興奮','護體'];
 function hack(){if(state!=='play'||P.dead||palOpen)return;if(!U.hack&&mode!=='free'){say('','尚未取得駭入模組 · 到製造機「升級」製作',1.4);return}const e=CAM.eye,f=CAM.f,d=rayDrones(e[0],e[1],e[2],f[0],f[1],f[2],12);
  if(!d){say('','準星要對準 12 格內的敵機',1);return}if(d.type===4){say('','典獄長無法駭入',1);return}if(d.hp>d.hp0*.3){say('','敵機生命要在三成以下才能駭入',1.1);return}
  const rc=raycast(e[0],e[1],e[2],f[0],f[1],f[2],RD[0]);if(rc.hit)return;if(ALLY.length>=2)ALLY.shift();ALLY.push({x:d.x,y:d.y,z:d.z,t:45,cd:.4,yaw:0});hurtDrone(d,d.hp+5,d.x,d.y,d.z,true);SFX.clear();say('','駭入成功 · 友軍 45 秒',1.3)}
@@ -2340,6 +2357,7 @@ function miniDraw(dt){const el=$('mini'),on=!!SET.mini;el.classList.toggle('hide
  for(const d of drones)dot(d.x,d.z,d.type===4?5:d.type===7?1.5:2.6,d.type===4?'#ff4fa0':'#ff5a4a');
  for(const q of picks)dot(q.x,q.z,1.8,q.fixed?'#ffd76a':'#7fe7ff');
  {const mp=misPos();if(mp){g.strokeStyle='#ffd76a';g.lineWidth=2;g.strokeRect(mp[0]*k-4,mp[2]*k-4,8,8)}}
+ for(const[i]of MACH){const id=vox[i];if(id===B.PAD||id===B.DRILL){g.fillStyle=id===B.PAD?'#6ad0ff':'#ffd76a';g.fillRect((i%WX)*k-2,((i/SXY)|0)*k-2,5,5)}}for(const[i]of turrets){g.fillStyle='#ff9a4a';g.fillRect((i%WX)*k-2,((i/SXY)|0)*k-2,4,4)}
  for(const q of PINGS)dot(q.x,q.z,3,q.k?'#ff8f7a':'#ffb46a');
  if(NET.on)for(const q of NET.peers.values())dot(q.x,q.z,3.2,q.dead?'#ff8f7a':'#8dffb0');
  g.save();g.translate(P.x*k,P.z*k);g.rotate(-P.yaw);g.fillStyle='#fff';g.strokeStyle='#04080e';g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4,4.5);g.lineTo(0,2);g.lineTo(-4,4.5);g.closePath();g.fill();g.stroke();g.restore()}
@@ -2350,7 +2368,7 @@ const TU={i:0,mv:0,t:0},TUT=[
  ['<b>Q</b> 或滾輪切換到方塊','點下方快捷列切換到方塊',()=>sel!==0],
  ['<b>右鍵</b> 放置方塊 · 按住 <b>左鍵</b> 挖掘 · <b>Z</b> 撤銷','按「放置」放方塊 · 按住「挖掘」挖掉 ·「撤銷」可復原',()=>G.placed+G.mined>0],
  ['<b>E</b> 開啟製造機：合成方塊、製造武器、升級','按「方塊」開啟製造機：合成、武器、升級',()=>palOpen],
- ['<b>G</b> 榴彈 · <b>F</b> 換武器 · <b>T</b> 標記位置 · <b>ENTER</b> 跳過備戰','「榴彈」炸開地形 ·「標記」給隊友看 · 點上方倒數可跳過備戰',()=>TU.t>7]];
+ ['<b>G</b> 榴彈 · <b>F</b> 換武器 · <b>T</b> 標記位置 · <b>ENTER</b> 跳過備戰','「榴彈」炸開地形 ·「工具」裡有標記、收回、傳送等功能 · 點上方倒數可跳過備戰',()=>TU.t>7]];
 function tutText(dt){if(SET.tut||state!=='play')return'';const st=TUT[TU.i];if(!st){SET.tut=1;saveSet();return''}TU.t+=dt;if(TU.t>1.2&&st[2]()){TU.i++;TU.t=0;TU.mv=0;SFX.ui();return tutText(0)}
  return'<small>教學 '+(TU.i+1)+' / '+TUT.length+'</small>'+st[TC.on?1:0]}
 
@@ -2368,7 +2386,8 @@ function update(dt){G.time+=dt;const down=P.dead&&NET.on;if(down){P.resp-=dt;if(
  if(mode==='free'&&saveDirty){saveT+=dt;if(saveT>4){saveT=0;saveDirty=false;saveWorld()}}}
 function menuCam(t){const c=MAPS[mapI].cam,a=t*.035+.9,ex=31.5+Math.cos(a)*c[3],ez=31.5+Math.sin(a)*c[3],ey=c[4]+Math.sin(t*.05)*1.5,dx=c[0]-ex,dy=c[1]-ey,dz=c[2]-ez,l=Math.hypot(dx,dy,dz);
  CAM.eye[0]=ex;CAM.eye[1]=ey;CAM.eye[2]=ez;CAM.yaw=Math.atan2(-dx,-dz);CAM.pitch=Math.asin(dy/l);CAM.roll=0;CAM.fov=62}
-function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';$('mDesc').textContent=m.desc;$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
+function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
+  $('mDesc').textContent=m.desc+(tg.length?'　【'+tg.join(' · ')+'】':'')}$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
  applyEnv();if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
 function frame(ts){requestAnimationFrame(frame);tickF(ts)}
 function tickF(ts){if(R.lost)return;const t=ts/1000,raw=t-lastT;lastT=t;const dt=clamp(raw,.001,.05);
