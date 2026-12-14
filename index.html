@@ -619,12 +619,16 @@ const MAPS=[
  {zh:'熔岩火口',en:'EMBER CALDERA',desc:'冰原上的活火山：火口裡是岩漿湖，三條岩漿河流向山腳。碰到岩漿會持續受傷，敵人也一樣。戰鬥中火山會噴發，熔岩彈落點有紅色預警。',spawn:[10.5,52.5,-.83],cam:[34,18,30,30,30],lava:true,look:{fog:[.09,.035,.018],fogK:1.5,snow:.55,aur:.2,star:.4}},
  {zh:'深海基地',en:'ABYSS STATION',desc:'海床上的觀測站：整張地圖都在水下，可以上浮下潛。穹頂、前哨與沉船裡有空氣，離開後氧氣會慢慢耗盡，記得回去補充。',spawn:[30.5,33.5,0,11],cam:[32,14,32,25,22],water:true,dry:true,air:[],look:{fog:[.006,.05,.075],fogK:3,snow:.5,aur:0,star:0,glow:0,skyK:[.02,.16,.22],disc:[0,0,0]}},
  {zh:'霧松林',en:'PINE HOLLOW',desc:'起霧的松樹林：樹木遮蔽視線，一條結冰的溪谷把地圖切成兩半。冰面是薄冰，踩上去不久就會碎裂掉進谷底，兩座橋才是安全的路。',spawn:[10.5,32.5,-1.5708],cam:[32,16,32,30,26],look:{fogK:1.4}},
- {zh:'審判場',en:'WARDEN PIT',desc:'圓形競技場，四周是岩壁，場中只有八根柱子可以當掩體。這裡每一波都有典獄長，一波比一波硬，撐過三波就算守住。',spawn:[31.5,42.5,0],cam:[32,GY+4,32,27,GY+17],boss:true}];
+ {zh:'審判場',en:'WARDEN PIT',desc:'圓形競技場，四周是岩壁，場中只有八根柱子可以當掩體。這裡每一波都有典獄長，一波比一波硬，撐過三波就算守住。',spawn:[31.5,42.5,0],cam:[32,GY+4,32,27,GY+17],boss:true},
+ // press = [x,z,phase] stamping presses · lift = staged elevator platform · storm = whiteouts · tw = weather towers [x,y,z] (set by the generator)
+ {zh:'鑄造廠',en:'FOUNDRY',desc:'熔爐廠區：一圈輸送帶繞場運轉，會把人、補給和霜爬蟲一起帶走。帶上有四台沖壓機，落下前地面會亮紅光，被壓到的不管敵我都重傷。中央是岩漿池。',spawn:[14.5,31.5,-1.5708],cam:[32,GY+6,32,28,GY+18],press:[[22,22,0],[40,22,1.75],[40,41,3.5],[22,41,5.25]],look:{fog:[.06,.035,.02],fogK:1.3,snow:.3}},
+ {zh:'軌道電梯',en:'SKYHOOK ANCHOR',desc:'巨型纜索的基座。第 2、4 波清完後，中央平台會帶著所有人上升一段：地面、雲層、高空，越高重力越低。從高處掉下去會被拉回平台並扣血。',spawn:[28.5,34.5,0],cam:[32,22,32,30,30],lift:true,hook:1},
+ {zh:'白矇天稜線',en:'WHITEOUT RIDGE',desc:'暴風雪中的山脊。戰鬥中每隔一陣子會來一波白矇天，能見度驟降。稜線上有三座氣象塔，站到塔底的核心旁就能啟動，塔周圍的視野會清楚得多。',spawn:[10.5,45.5,-1.5708],cam:[32,24,32,30,30],storm:true,look:{fogK:1.5,snow:1.7}}];
 let mapI=0;
 function genWorld(mi){vox.fill(0);const rnd=mulberry(90210+(mi||0)*131);
  const S=(x,y,z,id)=>{if(inb(x,y,z))vox[IX(x,y,z)]=id};
  const F=(x0,y0,z0,x1,y1,z1,id)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)S(x,y,z,id)};
- if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else if(mi===9)genForest(S,F,rnd);else if(mi===10)genArena(S,F,rnd);else genOutpost(S,F,rnd);
+ if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else if(mi===9)genForest(S,F,rnd);else if(mi===10)genArena(S,F,rnd);else if(mi===11)genFoundry(S,F,rnd);else if(mi===12)genLift(S,F,rnd);else if(mi===13)genRidge(S,F,rnd);else genOutpost(S,F,rnd);
  worldBase=vox.slice()}
 function genOutpost(S,F,rnd){
  // --- terrain ---
@@ -898,6 +902,50 @@ function genArena(S,F,rnd){for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const r=Ma
  for(let k=0;k<8;k++){const a=k/8*TAU+.39,x=Math.round(31.5+Math.cos(a)*14),z=Math.round(31.5+Math.sin(a)*14);F(x,GY+1,z,x+1,GY+4,z+1,k%2?B.STEEL:B.CONC);S(x,GY+5,z,k%2?B.CRYO:B.LAMP)}
  for(const[a,b]of[[31,25],[25,31],[38,32],[32,38]])F(a,GY+1,b,a+1,GY+1,b,B.CRATE);F(30,GY,30,33,GY,33,B.HAZ);
  MAPS[10].mis=[{t:'kill',n:8,zh:'擊毀典獄長的護衛'},{t:'core',n:2,zh:'回收場邊的資料核心',pts:[[12.5,31.5],[50.5,31.5]]},{t:'kill',n:14,zh:'撐過三波典獄長'}]}
+/* ---------- map 12: FOUNDRY — a belt loop set into the floor, four presses over it, furnaces and a crane bridge ---------- */
+function genFoundry(S,F,rnd){const gy=GY;for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++)wCol(x,z,gy,x%8===0||z%8===0?B.DECK:B.CONC,B.ROCK,.8,false);
+ for(let i=2;i<=61;i++)for(let y=gy+1;y<=gy+3;y++){const w=y===gy+3&&i%6===0?B.LAMP:B.STEEL;S(i,y,2,w);S(i,y,61,w);S(2,y,i,w);S(61,y,i,w)}
+ for(const[a,b,c,d]of[[30,2,33,2],[30,61,33,61],[2,30,2,33],[61,30,61,33]])F(a,gy+1,b,c,gy+3,d,0);                         // gates
+ for(let x=12;x<=50;x++)S(x,gy,22,B.CONV);for(let z=22;z<=40;z++)S(51,gy,z,B.CONV+1);for(let x=51;x>=13;x--)S(x,gy,41,B.CONV+2);for(let z=41;z>=23;z--)S(12,gy,z,B.CONV+3);   // belt loop, flush with the floor
+ for(const p of MAPS[11].press){for(const[a,b]of[[-2,-2],[2,-2],[-2,2],[2,2]])F(p[0]+a,gy+1,p[1]+b,p[0]+a,gy+7,p[1]+b,B.STEEL);F(p[0]-2,gy+8,p[1]-2,p[0]+2,gy+8,p[1]+2,B.HAZ)}   // press frames
+ for(const x0 of[20,37]){for(let z=28;z<=35;z++)for(let x=x0;x<=x0+6;x++){const e=x===x0||x===x0+6||z===28||z===35;if(e)F(x,gy+1,z,x,gy+4,z,B.BASALT);else S(x,gy,z,B.LAVA)}
+  F(x0+3,gy+1,28,x0+3,gy+2,28,0);F(x0+1,gy+5,29,x0+1,gy+10,29,B.STEEL);S(x0+1,gy+11,29,B.BEAC)}                                 // furnaces with a lava bed and a stack
+ F(29,gy,29,34,gy,34,B.HAZ);F(30,gy,30,33,gy,33,B.LAVA);                                                                    // open lava pool
+ for(const z of[25,38]){F(20,gy+7,z,49,gy+7,z+(z<30?1:-1)*0,B.DECK);F(20,gy+7,z+(z<30?1:-1),49,gy+7,z+(z<30?1:-1),B.DECK);for(let x=20;x<=49;x+=7)F(x,gy+1,z,x,gy+6,z,B.STEEL)}   // two walkways
+ F(30,gy+7,26,33,gy+7,37,B.DECK);for(let z=26;z<=37;z++){S(30,gy+8,z,z%3?0:B.HAZ);S(33,gy+8,z,z%3?0:B.HAZ)}                    // crane bridge
+ for(let i=0;i<7;i++)F(13+i,gy+1,25,13+i,gy+1+i,25,B.CONC);                                                                // stairs up to the north walkway
+ for(const[a,b]of[[8,8],[55,8],[8,55],[55,55],[32,16],[32,47]])wPost(S,F,a,b,4);for(const[a,b]of[[17,34],[18,34],[46,28],[46,29],[26,46],[38,17]])S(a,gy+1,b,B.CRATE);
+ MAPS[11].mis=[{t:'kill',n:8,zh:'擊毀闖進廠區的敵人'},{t:'core',n:3,zh:'回收廠區的資料核心',pts:[[46.5,31.5],[32.5,12.5],[32.5,50.5]]},
+  {t:'reach',zh:'走樓梯上高架，站到吊車橋中央',pos:[32,gy+8.5,31.5],r:3},{t:'crush',n:2,zh:'把敵人引到沖壓機下壓扁'}]}
+/* ---------- map 13: SKYHOOK ANCHOR — a platform on a tether that docks at two ring decks higher up ---------- */
+const LIFT={s:0},LH=[GY+1,22,31],LG=[1,.7,.42];   // stage, deck height per stage, gravity factor per stage
+function liftCells(put,y,on){for(let z=25;z<=37;z++)for(let x=25;x<=37;x++){if((x===31||x===32)&&(z===31||z===32))continue;put(x,y,z,on?(x===25||x===37||z===25||z===37?B.HAZ:B.DECK):0)}
+ for(const[a,b]of[[25,25],[37,25],[25,37],[37,37]]){put(a,y+1,b,on?B.STEEL:0);put(a,y+2,b,on?B.STEEL:0);put(a,y+3,b,on?B.LAMP:0)}}
+function genLift(S,F,rnd){const gy=GY;for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,r=Math.hypot(x-31.5,z-31.5);wCol(x,z,r<21?gy:Math.round(gy+Math.min(5,(r-21)*.35)+2*fbm(u,v,5,3,981)),r<21?B.CONC:B.SNOW,B.SOIL,.8,r>=21)}
+ F(31,gy+1,31,32,WY-1,32,B.STEEL);for(let y=gy+4;y<WY;y+=5){S(31,y,31,B.CRYO);S(32,y,32,B.CRYO)}                               // tether
+ liftCells(S,LH[0],true);
+ for(const y of[LH[1],LH[2]])for(let z=14;z<=49;z++)for(let x=14;x<=49;x++){const r=Math.hypot(x-31.5,z-31.5);if(r<7.6||r>13.4||(x>=25&&x<=37&&z>=25&&z<=37))continue;   // ring decks around the shaft the platform rises through
+   S(x,y,z,r>12.3?B.HAZ:B.DECK);if(r>12.3&&(x+z)%6===0)S(x,y+1,z,B.CRYO)}
+ for(const[a,b,y]of[[22,31,LH[1]],[41,32,LH[1]],[31,41,LH[2]],[32,22,LH[2]]]){F(a,y+1,b,a,y+2,b,B.STEEL);S(a,y+1,b+1,B.CRATE)}
+ for(let k=0;k<12;k++){const a=k/12*TAU,x=Math.round(31.5+Math.cos(a)*19),z=Math.round(31.5+Math.sin(a)*19);if(k%3)F(x,gy+1,z,x,gy+2,z,B.CONC);else wPost(S,F,x,z,3)}
+ MAPS[12].mis=[{t:'kill',n:10,zh:'在地面站穩腳步，擊毀來襲的敵人'},{t:'core',n:2,zh:'平台升到雲層後，回收環形甲板上的資料核心',pts:[[31.5,21.5,LH[1]+1.6],[42.5,31.5,LH[1]+1.6]]},
+  {t:'core',n:2,zh:'平台升到高空後，回收頂層環台上的資料核心',pts:[[21.5,31.5,LH[2]+1.6],[36.5,42.5,LH[2]+1.6]]},{t:'kill',n:14,zh:'在高空守住最後一波'}]}
+function liftPlace(){P.x=28.5+(((NET.id||1)-1)%4)*1.6;P.z=34.5;P.y=LH[LIFT.s]+1;P.vx=P.vy=P.vz=0;GR.on=false}
+function liftTo(st){if(st===LIFT.s||st<0||st>2)return;liftCells(setBlock,LH[LIFT.s],false);LIFT.s=st;liftCells(setBlock,LH[st],true);liftPlace();SFX.wave();sayAll('平台上升',st===2?'抵達高空 · 重力只剩四成':'抵達雲層 · 重力減弱',3.2)}
+function liftSet(st){st=clamp(st|0,0,2);if(st===LIFT.s)return;LIFT.s=st;if(MAPS[mapI].lift)liftPlace()}
+/* ---------- map 14: WHITEOUT RIDGE — a west-east ridge with three weather towers ---------- */
+function genRidge(S,F,rnd){const HM=new Int32Array(WX*WZ),rz=x=>32+7*Math.sin(x/11),tw=[];
+ for(let z=0;z<WZ;z++)for(let x=0;x<WX;x++){const u=x/WX,v=z/WZ,d=Math.abs(z-rz(x)),H=Math.round(lerp(22+2*fbm(u,v,5,2,971),9+3*fbm(u,v,3,4,972),sstep(2,17,d))+1.5*fbm(u,v,10,2,973)),
+   top=H>18&&fbm(u,v,8,2,974)>.56?B.ROCK:B.SNOW;HM[x+z*WX]=H;wCol(x,z,H,top,top===B.SNOW?B.SOIL:B.ROCK,.78,true)}
+ const pad=(x0,z0,x1,z1,id)=>{const h=HM[((x0+x1)>>1)+((z0+z1)>>1)*WX];for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){for(let y=h+1;y<WY;y++)S(x,y,z,0);for(let y=h-4;y<=h;y++)if(!getB(x,y,z)||y===h)S(x,y,z,y===h?id:B.ROCK)}return h};
+ for(const x of[10,32,54]){const z=Math.round(rz(x)),h=pad(x-2,z-2,x+2,z+2,B.DECK);for(const[a,b]of[[-2,-2],[2,-2],[-2,2],[2,2]])F(x+a,h+1,z+b,x+a,h+8,z+b,B.STEEL);
+  for(const y of[h+5,h+8])for(let i=-2;i<=2;i++){S(x+i,y,z-2,B.STEEL);S(x+i,y,z+2,B.STEEL);S(x-2,y,z+i,B.STEEL);S(x+2,y,z+i,B.STEEL)}
+  S(x,h+1,z,B.CORE);S(x,h+2,z,B.STEEL);F(x,h+3,z,x,h+10,z,B.STEEL);S(x,h+11,z,B.BEAC);tw.push([x,h+1,z])}                       // console core, lamp slot above it, mast
+ {const h=pad(5,39,9,43,B.SNOW);for(let z=39;z<=43;z++)for(let x=5;x<=9;x++){const e=x===5||x===9||z===39||z===43;if(e)for(let y=h+1;y<=h+3;y++)S(x,y,z,y===h+2&&(x+z)%2===0?B.WIN:B.LOG);S(x,h+4,z,B.DECK)}F(7,h+1,39,7,h+2,39,0);S(6,h+3,40,B.LAMP);S(8,h+1,42,B.CRATE)}
+ for(const[a,b]of[[20,20],[44,44],[22,48],[46,18]])wPost(S,F,a,b,3,B.CRYO);wTrees(S,F,rnd,14,(x,z)=>Math.abs(z-rz(x))>9);
+ MAPS[13].tw=tw;
+ MAPS[13].mis=[{t:'tower',n:1,zh:'啟動一座氣象塔：站到塔底發光的核心旁'},{t:'core',n:3,zh:'回收山坡上的資料核心',pts:[[21.5,Math.round(rz(21))+9.5],[43.5,Math.round(rz(43))-9.5],[32.5,Math.round(rz(32))+14.5]]},
+  {t:'tower',n:2,zh:'再啟動兩次氣象塔（同一座熄滅後可以重啟）'},{t:'kill',n:14,zh:'擊退來襲的敵人'}]}
 MAPS[0].mis=[{t:'core',n:3,zh:'回收 3 個資料核心',pts:[[24.5,25.5,GY+2.3],[41.5,41.5],[47.5,15.5]]},{t:'mine',id:B.ORE,n:3,zh:'向下挖掘，採集低溫晶礦'},
  {t:'reach',zh:'築路登上通訊塔頂平台',pos:[23.5,GY+17,40.5],r:2.4},{t:'kill',n:12,zh:'擊墜來襲的敵人'}];
 
@@ -1416,7 +1464,8 @@ function applyEnv(){if(SET.env!=='cycle'&&!ENVS[SET.env])SET.env='dusk';envUse(S
 function envUse(e){for(let i=0;i<3;i++){SUNC[i]=e.sun[i];AMBS[i]=e.ambS[i];AMBG[i]=e.ambG[i];FOGC[i]=e.fog[i];ENV.skyK[i]=e.skyK[i];ENV.disc[i]=e.disc[i]}
  ENV.fogD=e.fogD*SET.fogK;R.exp=e.exp;ENV.aur=e.aur*SET.aurK;ENV.glow=e.glow;ENV.star=e.star;ENV.snow=e.snow*SET.snow;ENV.wind=e.wind;
  const L=MAPS[mapI].look;if(L){for(let i=0;i<3;i++){if(L.fog)FOGC[i]=lerp(FOGC[i],L.fog[i],.8);if(L.skyK)ENV.skyK[i]=L.skyK[i];if(L.disc)ENV.disc[i]=L.disc[i]}
-  if(L.fogK!==undefined)ENV.fogD*=L.fogK;for(const f of['snow','aur','star','glow'])if(L[f]!==undefined)ENV[f]*=L[f]}}
+  if(L.fogK!==undefined)ENV.fogD*=L.fogK;for(const f of['snow','aur','star','glow'])if(L[f]!==undefined)ENV[f]*=L[f]}
+ EB.fogD=ENV.fogD;EB.snow=ENV.snow;EB.wind=ENV.wind;for(let i=0;i<3;i++)EB.fog[i]=FOGC[i]}   // the storm scales these base values
 const PROF={best:[0,0,0],clear:[0,0,0],kills:0,runs:0,xp:0,ach:{},boss:0,maxW:0};
 // service rank: experience comes from score, is kept between runs, and adds a little starting iron
 // achievements are checked when a run ends; each new one is worth 150 experience
@@ -1426,17 +1475,17 @@ const nClear=()=>PROF.clear.filter(Boolean).length,ACH=[{k:'run',zh:'初陣',t:(
 const RANKS=['新兵','哨兵','工兵','遊騎兵','守望者','指揮官'],lvl=()=>Math.min(30,1+Math.floor(Math.sqrt((PROF.xp|0)/120))),rankN=()=>RANKS[Math.min(RANKS.length-1,((lvl()-1)/5)|0)];
 try{const q=JSON.parse(localStorage.getItem('ko_prof')||'null');if(q&&q.best)Object.assign(PROF,q)}catch(e){}
 const saveProf=()=>{try{localStorage.setItem('ko_prof',JSON.stringify(PROF))}catch(e){}};
-const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4','ko_world5','ko_world6','ko_world7','ko_world8','ko_world9','ko_world10'];
+const SAVEKEYS=['ko_set','ko_prof','ko_run','ko_world','ko_world1','ko_world2','ko_world3','ko_world4','ko_world5','ko_world6','ko_world7','ko_world8','ko_world9','ko_world10','ko_world11','ko_world12','ko_world13'];
 // the run is saved automatically every time a wave is cleared
 function saveRun(){if(mode!=='defend'||NET.on)return;try{const c=WS[WPN.cur];c.mag=WPN.mag;c.res=WPN.res;
- localStorage.setItem('ko_run',JSON.stringify({v:1,map:mapI,G:{wave:G.wave,score:G.score,kills:G.kills,time:G.time,endless:G.endless,shots:G.shots,hits:G.hits,mined:G.mined,placed:G.placed,diff:G.diff},
+ localStorage.setItem('ko_run',JSON.stringify({v:1,map:mapI,G:{wave:G.wave,score:G.score,kills:G.kills,time:G.time,endless:G.endless,shots:G.shots,hits:G.hits,mined:G.mined,placed:G.placed,diff:G.diff,lift:LIFT.s},
   P:[P.x,P.y,P.z,P.yaw,P.hp,P.sh],W:{cur:WPN.cur,gren:WPN.gren,ws:WS.map(w=>[w.own?1:0,w.mag,w.res,w.md])},U,MAT,INV:Array.from(INV),HOT,M:[MIS.i,MIS.p,MIS.done],
   cores:picks.filter(q=>q.fixed).map(q=>[q.x,q.y,q.z]),world:encWorld()}))}catch(e){}}
 function runInfo(){try{const r=JSON.parse(localStorage.getItem('ko_run')||'null');return r&&r.v===1&&MAPS[r.map]&&r.world?r:null}catch(e){return null}}
 function clearRun(){try{localStorage.removeItem('ko_run')}catch(e){}}
 function loadRun(){const r=runInfo();if(!r)return;mapI=r.map;SET.map=mapI;genWorld(mapI);setMap(mapI,true);mode='defend';initAudio();resetRun();
  if(!decWorld(r.world)){clearRun();startGame('defend');return}refreshWorld();
- Object.assign(G,r.G,{phase:'inter',timer:12,queue:[],spawnT:0});P.x=r.P[0];P.y=r.P[1];P.z=r.P[2];P.yaw=r.P[3];
+ Object.assign(G,r.G,{phase:'inter',timer:12,queue:[],spawnT:0});LIFT.s=MAPS[mapI].lift?clamp(G.lift|0,0,2):0;P.x=r.P[0];P.y=r.P[1];P.z=r.P[2];P.yaw=r.P[3];
  for(const u of UPG)U[u.k]=Math.min(u.max,r.U[u.k]|0);P.hp=clamp(r.P[4],1,hpMax());P.sh=clamp(r.P[5],0,shMax());
  r.W.ws.forEach((w,i)=>{if(WS[i]){WS[i].own=!!w[0]||!!WD[i].own;WS[i].mag=w[1]|0;WS[i].res=w[2]|0;WS[i].md=w[3]|0}});WPN.cur=WS[r.W.cur]&&WS[r.W.cur].own?r.W.cur:0;WPN.mag=WS[WPN.cur].mag;WPN.res=WS[WPN.cur].res;WPN.gren=r.W.gren|0;
  for(let i=0;i<3;i++)MAT[i]=r.MAT[i]|0;for(let i=0;i<INV.length;i++)INV[i]=r.INV[i]|0;for(let i=1;i<HOT.length;i++)if(r.HOT[i]>0&&r.HOT[i]<BL.length)HOT[i]=r.HOT[i];
@@ -1454,7 +1503,7 @@ const HOT=[0,B.CONC,B.STEEL,B.LAMP,B.WIN,B.CRATE,B.SNOW,B.ROCK,B.ICE];let sel=0,
 const INV=new Int32Array(BL.length);
 // materials: iron, crystal, flux core · KM = materials salvaged per enemy type
 const MAT=[0,0,0],MN=['鐵','晶體','能核'],KM=[[1,0,0],[3,1,0],[0,1,0],[1,0,0],[8,5,3],[1,1,0],[3,2,0],[0,0,0],[1,1,0],[2,1,0],[0,0,0],[1,1,0]],turrets=new Map(),MACH=new Map();
-const G={wave:0,phase:'inter',timer:0,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,sq:1,diff:1};
+const G={wave:0,phase:'inter',timer:0,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,sq:1,diff:1,ht:0};
 // difficulty: dm = enemy damage, ct = enemy count, hp = elite health, sc = score. Sampled when a run starts; in co-op the host's setting applies.
 const DF=[{zh:'輕鬆',dm:.7,ct:.8,hp:.85,sc:.75},{zh:'標準',dm:1,ct:1,hp:1,sc:1},{zh:'困難',dm:1.35,ct:1.25,hp:1.25,sc:1.3}],dfc=()=>DF[G.diff]||DF[1];
 const drones=[],bolts=[],nades=[],picks=[],parts=[],dlights=[],tracers=[];
@@ -1602,7 +1651,7 @@ function updPlayer(dt){const M=MAPS[mapI],wt=P.wet=!!M.water&&!inAir(P.x,P.y+1,P
  if(P.fly)P.vy+=(((keys.Space?1:0)-(keys.KeyC?1:0))*6.5-P.vy)*Math.min(1,dt*10);   // free-build flight: hover, Space up, C down
  else if(wt){const up=(keys.Space?1:0)-(keys.KeyC?1:0);P.vy+=((up?up*3.4:U.scoot&&P.sprint?CAM.f[1]*7:-1.1)-P.vy)*Math.min(1,dt*4);if(P.ground&&keys.Space){P.vy=4.2;P.ground=false}}   // under water: slow sink, Space rises, C dives
  else{if(P.ground&&keys.Space){P.vy=7.5;P.ground=false;SFX.jump()}
-  P.vy=Math.max(P.vy-22*(M.grav||1)*dt,-45)}
+  P.vy=Math.max(P.vy-22*(M.lift?LG[LIFT.s]:M.grav||1)*dt,-45)}
  if(GR.on){const gx=GR.x-P.x,gy=GR.y-P.y-1,gz=GR.z-P.z,gd=Math.hypot(gx,gy,gz);GR.t+=dt;                       // grapple: reel toward the anchor; Space lets go with a hop
   if(gd<1.9||GR.t>2.4||keys.Space&&GR.t>.25){GR.on=false;if(keys.Space)P.vy=Math.max(P.vy,6)}
   else{const a=46*dt/gd;P.vx+=gx*a;P.vy+=gy*a+20*dt;P.vz+=gz*a;const v=Math.hypot(P.vx,P.vy,P.vz);if(v>17){P.vx*=17/v;P.vy*=17/v;P.vz*=17/v}P.ground=false}}
@@ -1617,7 +1666,7 @@ function updPlayer(dt){const M=MAPS[mapI],wt=P.wet=!!M.water&&!inAir(P.x,P.y+1,P
  P.jt=P.ground?0:P.jt+dt;if(P.ground)P.fuel=Math.min(1.4,P.fuel+dt*.9);
  if(U.jet&&!wt&&!P.fly&&!P.ground&&keys.Space&&P.fuel>0&&P.jt>.2){P.vy=Math.min(P.vy+52*dt,5.5);P.fuel-=dt;if(rand()<dt*40)part(P.x,P.y+.6,P.z,(rand()-.5)*1.5,-4,(rand()-.5)*1.5,.35,.08,.2,3,1.6,.5,.8,1,0,1)}   // jetpack
  {const bx=Math.floor(P.x),bz=Math.floor(P.z);if(getB(bx,Math.floor(P.y-.2),bz)===B.LAVA||getB(bx,Math.floor(P.y+.3),bz)===B.LAVA){P.burn-=dt;if(P.burn<=0){P.burn=.4;hurtPlayer(7,true);fxSparks(P.x,P.y+.2,P.z,6,3,9,3,.5)}}else P.burn=0}
- if(P.y<-5){P.y=WY;P.vy=0}if(MAPS[mapI].sky&&P.y<1.02&&state==='play'&&!P.dead)voidFall()}
+ if(P.y<-5){P.y=WY;P.vy=0}if((M.sky&&P.y<1.02||M.lift&&LIFT.s>0&&P.y<LH[LIFT.s]-7)&&state==='play'&&!P.dead)voidFall()}
 function hurtPlayer(d,self,sx,sz){if(P.dead||mode==='free'||G.time<P.invT)return;if(sx!==undefined&&Math.hypot(sx-P.x,sz-P.z)>.3){dirYaw=Math.atan2(-(sx-P.x),-(sz-P.z));dirT=1}P.hurtT=G.time;dmgA=Math.min(1,dmgA+d/35+.25);shake=Math.max(shake,.35);
  if(P.sh>0){const a=Math.min(P.sh,d);P.sh-=a;d-=a;if(d<=0){SFX.shield();return}}
  P.hp-=d*(P.buff===3?.7:1);SFX.hurt();if(P.hp<=0){P.hp=0;P.dead=true;if(NET.on){P.resp=clamp(6+2*G.wave,8,20);if(NET.host)stat(NET.name).dn++;say('你倒下了','隊友可靠近救援 · '+P.resp+' 秒後自動重新部署',3)}else endGame(false)}}
@@ -1786,6 +1835,7 @@ function updCrawler(d,dt,dx,dz,dist,T){const hw=.42,h=.8,hl=Math.hypot(dx,dz)||.
  if(fy<-4){fy=WY;d.vy=0}d.y=fy+.4;
  let dyaw=Math.atan2(-dx,-dz)-d.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));d.yaw+=dyaw*Math.min(1,dt*7);
  d.bite-=dt;if(dist<1.75&&d.bite<=0&&!T.dead){d.bite=.9;d.flash=.8;hurtAt(T,11,d.x,d.z);nz(.3,.12,'bandpass',600,1800,2);fxSparks(d.x+wx*.6,d.y+.3,d.z+wz*.6,5,3,2,8,5)}
+ {const ub=getB(Math.floor(d.x),Math.floor(d.y-.6),Math.floor(d.z));if(isConv(ub)){const c=CDIR[ub-B.CONV],nx=d.x+c[0]*2.2*dt,nq=d.z+c[1]*2.2*dt;if(!boxHit(nx,fy,nq,hw,h)){d.x=nx;d.z=nq}}}
  if(getB(Math.floor(d.x),Math.floor(d.y-.6),Math.floor(d.z))===B.THIN)setBlock(Math.floor(d.x),Math.floor(d.y-.6),Math.floor(d.z),0);
  if(getB(Math.floor(d.x),Math.floor(d.y-.6),Math.floor(d.z))===B.LAVA){d.burn=(d.burn||0)-dt;if(d.burn<=0){d.burn=.5;NET.src='';hurtDrone(d,12,d.x,d.y,d.z,true);NET.src=null}}}
 function updDrones(dt0){let near=99;
@@ -1860,7 +1910,7 @@ function updPicks(dt){for(let i=picks.length-1;i>=0;i--){const p=picks[i];p.t+=d
 const sqK=()=>1+.6*(G.sq-1),sqCap=()=>10+3*(G.sq-1);
 function rndP(){const l=P.dead?[]:[P];for(const q of NET.peers.values())if(!q.dead)l.push(q);return l.length>1?l[(rand()*l.length)|0]:l[0]||P}
 function startWave(){G.sq=NET.host?clamp(1+NET.peers.size,1,4):1;const w=G.wave,q=[],sk=sqK()*dfc().ct,add=(t,n)=>{n=Math.round(n*sk);for(let i=0;i<n;i++)q.push(t)},ex=G.endless?Math.floor((w-5)*.6):0,boss=w%5===0||!!MAPS[mapI].boss,k=boss?.55:1;
- const nb=w>=2?Math.min(w-1,3):0,nl=w>=3?Math.min(w-2,2):0,nc=w>=4?1:0,ns=w>=3&&!boss?1:0,nt=w>=2?1:0,gt=MAPS[mapI].sky?7:2;   // newer types replace part of the older mix, so wave sizes stay the same; nothing walks on the sky map
+ const nb=w>=2?Math.min(w-1,3):0,nl=w>=3?Math.min(w-2,2):0,nc=w>=4?1:0,ns=w>=3&&!boss?1:0,nt=w>=2?1:0,gt=MAPS[mapI].sky||MAPS[mapI].lift&&LIFT.s>0?7:2;   // newer types replace part of the older mix, so wave sizes stay the same; nothing walks on the sky map
  add(0,Math.round((Math.min(2+w+ex,9)-nb-ns)*k));add(5,Math.round(nb*k));add(9,Math.round(ns*k));if(w>=2)add(gt,Math.round((Math.min(1+w+ex,8)-nl-nt)*k));add(8,Math.round(nl*k));add(11,Math.round(nt*k));
  if(w>=3){add(3,Math.round(Math.min(w-1,6)*k));add(1,Math.round((Math.min(w-2+(ex>>1),4)-nc)*k));add(6,nc)}
  for(let i=q.length-1;i>0;i--){const j=(rand()*(i+1))|0,t=q[i];q[i]=q[j];q[j]=t}
@@ -1869,7 +1919,7 @@ function startWave(){G.sq=NET.host?clamp(1+NET.peers.size,1,4):1;const w=G.wave,
 function waveTick(dt){if(mode!=='defend')return;
  if(G.phase==='inter'){G.timer-=dt;if(G.timer<=0||keys.Enter&&G.timer>1&&G.wave>0){G.wave++;startWave()}}
  else if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0&&drones.length<sqCap()){spawnDrone(G.queue.pop());G.spawnT=1.15/sqK()}}
- else if(!drones.length){G.score+=Math.round(250*G.wave*dfc().sc);grantWave();if(NET.host)hsend(0,{t:'r',k:'w'});
+ else if(!drones.length){G.score+=Math.round(250*G.wave*dfc().sc);grantWave();if(NET.host)hsend(0,{t:'r',k:'w'});if(MAPS[mapI].lift&&!G.endless&&(G.wave===2||G.wave===4))liftTo(G.wave/2);
   if(G.wave===(MAPS[mapI].boss?3:5)&&!G.endless)endGame(true);else{G.phase='inter';G.timer=15;sayAll('區域淨空',NET.on?'WAVE CLEARED · 補給已送達':'WAVE CLEARED · 補給已送達 · 進度已儲存',3.2);saveRun()}}}
 
 /* ---------- fabricator: recipes, weapon manufacture, upgrades ---------- */
@@ -1934,6 +1984,7 @@ drawScene=function(pass){
    else{M4.trs(MM,d.x,d.y,d.z,d.yaw,d.tilt,d.roll,t?1.7:1);drawProp(MESH.drone,MM,CAM.vp,t?DBIG:ONE3,t?DBIGC:ONE3,d.flash*1.5)}}
   for(const p of picks){M4.trs(MM,p.x,p.y+Math.sin(p.t*3)*.08,p.z,p.t*2,.5,.3,p.type===3?.36:.26);drawProp(MESH.cubeE,MM,CAM.vp,PCOL[p.type],PCOL[p.type],0)}
   for(const n of nades){M4.trs(MM,n.x,n.y,n.z,n.t*9,n.t*7,0,.09);drawProp(MESH.nade,MM,CAM.vp,ONE3,ONE3,0)}
+  if(MAPS[mapI].press)for(const p of MAPS[mapI].press){const c=mode==='defend'?pressC(p):0,y=c<4.6?GY+5:c<6.1?GY+5+Math.sin(c*40)*.04:c<6.3?lerp(GY+5,GY+1,(c-6.1)/.2):lerp(GY+1,GY+5,(c-6.3)/.7);M4.trs(MM,p[0]+.5,y+1.5,p[1]+.5,0,0,0,3);drawProp(MESH.cube,MM,CAM.vp,ONE3,PRC,0)}
   for(const a of ALLY){M4.trs(MM,a.x,a.y,a.z,a.yaw,0,0,.8);drawProp(MESH.drone,MM,CAM.vp,ALYC,ALYM,0)}
   if(U.bot&&state!=='menu'&&!P.dead){const a=G.time*1.3;M4.trs(MM,P.x+Math.cos(a)*.9,P.y+2.15+Math.sin(G.time*2)*.1,P.z+Math.sin(a)*.9,a*2,0,0,.9);drawProp(MESH.mite,MM,CAM.vp,ONE3,ONE3,0)}
   if(NET.on)drawPeers()}
@@ -1965,6 +2016,7 @@ drawScene=function(pass){
   for(const n of nades)sprite(n.x,n.y,n.z,.3,3,1.4,.3,0,0);
   for(const[i]of MACH){const id=vox[i],x=i%WX,y=((i/WX)|0)%WY,z=(i/SXY)|0;if(Math.abs(x-P.x)+Math.abs(z-P.z)>26)continue;      // moving dot on each belt shows its direction
    if(isConv(id)){const c=CDIR[id-B.CONV],f=(G.time*1.4+((x+z)&3)*.25)%1-.5;sprite(x+.5+c[0]*f,y+1.05,z+.5+c[1]*f,.11,1.2,2.6,3,0,0)}else if(id===B.PAD)sprite(x+.5,y+1.5+Math.sin(G.time*2+x)*.15,z+.5,.3,.6,2.2,3,0,0)}
+  if(MAPS[mapI].press&&mode==='defend')for(const p of MAPS[mapI].press){const c=pressC(p);if(c>4.6&&c<6.3)sprite(p[0]+.5,GY+1.15,p[1]+.5,1.5+.4*Math.sin(G.time*16),3.4,.45,.1,0,0)}
   for(const b of ER.l){const h=b.t*13;sprite(b.x,b.y+.15,b.z,1.1+.4*Math.sin(G.time*14),3.2,.5,.1,0,0);sprite(b.x,b.y+h,b.z,.7,6,2.2,.4,0,0);beam(b.x,b.y,b.z,b.x,b.y+h,b.z,.03,2,.5,.1,0)}
   if(GR.on){const e=CAM.eye,r=CAM.r,u=CAM.u,f=CAM.f;beam(e[0]+r[0]*.25-u[0]*.25+f[0]*.4,e[1]+r[1]*.25-u[1]*.25+f[1]*.4,e[2]+r[2]*.25-u[2]*.25+f[2]*.4,GR.x,GR.y,GR.z,.02,1.2,1.6,1.8,0);sprite(GR.x,GR.y,GR.z,.2,2,3,3.5,0,0)}}};
 
@@ -2043,7 +2095,7 @@ function togglePal(on){palOpen=on;$('pal').classList.toggle('hide',!on);if(on){f
 function resetRun(){drones.length=bolts.length=nades.length=picks.length=parts.length=dlights.length=tracers.length=0;
  {const sp=MAPS[mapI].spawn;Object.assign(P,{x:sp[0],y:GY+1,z:sp[1],vx:0,vy:0,vz:0,yaw:sp[2],pitch:.04,ground:false,hp:100,sh:50,hurtT:-9,dead:false,stepD:0,bob:0,land:0,invT:0,fly:false,resp:0,o2:100,o2T:0,wet:false,burn:0,frz:0,fuel:1.4,jt:0,buff:0,buffT:0})}
  Object.assign(WPN,{mag:30,res:SET.ammo,gren:SET.gren,cool:0,reload:0,kick:0,ads:0,swap:1,heat:0,gcool:0,swing:0,flash:0,cur:0,ch:0,hot:false,relT:1.65,bt:0});
- for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].md=0;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;
+ for(let i=0;i<WD.length;i++){WS[i].own=!!WD[i].own;WS[i].md=0;WS[i].mag=WD[i].mag;WS[i].res=Math.round(WD[i].res*SET.ammo/150)}for(const u of UPG)U[u.k]=0;if(MAPS[mapI].sky||MAPS[mapI].hook)U.hook=1;if(MAPS[mapI].water)U.scoot=1;ER.l.length=0;ER.t=30;ALLY.length=0;LIFT.s=0;stormK=0;stormOn=false;TIP.i=-1;TIP.w=2;TWS.t.fill(0);TWS.x.fill(0);if(MAPS[mapI].press)for(const p of MAPS[mapI].press)p[3]=-1;
  Object.assign(G,{wave:0,phase:'inter',timer:9,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,bank:0,banked:0,xpB:0,xpG:0,newAch:[],sq:1,diff:SET.diff});GR.on=false;UNDO.length=0;PINGS.length=0;ST.clear();RV.t=0;RV.q=null;
  INV.fill(0);{const k=SET.blk;INV[B.CONC]=Math.round(24*k);INV[B.STEEL]=Math.round(12*k);INV[B.LAMP]=Math.round(4*k);INV[B.WIN]=Math.round(4*k);INV[B.CRATE]=Math.round(6*k);MAT[0]=Math.round(4*k)+Math.min(10,lvl()-1);MAT[1]=Math.round(2*k);MAT[2]=0}sel=0;lastBlk=1;shake=0;dmgA=0;mineT=0;target=null;
  for(const k in keys)keys[k]=false;mb[0]=mb[1]=mb[2]=false}
@@ -2174,8 +2226,8 @@ function nearP(d){let b=P,bd=P.dead?1e9:Math.hypot(P.x-d.x,P.y-d.y,P.z-d.z);for(
 function hurtAt(T,dmg,sx,sz){dmg=r2(dmg*dfc().dm);if(T===P)hurtPlayer(dmg,false,sx,sz);else hsend(T.id,{t:'d',d:dmg,sx:r2(sx),sz:r2(sz)})}
 function boltPeer(b){for(const q of NET.peers.values()){if(q.dead)continue;const cy=clamp(b.y,q.y+.15,q.y+1.65);if(Math.hypot(b.x-q.x,b.y-cy,b.z-q.z)<.5){NET.bp=q;return true}}return false}
 function applyEdits(l){if(!Array.isArray(l))return;NET.ap=true;for(const e of l){const i=e[0]|0,id=e[1]|0;if(i<0||i>=NV||id<0||id>=BL.length)continue;setBlock(i%WX,((i/WX)|0)%WY,(i/SXY)|0,id)}NET.ap=false}
-const gArr=()=>[G.wave,G.phase==='inter'?0:1,Math.ceil(G.timer),G.score,G.kills,G.endless?1:0,G.queue.length,G.sq,G.diff];
-function applyG(g){G.wave=g[0];G.phase=g[1]?'fight':'inter';G.timer=g[2];G.score=g[3];G.kills=g[4];G.endless=!!g[5];G.queue.length=g[6];G.sq=clamp(g[7]|0,1,4);G.diff=g[8]===undefined?1:clamp(g[8]|0,0,2)}
+const gArr=()=>[G.wave,G.phase==='inter'?0:1,Math.ceil(G.timer),G.score,G.kills,G.endless?1:0,G.queue.length,G.sq,G.diff,r2(G.time),LIFT.s];
+function applyG(g){G.wave=g[0];G.phase=g[1]?'fight':'inter';G.timer=g[2];G.score=g[3];G.kills=g[4];G.endless=!!g[5];G.queue.length=g[6];G.sq=clamp(g[7]|0,1,4);G.diff=g[8]===undefined?1:clamp(g[8]|0,0,2);if(g[9]!==undefined&&Math.abs(g[9]-(G.ht||0))>.35)G.ht=+g[9];if(g[10]!==undefined)liftSet(g[10])}
 function sendInit(id){const pl=[[NET.id,NET.name]];for(const q of NET.peers.values())pl.push([q.id,q.name]);hsend(id,{t:'init',map:mapI,world:encWorld(),g:gArr(),M:[MIS.i,MIS.p,MIS.done],pl})}
 function netInit(m){if(!MAPS[m.map])return;const re=NET.rj>0&&NET.on&&m.map===mapI&&mode==='defend';NET.rj=0;let t=0;
  if(re){if(!decWorld(m.world)){netLost('地圖資料無法讀取。');return}refreshWorld();drones.length=bolts.length=picks.length=0}   // rejoin after a dropped connection: keep position, weapons and inventory
@@ -2201,7 +2253,7 @@ function netMsg(from,m){const t=m.t;
   if(!q)return;
   if(t==='p'){const b=m.p;q.vx=(b[0]-q.tx)*10;q.vz=(b[2]-q.tz)*10;q.tx=b[0];q.ty=b[1];q.tz=b[2];q.tyaw=b[3];q.pitch=b[4];q.hp=b[5];if(b[6]&&!q.dead)stat(q.name).dn++;q.dead=!!b[6];q.cur=b[7]|0;q.sel=b[8]|0}
   else if(t==='h'){const d=drones.find(o=>o.id===m.i);if(d){NET.src=q.name;hurtDrone(d,clamp(+m.d||0,0,400),d.x,d.y,d.z,true);NET.src=null;if(m.b&&d.hp>0)d.brn=3}}
-  else if(t==='e'){if(m.k==='mine'||m.k==='place')misEvent(m.k,m.a)}
+  else if(t==='e'){if(m.k==='mine'||m.k==='place'||m.k==='crush'||m.k==='tower')misEvent(m.k,m.a)}
   else if(t==='rv'){const tg=m.i|0,tq=tg===NET.id?P:NET.peers.get(tg);if(tq&&tq.dead){stat(q.name).rv++;if(tq===P)revived(q.name);else{tq.rvT=nowS()+1;hsend(tg,{t:'rv',n:q.name})}}}
   else if(t==='pg'){const b=m.p;if(Array.isArray(b)){addPing(+b[0],+b[1],+b[2],m.k,q.name);relay(from,{t:'pg',p:[+b[0],+b[1],+b[2]],k:m.k?1:0,n:q.name})}}
   else if(t==='g'){const i=picks.findIndex(o=>o.id===m.i);if(i>=0){const k=picks[i];picks.splice(i,1);if(k.fixed){SFX.pick();misEvent('core')}else hsend(from,{t:'gr',y:k.type})}}
@@ -2242,7 +2294,7 @@ function netTick(dt){const k=Math.min(1,dt*12);for(const q of NET.peers.values()
  hsend(0,{t:'s',pl,dr:drones.map(d=>{const a=[d.id,d.type,r2(d.x),r2(d.y),r2(d.z),r2(d.yaw),r2(Math.max(0,d.hp/d.hp0)),(d.flash>.3?1:0)|(d.frz>0?2:0)|(d.brn>0?4:0)];if(d.type===8)a.push(r2(d.ch),r2(d.ax),r2(d.ay),r2(d.az));return a}),
   pk:picks.map(k=>[k.id||(k.id=NET.nid++),k.type,r2(k.x),r2(k.y),r2(k.z),k.fixed?1:0]),g:gArr(),m:[MIS.i,MIS.p,MIS.done]})}
 // client: ease enemies toward the latest snapshot and claim pickups by walking into them
-function netClient(dt){const k=Math.min(1,dt*12);for(const d of drones){d.x+=(d.tx-d.x)*k;d.y+=(d.ty-d.y)*k;d.z+=(d.tz-d.z)*k;let a=d.tyaw-d.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));d.yaw+=a*k;d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6)}
+function netClient(dt){G.ht=(G.ht||0)+dt;const k=Math.min(1,dt*12);for(const d of drones){d.x+=(d.tx-d.x)*k;d.y+=(d.ty-d.y)*k;d.z+=(d.tz-d.z)*k;let a=d.tyaw-d.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));d.yaw+=a*k;d.ph+=dt;d.flash=Math.max(0,d.flash-dt*6)}
  for(const q of picks){q.t+=dt;if(!q.cl&&!P.dead&&Math.hypot(P.x-q.x,P.y+.9-q.y,P.z-q.z)<(q.fixed?1.5:1.3+U.bot*7)){q.cl=1;csend({t:'g',i:q.id})}}
  if(AU.hg)AU.hg.gain.value=lerp(AU.hg.gain.value,drones.length?.04:0,.1)}
 function respawn(){const sp=MAPS[mapI].spawn;P.x=sp[0]+((NET.id-1)%4)*1.3;P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;P.hp=Math.round(hpMax()*.6);P.sh=0;P.dead=false;P.invT=G.time+2;CAM.roll=0;say('重新部署','REDEPLOYED',1.6)}
@@ -2317,7 +2369,7 @@ function setFly(on){if(mode!=='free'||state!=='play')return;P.fly=on;P.vy=0;say(
 function blinkFx(ax,ay,az,bx,by,bz){fxPuff(ax,ay,az,8,.5,.7,.4,1.2,.6,.6);fxPuff(bx,by,bz,8,.5,.7,.4,1.2,.6,.6);dlight(bx,by,bz,5,2.5,8,6,.2);const a=at3(bx,by,bz,50);tn(.3*a[0],.18,'sine',300,1500,a[1])}
 function lanceFx(ax,ay,az,bx,by,bz){tracers.push({a:[ax,ay,az],b:[bx,by,bz],t:0,c:[9,1.2,.8],w:.06,life:.3,full:1});dlight(bx,by,bz,8,1.5,1,6,.15);fxSparks(bx,by,bz,10,5,9,2,1);
  const a=at3(ax,ay,az,80),v=Math.max(a[0],.15);tn(.5*v,.25,'sawtooth',1900,140,a[1]);nz(.3*v,.2,'highpass',3000,900,.8,a[1])}
-const spawnY=()=>{const sp=MAPS[mapI].spawn;return sp[3]!==undefined?sp[3]:topY(P.x,P.z)+1};   // maps with a roof over the start give the height explicitly
+const spawnY=()=>{const sp=MAPS[mapI].spawn;return MAPS[mapI].lift?LH[LIFT.s]+1:sp[3]!==undefined?sp[3]:topY(P.x,P.z)+1};   // maps with a roof over the start give the height explicitly
 const inAir=(x,y,z)=>{const a=MAPS[mapI].air;if(a)for(const b of a)if(Math.hypot(x-b[0],y-b[1],z-b[2])<b[3])return true;return false};
 // volcano: while a wave is being fought the host schedules lava bombs; every landing point is marked for a few seconds first
 const ER={t:30,l:[]};
@@ -2350,6 +2402,23 @@ function updAllies(dt){for(let i=ALLY.length-1;i>=0;i--){const a=ALLY[i];a.t-=dt
 function carry(){if(state!=='play'||P.dead||palOpen)return;const e=CAM.eye,f=CAM.f,rc=raycast(e[0],e[1],e[2],f[0],f[1],f[2],5.2);if(!rc.hit)return;const id=rc.id;
  if(!(id===B.TUR||id===B.DRILL||id===B.PAD||isConv(id)||id===B.LAMP||id===B.CRYO||id===B.CRATE)){say('','只能搬運設備：砲塔、採礦機、輸送帶、信標、燈、貨櫃',1.4);return}
  setBlock(rc.x,rc.y,rc.z,0);INV[invId(id)]++;SFX.pick();hudHot();say('','已收回 '+BL[id].zh,.9)}
+const HT=()=>isClient()?G.ht||0:G.time,PRT=7,PRC=[.5,.52,.58],EB={fogD:.008,snow:1,wind:1,fog:[0,0,0]},TWS={t:[0,0,0],x:[0,0,0]};let stormK=0,stormOn=false;
+// presses: a fixed 7 s cycle each; the last 1.5 s before the slam is the warning. Players check themselves, the host checks the enemies
+const pressC=p=>((HT()+p[2])%PRT+PRT)%PRT;
+function pressTick(){for(const p of MAPS[mapI].press){const c=pressC(p),cyc=Math.floor((HT()+p[2])/PRT);if(c<6.1||p[3]===cyc)continue;p[3]=cyc;const x=p[0]+.5,z=p[1]+.5,a=at3(x,GY+1,z,45);
+  nz(.9*a[0],.35,'lowpass',900,60,.6,a[1]);tn(.7*a[0],.3,'sine',80,30,a[1]);fxSparks(x,GY+1.2,z,14,6,9,6,2);if(a[0]>.3)shake=Math.max(shake,.4*a[0]);
+  if(!P.dead&&Math.abs(P.x-x)<1.7&&Math.abs(P.z-z)<1.7&&P.y<GY+4)hurtPlayer(60,true);
+  if(!isClient())for(const d of drones.slice())if(d.type!==4&&Math.abs(d.x-x)<2&&Math.abs(d.z-z)<2&&d.y<GY+4.6){NET.src='';hurtDrone(d,400,d.x,d.y,d.z,true);NET.src=null;misEvent('crush')}}}
+// whiteout: fog, snow and wind ramp up for part of each 45 s while a wave is being fought; near a lit weather tower the effect is cut to a fifth
+function stormTick(dt){const M=MAPS[mapI];let tgt=0;if(M.storm&&mode==='defend'&&(state==='play'||state==='pause')&&G.phase==='fight'){const c=HT()%45;tgt=c>26&&c<42?1:0}
+ if(tgt&&!stormOn)say('白矇天來襲','能見度驟降 · 靠近亮著的氣象塔視野較清楚',2.8);stormOn=!!tgt;
+ if(tgt&&M.tw)for(const w of M.tw)if(getB(w[0],w[1]+1,w[2])===B.LAMP&&Math.hypot(P.x-w[0]-.5,P.z-w[2]-.5)<13){tgt=.2;break}
+ if(!tgt&&stormK<.003){if(stormK){stormK=0;stormApply()}return}stormK+=(tgt-stormK)*Math.min(1,dt*.7);stormApply()}
+function stormApply(){const k=stormK;ENV.fogD=EB.fogD*(1+9*k);ENV.snow=EB.snow*(1+1.8*k);ENV.wind=EB.wind*(1+3*k);for(let i=0;i<3;i++)FOGC[i]=lerp(EB.fog[i],.2+.05*i,k*.85)}
+// weather towers: standing by the console for a moment lights the lamp above it for 40 s; the lamp block is the shared state
+function towerTick(dt){const L=MAPS[mapI].tw,n=nowS();for(let i=0;i<L.length;i++){const w=L[i],lit=getB(w[0],w[1]+1,w[2])===B.LAMP;
+  if(lit){if(TWS.x[i]&&n>TWS.x[i]){TWS.x[i]=0;setBlock(w[0],w[1]+1,w[2],B.STEEL)}continue}
+  if(!P.dead&&Math.hypot(P.x-w[0]-.5,P.z-w[2]-.5)<2.4&&Math.abs(P.y-w[1])<3){TWS.t[i]+=dt;if(TWS.t[i]>1.2){TWS.t[i]=0;TWS.x[i]=n+40;setBlock(w[0],w[1]+1,w[2],B.LAMP);SFX.clear();say('氣象塔啟動','40 秒內這一帶的視野較清楚',2.4);misEvent('tower')}}else TWS.t[i]=0}}
 function chill(t){if(P.dead||mode==='free')return;if(P.frz<=0)say('','被凍住了 · 移動變慢',1.2);P.frz=Math.max(P.frz,t)}
 // sky map: the level floor is the void. Falling to it costs health and puts the player back on the home island
 function voidFall(){const sp=MAPS[mapI].spawn;GR.on=false;P.x=sp[0];P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;let t=0;while(collides(P.x,P.y,P.z)&&t++<30)P.y++;
@@ -2389,6 +2458,9 @@ const TIPS=[{k:'mWater',t:()=>MAPS[mapI].water,pc:'水下：<b>空白鍵</b> 上
  {k:'mLava',t:()=>MAPS[mapI].lava,pc:'岩漿會持續灼傷 · 火山噴發時離開地上的紅色標記',tc:'岩漿會持續灼傷 · 火山噴發時離開地上的紅色標記'},
  {k:'mBoss',t:()=>MAPS[mapI].boss,pc:'審判場：每一波都有典獄長，分三個階段 · 用柱子當掩體',tc:'審判場：每一波都有典獄長，分三個階段 · 用柱子當掩體'},
  {k:'mCity',t:()=>MAPS[mapI].hook&&!MAPS[mapI].sky,pc:'這張圖開局就有抓鉤：準星對準牆面或屋頂按 <b>X</b>',tc:'這張圖開局就有抓鉤：對準牆面或屋頂按右下「鉤」'},
+ {k:'mPress',t:()=>MAPS[mapI].press,pc:'鑄造廠：輸送帶會帶著你走 · 沖壓機底下亮紅光時快離開，也可以把敵人引過去',tc:'鑄造廠：輸送帶會帶著你走 · 沖壓機底下亮紅光時快離開，也可以把敵人引過去'},
+ {k:'mLift',t:()=>MAPS[mapI].lift,pc:'軌道電梯：第 2、4 波清完後平台會上升，所有人自動回到平台 · 越高重力越低',tc:'軌道電梯：第 2、4 波清完後平台會上升，所有人自動回到平台 · 越高重力越低'},
+ {k:'mStorm',t:()=>MAPS[mapI].storm,pc:'白矇天稜線：站到氣象塔底的核心旁約一秒就能啟動，暴風來時塔附近視野較清楚',tc:'白矇天稜線：站到氣象塔底的核心旁約一秒就能啟動，暴風來時塔附近視野較清楚'},
  {k:'craft',t:()=>G.wave>=1&&G.phase==='inter',pc:'備戰時間：<b>E</b> 製造機的「合成」有砲塔、採礦機、口糧 ·「升級」分三類',tc:'備戰時間：「方塊」打開製造機，「合成」有砲塔、採礦機、口糧 ·「升級」分三類'},
  {k:'mods',t:()=>WS.some((w,i)=>i>0&&w.own),pc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件',tc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件'},
  {k:'drill',t:()=>INV[B.DRILL]>0,pc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來',tc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來'},
@@ -2412,11 +2484,11 @@ function update(dt){G.time+=dt;const down=P.dead&&NET.on;if(down){P.resp-=dt;if(
  if(down){CAM.eye[1]=P.y+.45;CAM.roll=.4}
  CAM.fov=lerp(lerp(SET.fov,SET.fov+7,P.sprint?1:0),SET.fov*.62,WPN.ads);updateCam();
  if(!down)updTools(dt);if(ALLY.length)updAllies(dt);if(NET.on)updRevive(dt);else RV.q=null;if(isClient())netClient(dt);else{updDrones(dt);updPicks(dt);updTurrets(dt);updMach(dt);waveTick(dt);misTick()}
- updBolts(dt);updNades(dt);if(MAPS[mapI].lava)erupt(dt);if(NET.on)netTick(dt);
+ updBolts(dt);updNades(dt);if(MAPS[mapI].lava)erupt(dt);if(MAPS[mapI].press&&mode==='defend')pressTick();if(MAPS[mapI].tw&&mode==='defend')towerTick(dt);if(NET.on)netTick(dt);
  if(mode==='free'&&saveDirty){saveT+=dt;if(saveT>4){saveT=0;saveDirty=false;saveWorld()}}}
 function menuCam(t){const c=MAPS[mapI].cam,a=t*.035+.9,ex=31.5+Math.cos(a)*c[3],ez=31.5+Math.sin(a)*c[3],ey=c[4]+Math.sin(t*.05)*1.5,dx=c[0]-ex,dy=c[1]-ey,dz=c[2]-ez,l=Math.hypot(dx,dy,dz);
  CAM.eye[0]=ex;CAM.eye[1]=ey;CAM.eye[2]=ez;CAM.yaw=Math.atan2(-dx,-dz);CAM.pitch=Math.asin(dy/l);CAM.roll=0;CAM.fov=62}
-function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
+function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.press)tg.push('輸送帶產線 · 沖壓機');if(m.lift)tg.push('分段上升 · 重力遞減');if(m.storm)tg.push('白矇天 · 氣象塔');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
   $('mDesc').textContent=m.desc+(tg.length?'　【'+tg.join(' · ')+'】':'')}$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
  applyEnv();if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
 function frame(ts){requestAnimationFrame(frame);tickF(ts)}
@@ -2430,6 +2502,7 @@ function tickF(ts){if(R.lost)return;const t=ts/1000,raw=t-lastT;lastT=t;const dt
  updParts(live||state==='menu'||P.dead?dt:0);
  if(live&&sel===0){} // (muzzle sprites emitted in updTools)
  if(SET.env==='cycle'){dayT+=dt/420;dayAcc+=dt;if(dayAcc>.4){dayAcc=0;envUse(envMix())}}
+ if(MAPS[mapI].storm||stormK)stormTick(dt);
  fillDyn();worldTick();render(t);hud(live?dt:0);musicTick();
  if(showDbg)$('dbg').textContent=fps.toFixed(0)+' fps  '+R.W+'×'+R.H+'  ×'+R.scale.toFixed(2)+(R.fog?'  fog'+R.fogSteps:'')+(R.lite?'  lite  target '+Math.round(1000/capMs)+' Hz':'  full')+(R.prepass?'':'  no-prepass')+'\n'+rendererName.slice(0,60)+'\nparts '+parts.length+'  drones '+drones.length+'  pos '+P.x.toFixed(1)+','+P.y.toFixed(1)+','+P.z.toFixed(1)}
 
