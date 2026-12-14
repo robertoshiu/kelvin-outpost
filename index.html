@@ -1795,7 +1795,7 @@ $('obj').addEventListener('touchstart',()=>{if(state==='play'&&mode==='defend'&&
 /* ---------- co-op networking: host-authoritative, relayed through a Cloudflare Durable Object room ---------- */
 // The host's browser simulates enemies, waves and missions. Every player simulates their own movement, shots and
 // inventory, and reports hits, block edits and position. See relay/worker.js in this repository for the relay protocol.
-const RELAY='';   // default relay address (filled in once the Worker is deployed); players can also type one in the lobby
+const RELAY='https://kelvin-outpost-relay.roberto-hsu.workers.dev';   // default relay address; players can type a different one in the lobby
 const NET={on:false,host:false,id:0,ws:null,code:'',name:'',peers:new Map(),acc:0,nid:1,edits:[],tr:[],ap:false,bp:null};
 const isClient=()=>NET.on&&!NET.host,r2=x=>Math.round(x*100)/100,PTINT=[[1,1,1],[.75,.95,1.25],[1.2,1.1,.75],[.8,1.2,.9]];
 function hsend(to,o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(to+'|'+JSON.stringify(o))}
