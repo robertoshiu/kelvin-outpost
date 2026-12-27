@@ -746,6 +746,23 @@ function gHoney(u,v){const[x,y]=PXML(u,v);pxBlock(x,y,2149,[[.85,.55,.1],[.92,.6
 function gLantern(u,v){const[x,y]=PXML(u,v),frame=x<2||x>13||y<2||y>13||x===7||y===7;if(frame){const n=h2(x,y,2153),c=[[.08,.07,.06],[.13,.11,.09],[.05,.045,.04]][(n*3)|0];pxSet(c[0],c[1],c[2],.5,.5,0,0)}else{const n=h2(x,y,2154),c=[[1,.86,.48],[.98,.68,.22],[.9,.55,.15]][(n*3)|0];pxSet(c[0],c[1],c[2],.58,.3,0,.78)}}
 function gGlass(u,v){const[x,y]=PXML(u,v),frame=x===0||x===15||y===0||y===15,glint=(x+y)%11===0||(x-y+16)%13===0;if(frame)pxSet(.5,.68,.74,.55,.08,.2,0);else if(glint)pxSet(.86,.95,.98,.58,.05,.2,.08);else{const n=h2(x,y,2157);pxSet(.55+.08*n,.75+.06*n,.8+.06*n,.56,.06,.25,.02)}}
 function pxBlock2(x,y,seed,pal,h,ro){pxBlock(x,y,seed,pal,h,ro)}
+/* ---------- original materials: where the outpost and the blocks meet ---------- */
+function gFrostGrassT(u,v){const[x,y]=PXML(u,v),n=h2(x,y,3101),k=h2(x>>1,y>>1,3102);if(n<.2+.3*k)pxSet(.6,.72,.78,.62,.6);else{const c=[[.09,.27,.16],[.12,.32,.2],[.08,.23,.15],[.17,.36,.27]][(h2(x,y,3103)*4)|0];pxSet(c[0],c[1],c[2],.5,.9)}}
+function gFrostGrassS(u,v){const[x,y]=PXML(u,v);pxDirt(x,y);const e=3+((h2(x,0,3105)*3)|0);if(y<e){if(h2(x,y,3106)<(y<2?.7:.35))pxSet(.62,.74,.8,.62,.6);else pxSet(.1,.28,.17,.55,.9)}else if(h2(x,y,3107)>.9)pxSet(.45,.52,.58,.56,.6)}
+function gFrozenMoss(u,v){const[x,y]=PXML(u,v);gCobble(u,v);const m=h2(x>>1,y>>1,3111),n=h2(x,y,3112);if(m>.5&&n<.85){const c=[[.12,.34,.3],[.18,.42,.38],[.09,.26,.25]][(h2(x,y,3113)*3)|0];pxSet(c[0],c[1],c[2],.58,.8)}else if(m<.16&&n<.7)pxSet(.5,.68,.78,.5,.25)}
+function gRimePlank(u,v){const[x,y]=PXML(u,v);pxPlanks(x,y,3121,.4,.41,.42);const g=h2(x>>2,y,3122),e=(y&3)===1;if(e&&g>.45||h2(x,y,3123)>.93)pxSet(.66,.76,.84,.62,.5)}
+function gSteelOak(u,v){const[x,y]=PXML(u,v),f=x<2||x>13||y<2||y>13,d=Math.abs(x-y)<=1;if(f||d){const riv=(x===1||x===14||x===7)&&(y===1||y===14)||(y===7&&(x===1||x===14)),n=h2(x,y,3131),t=.85+.3*n;if(riv)pxSet(.62,.64,.68,.78,.3,.9);else pxSet(.25*t,.27*t,.3*t,f?.66:.62,.42,.9)}else gPlank(u,v)}
+function gConduit(u,v){const[x,y]=PXML(u,v);pxBrick(x,y,3141,.3,.32,.36,.1,.11,.13);const ln=y===8||y===7,br=(x===3||x===4)&&y<8||(x===11||x===12)&&y>8,nd=(x>=2&&x<=5||x>=10&&x<=13)&&y>=6&&y<=9;if(nd&&!(y===7||y===8))pxSet(.2,.22,.26,.62,.4,.8);else if(ln||br)pxSet(.1,.62,.74,.3,.3,0,.2)}
+function gPipeS(u,v){const k=fr1(u*3),d=Math.abs(k-.5)*2,cy=Math.sqrt(Math.max(0,1-d*d)),b=Math.min(Math.abs(fr1(v*2)-.25),1),band=sstep(.075,.055,b),n=fbm(u,v,7,3,3151),fr=sstep(.5,.72,fbm(u,v,16,3,3152)+(v-.5)*.35);
+ o.h=.2+cy*.55+band*.12;const id=Math.floor(u*3),c=id===1?[.12,.38,.46]:[.3,.32,.36],t=(.45+.7*cy)*(.8+.4*n);o.r=c[0]*t;o.g=c[1]*t;o.b=c[2]*t;if(band){const q=.5+.5*cy;o.r=lerp(o.r,.42*q,band);o.g=lerp(o.g,.24*q,band);o.b=lerp(o.b,.13*q,band)}o.ro=.34+.2*n;o.me=.9;o.em=0;mc(.72,.82,.9,fr*.75);o.me*=1-fr*.8;o.ro=lerp(o.ro,.7,fr)}
+function gPipeT(u,v){const a=fr1(u*2)-.5,b=fr1(v*2)-.5,q=Math.hypot(a,b),n=fbm(u,v,8,3,3155),rim=sstep(.42,.39,q)*sstep(.27,.3,q),in0=sstep(.28,.25,q),t=.8+.4*n;o.h=.35+rim*.4-in0*.25;o.r=.2*t;o.g=.22*t;o.b=.25*t;mc(.44,.27,.15,rim);mc(.02,.05,.07,in0);o.ro=.4+.2*n;o.me=.85;o.em=0;const f=sstep(.55,.75,fbm(u,v,14,3,3156)+.1);mc(.74,.83,.9,f*.7*(1-in0));o.me*=1-f*.7}
+const CRX=5,CRY=3,crP=(i,j)=>{const a=((i%CRX)+CRX)%CRX,b=((j%CRY)+CRY)%CRY;return[(i+.5+(h2(a,b,3161)-.5)*.75)/CRX,(j+.5+(h2(a,b,3162)-.5)*.75)/CRY,h2(a,b,3163)]};
+function gCrystal(u,v){const ci=Math.floor(u*CRX),cj=Math.floor(v*CRY);let H=.4,id=.5,e=1;                               // cut facets: a jittered mesh, flat-shaded, tall and narrow
+ for(let j=cj-2;j<=cj+1;j++)for(let i=ci-2;i<=ci+1;i++){const q=[crP(i,j),crP(i+1,j),crP(i+1,j+1),crP(i,j+1)],s=(((i%CRX)+CRX)%CRX+((j%CRY)+CRY)%CRY)&1;
+  for(let k=0;k<2;k++){const A=q[s],B1=q[s?(k?3:2):(k?2:1)],C1=q[s?(k?0:3):(k?3:2)],D=(B1[1]-C1[1])*(A[0]-C1[0])+(C1[0]-B1[0])*(A[1]-C1[1]);if(!D)continue;
+   const a=((B1[1]-C1[1])*(u-C1[0])+(C1[0]-B1[0])*(v-C1[1]))/D,b=((C1[1]-A[1])*(u-C1[0])+(A[0]-C1[0])*(v-C1[1]))/D,c=1-a-b;if(a<0||b<0||c<0)continue;H=a*A[2]+b*B1[2]+c*C1[2];id=h2((((i%CRX)+CRX)%CRX)*7+k,((j%CRY)+CRY)%CRY,3164);e=Math.min(a,b,c)}}
+ const n=fbm(u,v,8,3,3165),t=(.45+.9*id)*(.88+.24*n),g=sstep(.045,.0,e);o.h=.1+.85*H;o.r=.17*t;o.g=.47*t;o.b=.76*t;mc(.75,.92,1,g*.45);mc(.62,.86,1,sstep(.8,.95,id)*.5);o.ro=.08+.1*n;o.me=.1;o.em=.008+.05*id*id+.05*g}
+function gAuroraG(u,v){const[x,y]=PXML(u,v),fr=x===0||x===15||y===0||y===15,gl=(x+y)%13===0;if(fr)pxSet(.22,.25,.29,.62,.35,.85,0);else if(gl)pxSet(.6,.9,.85,.56,.06,.1,.12);else{const n=h2(x>>1,y>>1,3171);pxSet(.16+.05*n,.42+.08*n,.4+.08*n,.54,.06,.1,.085)}}
 // layer table: [generator, normal strength, natural(2-block tile), sparkle]
 const LDEF=[
  [gSnow,2.4,1,255],[gSoil,3.2,1,0],[gRock,5,1,0],[gIce,1.3,1,40],[gConc,3,0,0],[gMetal,2.6,0,0],[gHaz,2.6,0,0],[gLampW,2,0,0],[gLampT,2,0,0],
@@ -762,7 +779,8 @@ const LDEF=[
  [gCopperOre,5,1,10],[gCopperBlock,2.6,0,20],[gDebris,4.5,1,10],[gNetherite,2.6,0,20],[gQuartzOre,5,1,10],[gQuartz,3,0,20],[gCrying,2,0,40],[gWarpedTop,3.5,1,0],
  [gCrimsonTop,3.5,1,0],[gWarpedPlank,3,0,0],[gCrimsonPlank,3,0,0],[gShroomlight,3,0,120],[gPurpur,3.5,0,0],[gEndBrick,3.5,0,0],[gPackedIce,1.5,1,50],[gBlueIce,1.5,1,70],
  [gMud,2.8,1,0],[gCherryPlank,3,0,0],[gCherryLeaf,3.5,1,50],[gCherryLog,4.5,0,0],[gCherryT,2,0,0],[gBambooPlank,3,0,0],[gSponge,4,1,0],[gSandstone,3.5,1,0],
- [gRedSand,2.8,1,0],[gTerracotta,3.5,1,0],[gSculkCat,3.5,1,60],[gLodestone,3.5,0,20],[gTarget,3,0,0],[gHay,3.5,1,0],[gHoney,2.5,0,30],[gLantern,2.5,0,90],[gGlass,1.2,0,40]];
+ [gRedSand,2.8,1,0],[gTerracotta,3.5,1,0],[gSculkCat,3.5,1,60],[gLodestone,3.5,0,20],[gTarget,3,0,0],[gHay,3.5,1,0],[gHoney,2.5,0,30],[gLantern,2.5,0,90],[gGlass,1.2,0,40],
+ [gFrostGrassT,2.8,1,90],[gFrostGrassS,2.8,1,40],[gFrozenMoss,4.5,1,40],[gRimePlank,3,0,60],[gSteelOak,3,0,0],[gConduit,3.5,0,0],[gPipeS,3,0,20],[gPipeT,3,0,20],[gCrystal,3.4,0,200],[gAuroraG,1.2,0,60]];   // originals: 108-117; the dusted variants follow
 const DUST=[[1,.5],[2,.42],[4,.47],[5,.46],[11,.5],[14,.52],[19,.42],[6,.46]]; // base layer -> dusted variants (appended after the base layers)
 const NL=LDEF.length+DUST.length;
 const NAT=new Uint8Array(NL),SPK=new Uint8Array(NL),AVG=[];
@@ -770,7 +788,7 @@ const texA=new Uint8Array(TS*TS*4*NL),texB=new Uint8Array(TS*TS*4*NL);
 const RAW=[];
 // layers from PX0 on are 16x16 pixel art. Colours and patterns stay; this pass only adds what the detailed family already has: relief, grain and gloss.
 // class per layer: S stone · D soil · N sand · F foliage · W planks · V bark · P rind · M metal · I ice and crystal · G lamp · X glass
-const PX0=28,PXC='FDDSWFNSSSSSSSISNGSSSSGFSMMMWWWSWFPPVWGSSSSSSSISMSMSSIFFWWGSSIINWFVWWNSNSFSWFIGX';
+const PX0=28,PXC='FDDSWFNSSSSSSSISNGSSSSGFSMMMWWWSWFPPVWGSSSSSSSISMSMSSIFFWWGSSIINWFVWWNSNSFSWFIGX'+'FDSWWS---X';   // - drawn smooth, no pixel relief
 //      field, relief (mean slope), step height, gloss variation, tint variation
 const PXT={S:[0,.205,.5,.34,.2],D:[0,.21,.45,.2,.2],N:[1,.17,.3,.2,.12],F:[2,.21,.5,.36,.22],W:[3,.18,.5,.4,.2],V:[4,.22,.5,.34,.24],P:[4,.14,.5,.42,.12],M:[5,.13,.5,.5,.1],I:[6,.12,.35,.5,.12],G:[0,.09,.3,.24,.05],X:[6,.04,.2,.1,.03]};
 let PXF=null;
@@ -788,7 +806,7 @@ function pxRelief(i,H,C,ns){if(!PXF)pxFields();const T=PXT[PXC[i-PX0]],F=PXF[T[0
  for(let y=0,k=0;y<TS;y++)for(let x=0;x<TS;x++,k++){const m=F.a[((y+oy)&M)*TS+((x+ox)&M)]-.5,m2=F.a[((x+oy)&M)*TS+((y+ox)&M)]-.5,j=k*6,t=1+m*T[4]*2;H[k]=D[k]+m*amp;C[j]*=t;C[j+1]*=t;C[j+2]*=t;C[j+3]=clamp(C[j+3]+(m*.5+m2)*T[3],.05,1)}}
 function bakeRaw(i){const d=LDEF[i],gen=d[0],n=TS*TS,H=new Float32Array(n),C=new Float32Array(n*6);
  for(let y=0,k=0;y<TS;y++)for(let x=0;x<TS;x++,k++){gen((x+.5)/TS,(y+.5)/TS);H[k]=o.h;const j=k*6;C[j]=o.r;C[j+1]=o.g;C[j+2]=o.b;C[j+3]=o.ro;C[j+4]=o.me;C[j+5]=o.em}
- if(i>=PX0)pxRelief(i,H,C,d[1]);RAW[i]={H,C,ns:d[1]};NAT[i]=d[2];SPK[i]=d[3]}
+ if(i>=PX0&&PXC[i-PX0]!=='-')pxRelief(i,H,C,d[1]);RAW[i]={H,C,ns:d[1]};NAT[i]=d[2];SPK[i]=d[3]}
 function bakeDust(k){const bi=DUST[k][0],base=RAW[bi],sn=RAW[0],cov=DUST[k][1],n=TS*TS,H=new Float32Array(n),C=new Float32Array(n*6),li=LDEF.length+k,pan=!NAT[bi],M=TS-1;
  // panel materials are laid out 2x2 inside the dusted layer so the snow pattern only repeats every two blocks
  for(let y=0,p=0;y<TS;y++)for(let x=0;x<TS;x++,p++){const u=(x+.5)/TS,v=(y+.5)/TS,j=p*6;let bh,b0,b1,b2,b3;
@@ -837,7 +855,7 @@ const BL=[null,
  {zh:'反應爐核心',en:'CORE',t:20,s:20,b:20,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[8,14,15]},
  {zh:'鐵礦',en:'IRON ORE',t:21,s:21,b:21,d:-1,hard:1.1,hp:10,bl:.75},
  {zh:'能核礦',en:'FLUX ORE',t:22,s:22,b:22,d:-1,hard:1.6,hp:14,bl:.7,L:[12,8,2]},
- {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:31,hard:.8,hp:14,bl:.7,L:[6,2,1]},
+ {zh:'哨戒砲塔',en:'SENTRY',t:5,s:23,b:5,d:111,hard:.8,hp:14,bl:.7,L:[6,2,1]},
  {zh:'岩漿',en:'LAVA',t:24,s:24,b:24,d:-1,hard:Infinity,hp:Infinity,bl:0,L:[12,5,1]},
  {zh:'玄武岩',en:'BASALT',t:25,s:25,b:25,d:-1,hard:1,hp:10,bl:.75},
  {zh:'海床沙',en:'SILT',t:26,s:26,b:26,d:-1,hard:.35,hp:3,bl:1},
@@ -922,10 +940,19 @@ const BL=[null,
  {zh:'乾草捆',en:'HAY BALE',t:104,s:104,b:104,d:-1,hard:.4,hp:3,bl:.95},
  {zh:'蜂蜜塊',en:'HONEY BLOCK',t:105,s:105,b:105,d:-1,hard:.5,hp:4,bl:.85},
  {zh:'燈籠',en:'LANTERN',t:106,s:106,b:106,d:-1,hard:.4,hp:3,bl:.9,L:[14,10,5]},
- {zh:'玻璃',en:'GLASS',t:107,s:107,b:107,d:-1,hard:.3,hp:2,bl:.9}];
+ {zh:'玻璃',en:'GLASS',t:107,s:107,b:107,d:-1,hard:.3,hp:2,bl:.9},
+ {zh:'霜草方塊',en:'FROSTED GRASS',t:108,s:109,b:30,d:-1,hard:.45,hp:3,bl:1},
+ {zh:'凍苔石',en:'FROZEN MOSSSTONE',t:110,s:110,b:110,d:-1,hard:1.2,hp:11,bl:.8},
+ {zh:'霜紋木材',en:'RIMEWOOD PLANKS',t:111,s:111,b:111,d:-1,hard:.6,hp:5,bl:.9},
+ {zh:'鋼框橡木',en:'STEEL-FRAMED OAK',t:112,s:112,b:112,d:-1,hard:1,hp:11,bl:.75},
+ {zh:'導能石磚',en:'CONDUIT BRICKS',t:113,s:113,b:113,d:-1,hard:1.5,hp:16,bl:.6,L:[2,7,9]},
+ {zh:'冷凝管線',en:'COOLANT PIPES',t:115,s:114,b:115,d:-1,hard:1.1,hp:14,bl:.65},
+ {zh:'冰晶簇',en:'ICE CRYSTAL CLUSTER',t:116,s:116,b:116,d:-1,hard:.7,hp:5,bl:.9,L:[4,9,13]},
+ {zh:'極光玻璃',en:'AURORA GLASS',t:117,s:117,b:117,d:-1,hard:.4,hp:3,bl:.9,L:[4,11,9]}];
+for(const b of BL)if(b&&b.d>=108)b.d+=LDEF.length-108;   // the d numbers above count from the original 108 base layers
 const B={SNOW:1,SOIL:2,ROCK:3,ICE:4,CONC:5,STEEL:6,HAZ:7,LAMP:8,CRYO:9,WIN:10,CRATE:11,ORE:12,LOG:13,NDL:14,BED:15,BEAC:16,DECK:17,CORE:18,IRON:19,FLUX:20,TUR:21,LAVA:22,BASALT:23,SILT:24,THIN:25,DRILL:26,CONV:27,PAD:31,KELP:32,
  GRASS:33,DIRT:34,COBBLE:35,PLANK:36,LEAF:37,SAND:38,GRAVEL:39,COAL:40,GOLD:41,DIAMOND:42,EMERALD:43,REDSTONE:44,LAPIS:45,OBSID:46,NETHER:47,SOUL:48,GLOW:49,NBRICK:50,SBRICK:51,MOSSY:52,PRISM:53,SEALAN:54,SCULK:55,ENDSTONE:56,IBLOCK:57,GBLOCK:58,DBLOCK:59,TNT:60,CRAFT:61,FURNACE:62,BOOKSHELF:63,MOSS:64,PUMPKIN:65,OAKLOG:66,PORTAL:67,
- STONE:68,DEEPSLATE:69,DEEPSLATE_BRICK:70,BLACKSTONE:71,TUFF:72,CALCITE:73,DRIPSTONE:74,AMETHYST:75,COPPER_ORE:76,COPPER_BLOCK:77,DEBRIS:78,NETHERITE_BLOCK:79,QUARTZ_ORE:80,QUARTZ_BLOCK:81,CRYING:82,WARPED_NYLIUM:83,CRIMSON_NYLIUM:84,WARPED_PLANK:85,CRIMSON_PLANK:86,SHROOMLIGHT:87,PURPUR:88,ENDSTONE_BRICK:89,PACKED_ICE:90,BLUE_ICE:91,MUD:92,CHERRY_PLANK:93,CHERRY_LEAF:94,CHERRY_LOG:95,BAMBOO_PLANK:96,SPONGE:97,SANDSTONE:98,RED_SAND:99,TERRACOTTA:100,SCULK_CAT:101,LODESTONE:102,TARGET:103,HAY:104,HONEY:105,LANTERN:106,GLASS:107};
+ STONE:68,DEEPSLATE:69,DEEPSLATE_BRICK:70,BLACKSTONE:71,TUFF:72,CALCITE:73,DRIPSTONE:74,AMETHYST:75,COPPER_ORE:76,COPPER_BLOCK:77,DEBRIS:78,NETHERITE_BLOCK:79,QUARTZ_ORE:80,QUARTZ_BLOCK:81,CRYING:82,WARPED_NYLIUM:83,CRIMSON_NYLIUM:84,WARPED_PLANK:85,CRIMSON_PLANK:86,SHROOMLIGHT:87,PURPUR:88,ENDSTONE_BRICK:89,PACKED_ICE:90,BLUE_ICE:91,MUD:92,CHERRY_PLANK:93,CHERRY_LEAF:94,CHERRY_LOG:95,BAMBOO_PLANK:96,SPONGE:97,SANDSTONE:98,RED_SAND:99,TERRACOTTA:100,SCULK_CAT:101,LODESTONE:102,TARGET:103,HAY:104,HONEY:105,LANTERN:106,GLASS:107,FGRASS:108,FMOSS:109,RIME:110,STEELOAK:111,CONDUIT:112,PIPE:113,ICRYST:114,AURORA:115};
 const CDIR=[[1,0],[0,1],[-1,0],[0,-1]],isConv=id=>id>=B.CONV&&id<=B.CONV+3,invId=id=>isConv(id)?B.CONV:id;
 // ore blocks that yield fabrication materials when mined or drilled
 const ORE_INFO={[B.ORE]:{mat:1,pick:5,score:50},[B.IRON]:{mat:0,pick:4},[B.FLUX]:{mat:2,pick:6,score:120},
@@ -971,7 +998,7 @@ function genWorld(mi){vox.fill(0);const rnd=mulberry(90210+(mi||0)*131);
  const S=(x,y,z,id)=>{if(inb(x,y,z))vox[IX(x,y,z)]=id};
  const F=(x0,y0,z0,x1,y1,z1,id)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)S(x,y,z,id)};
  if(mi===1)genRift(S,F,rnd);else if(mi===2)genQuarry(S,F,rnd);else if(mi===3)genSky(S,F,rnd);else if(mi===4)genMaze(S,F,rnd);else if(mi===5)genCity(S,F,rnd);else if(mi===6)genOrbit(S,F,rnd);else if(mi===7)genVolcano(S,F,rnd);else if(mi===8)genAbyss(S,F,rnd);else if(mi===9)genForest(S,F,rnd);else if(mi===10)genArena(S,F,rnd);else if(mi===11)genFoundry(S,F,rnd);else if(mi===12)genLift(S,F,rnd);else if(mi===13)genRidge(S,F,rnd);else if(mi===14)genWreck(S,F,rnd);else if(mi===15)genRuin(S,F,rnd);else if(mi===16)genOasis(S,F,rnd);else genOutpost(S,F,rnd);
- mcDecorate(mi,S,F,rnd);
+ mcDecorate(mi,S,F,rnd);mcOriginals(mi,S);
  worldBase=vox.slice()}
 function genOutpost(S,F,rnd){
  // --- terrain ---
@@ -1486,6 +1513,13 @@ function mcModern(mi,S,F,rnd){
   mcScatterTop(S,rnd,B.LANTERN,4,[B.GRASS,B.SAND]);mcScatterTop(S,rnd,B.HAY,2,[B.GRASS]);mcScatterTop(S,rnd,B.HONEY,2,[B.GRASS]);break}
  }
 }
+// originals in the landscape. Own random stream and the last step of world building, so nothing generated before it moves
+function mcOriginals(mi,S){const rnd=mulberry(51200+mi*77),snowAt=(x,z)=>x>=0&&z>=0&&x<WX&&z<WZ&&vox[IX(x,topY(x,z),z)]===B.SNOW,E=[];
+ for(let z=1;z<WZ-1;z++)for(let x=1;x<WX-1;x++){const y=topY(x,z);if(getB(x,y,z)===B.GRASS){const n=snowAt(x+1,z)+snowAt(x-1,z)+snowAt(x,z+1)+snowAt(x,z-1);if(n&&rnd()<.45+.2*n)E.push([x,y,z])}}
+ for(const[x,y,z]of E)S(x,y,z,B.FGRASS);                                                                                  // frosted grass along the edge of every meadow
+ const sw=[[B.PLANK,B.STEELOAK,.16,[0,2,5,11]],[B.PLANK,B.RIME,.4,[1,9,13]],[B.MOSSY,B.FMOSS,.4,[4,9,15]],[B.COBBLE,B.FMOSS,.18,[1,4,9,13]],[B.SBRICK,B.CONDUIT,.12,[4,14,15]],[B.STEEL,B.PIPE,.07,[2,8,11,12,14]],[B.GLASS,B.AURORA,.35,[3,6,12,15]],[B.WIN,B.AURORA,.14,[3,6,12]]].filter(r=>r[3].includes(mi));
+ if(sw.length)for(let i=0;i<NV;i++){const v=vox[i];if(v)for(const r of sw)if(v===r[0]){if(rnd()<r[2])vox[i]=r[1];break}}
+ const cr={1:9,2:8,3:6,4:5,6:7,8:9,13:9,15:5}[mi]|0;for(let t=0,p=0;t<400&&p<cr;t++){const x=3+((rnd()*58)|0),z=3+((rnd()*58)|0),y=topY(x,z),id=getB(x,y,z);if(y<2||y>WY-4||mcHitAvoid(x+.5,z+.5,1.5)||![B.SNOW,B.ROCK,B.ICE,B.SILT,B.SOIL,B.ENDSTONE].includes(id))continue;S(x,y+1,z,B.ICRYST);if(rnd()<.35)S(x,y+2,z,B.ICRYST);p++}}
 function mcDecorate(mi,S,F,rnd){
  MCAVOID.length=0;
  {const M=MAPS[mi],sp=M.spawn;MCAVOID.push([sp[0],sp[1],4.5]);
@@ -1649,6 +1683,7 @@ MAPS[13].mob=[13,21,15,44];MAPS[13].mc='冰磚/藍冰 · 雪屋 · 沼骸 · 牛
 MAPS[14].mob=[21,16,12,33];MAPS[14].mc='伏聆船艙 · 凋零 · 豬布林蠻兵 · 靈魂沙/黑曜石';MAPS[14].boss2=30;
 MAPS[15].mob=[16,20,13,39,40];MAPS[15].mc='石磚/石英/玻璃密室 · 磁石/標靶/燈籠 · 終界龍';MAPS[15].boss2=31;
 MAPS[16].mob=[18,23,15,44];MAPS[16].mc='櫻花/苔蘚/紅沙綠洲 · 泥巴/砂岩 · 青蛙/犰狳/嗅探獸';
+for(const[i,l]of Object.entries({0:[52],1:[53],2:[52],3:[53],4:[52],5:[52],6:[53],8:[53],9:[53],11:[52],12:[53],13:[52,53],14:[52],15:[53]}))MAPS[i].og=l;
 // thematic drifting ambient particles (rate per second, colour, vertical speed, size)
 const AMB=[
  {r:5,c:[.62,.85,1],vy:.35,s:.035},{r:4,c:[.82,.9,1],vy:.25,s:.04},{r:5,c:[.66,.63,.58],vy:.08,s:.04},{r:4,c:[.95,.97,1],vy:.12,s:.05},
@@ -1797,7 +1832,9 @@ void main(){int f=int(v_f.x+.5);vec3 Ng=NN[f];vec3 uvw=vec3(v_uv,v_f.y);vec4 ta=
   if(v_f.w<1.5||v_f.w>2.5){float n=vnoise(c*2.3)*.55+vnoise(c*6.7+9.)*.3+h*.15;m=smoothstep(0.,.05,n+v_ao.y*.42-(v_f.w>2.5?.5:.55)-(1.-u_snowK)*.3);}
   else{float d=1.-fract(v_wp.y-.0005);d=(floor(d*16.)+.5)*.0625;m=step(d,(.05+.2*vnoise(vec2(c.x*7.,float(f)*3.+floor(v_wp.y))))*u_snowK);}
   vec4 sa=textureGrad(u_texA,vec3(v_uv,0.),gx,gy),sb=textureGrad(u_texB,vec3(v_uv,0.),gx,gy);ta=mix(ta,vec4(sa.rgb*.94,0.),m);tb=mix(tb,sb,m);spk=mix(spk,.6,m);}
- if(abs(v_f.y-28.)<.5){float g=vnoise(v_wp.xz*.55-u_time*vec2(.9,.55))*.6+vnoise(v_wp.xz*1.9-u_time*vec2(1.7,1.1))*.4;ta.rgb*=.86+.34*g*ta.g/max(max(ta.r,ta.b),max(ta.g,.01));tb.y+=(g-.5)*.12;}   // gusts run across the meadow
+ if(abs(v_f.y-28.)<.5||abs(v_f.y-108.)<.5){float g=vnoise(v_wp.xz*.55-u_time*vec2(.9,.55))*.6+vnoise(v_wp.xz*1.9-u_time*vec2(1.7,1.1))*.4;ta.rgb*=.86+.34*g*ta.g/max(max(ta.r,ta.b),max(ta.g,.01));tb.y+=(g-.5)*.12;}   // gusts run across the meadow
+ if(abs(v_f.y-113.)<.5)ta.a*=.3+1.5*pow(.5+.5*sin(dot(v_wp,vec3(1.1,.9,1.1))-u_time*2.4),6.);                                              // charge runs along conduit bricks
+ else if(abs(v_f.y-117.)<.5&&ta.a>.05){vec2 q=vec2(dot(v_wp,TT[f]),dot(v_wp,BB[f]));float a=vnoise(q*.5+vec2(u_time*.16,-u_time*.05))*.65+vnoise(q*vec2(2.6,.5)+u_time*.3)*.35;ta.rgb=mix(ta.rgb,mix(vec3(.02,.6,.3),vec3(.34,.1,.72),smoothstep(.3,.66,a)),.86);ta.a*=.6+.9*a;}   // the sky's colours drift through aurora glass
  vec2 nx=tb.xy*2.-1.;vec3 N=normalize(TT[f]*nx.x+BB[f]*nx.y+Ng*sqrt(max(1.-dot(nx,nx),.04)));
  float ao=mix(.5,1.,v_ao.x*v_ao.x);
  o=vec4(shade(v_wp,N,Ng,ta.rgb,tb.z,tb.w,ta.rgb*(ta.a*7.),ao,spk,.5),1.);}`,
@@ -2035,12 +2072,14 @@ const RIG={
  21:{k:'b',P:'42530000111',J:BJ(-.21,.1,.12,.28,.47)},23:{k:'b',P:'4253011133',J:BJ(-.2,.14,.16,.37,.43)},28:{k:'b',P:'4501112131',J:BJ(-.13,.1,.13,.18,.12,-.14)},29:{k:'b',P:'42153106011110',J:[...BJ(-.5,.25,.5,.68,.72),[0,0,.15,-.29]]},
  32:{k:'b',P:'4455000011111111111123333',J:BJ(-.2,.14,.26,.35,.39)},33:{k:'b',P:'44225533000011111111111122333333',J:BJ(-.22,.17,.28,.42,.45)},40:{k:'b',P:'42530111111333',J:BJ(-.24,.14,.1,.36,.41)},41:{k:'b',P:'4253011133',J:BJ(-.24,.14,.1,.36,.41)},
  44:{k:'b',P:'424535000011113',J:BJ(-.2,.1,.14,.27,.46)},45:{k:'b',P:'42053001111111',J:BJ(-.4,.22,.85,.62,.74)},48:{k:'b',P:'4225330111100',J:BJ(-.02,.25,.56,.7,.8)},49:{k:'b',P:'450011112',J:BJ(-.26,.14,.2,0,.56)},avatar:{k:'b',P:'54540000003211000000',J:BJ(.84,.12,1.38,.3,1.48)},
+ 52:{k:'b',P:'445500000000000111122222333333',J:BJ(-.34,.2,.38,.54,.5)},
  14:{k:'q',P:'23450111111',J:QJ(-.42,.17,.17,.17,.28,0)},25:{k:'q',P:'23450001111110',J:QJ(-.15,.23,.35,.35,.36,-.44)},26:{k:'q',P:'23450111111',J:QJ(-.2,.18,.28,.28,.16,-.36)},27:{k:'q',P:'23450001111010',J:QJ(-.18,.2,.32,.32,.26,-.38)},
  34:{k:'q',P:'2233445500006111111111111',J:QJ(-.2,.3,.37,.47,.12,-.42,.22,.72)},42:{k:'q',P:'23450111111116',J:QJ(-.3,.45,.5,.5,.22,-.68,-.1,.76)},46:{k:'q',P:'234500001111116',J:QJ(-.1,.22,.28,.28,.05,-.38,.08,.42)},47:{k:'q',P:'234501100011116',J:QJ(-.25,.34,.45,.45,.16,-.7,.08,.78)},50:{k:'q',P:'2345000000000',J:QJ(-.17,.3,.28,.28,0,0)},
  15:{k:'m',P:'0122334455667788991111',J:[Z3,[0,0,0,-.26],...[0,1,2,3].map(i=>[0,-.2,.05,-.35+i*.25]),...[0,1,2,3].map(i=>[0,.2,.05,-.35+i*.25])]},38:{k:'m',P:'10212001200',J:[Z3,[0,0,0,-.14],[0,0,0,.14]]},39:{k:'m',P:'10212001200',J:[Z3,[0,0,0,-.14],[0,0,0,.14]]},
  crawler:{k:'m',P:'001089112233445566770000',J:[Z3,[0,0,0,-.5],...[0,1,2].map(i=>[0,-.32,0,-.35+i*.36]),...[0,1,2].map(i=>[0,.32,0,-.35+i*.36]),[1,.14,-.08,-.78],[1,-.14,-.08,-.78]]},
  18:{k:'h',P:'010000',J:[Z3,Z0]},24:{k:'h',P:'0100',J:[Z3,Z0]},51:{k:'h',P:'000002200033',J:[Z3,Z0,[0,-.26,-.12,.12],[0,.26,-.12,.12]]},
  17:{k:'f',P:'00000123412341234',J:[Z3,Z0,Z0,Z0,Z0]},19:{k:'f',P:'0000000123456789',J:[Z3,...[0,1,2,3,4,5,6,7,8].map(k=>[0,(k%3-1)*.55,-.88,((k/3|0)-1)*.55])]},22:{k:'f',P:'012435000',J:[Z3,[0,0,.02,.34],[0,-.32,.02,0],[0,.32,.02,0],[2,-.98,.08,0],[3,.98,.08,0]]},
+ 53:{k:'f',P:'00000111122233334445566777',J:[Z3,[0,-.28,0,-.02],[1,-1.0,.03,.04],[0,.28,0,-.02],[3,1.0,.03,.04],[0,0,.02,.5],[5,0,.02,.95],[6,0,.02,1.4]]},
  30:{k:'f',P:'04500011221330',J:[Z3,[0,0,.5,-.2],[0,-.42,.45,-.05],[0,.42,.45,-.05],[0,0,-.25,.1],[4,0,-.45,.62]]},
  31:{k:'f',P:'111111203456678899abb',J:[Z3,[2,0,.12,-.72],[0,0,.12,-.28],[0,0,.1,.6],[3,0,.08,1.12],[4,0,.06,1.58],[0,-.4,.34,.08],[6,-1.74,.54,.08],[0,-.32,-.14,.05],[0,.4,.34,.08],[9,1.74,.54,.08],[0,.32,-.14,.05]]},
  35:{k:'f',P:'00112345677889',J:[Z3,[0,0,.02,-.44],[0,.5,0,0],[0,0,.5,0],[0,0,0,.42],[0,-.5,0,0],[0,0,-.5,0],[0,-.45,.1,0],[0,.45,.1,0],[0,0,-.1,.42]]},37:{k:'f',P:'0100222',J:[Z3,[0,0,.42,0],[0,0,.05,-.4]]},43:{k:'f',P:'000012121212',J:[Z3,Z0,Z0]},
@@ -2335,6 +2374,18 @@ function buildProps(){
   for(const sx of[-1,1]){b.box([sx*.2,.07,-.47],[.15,.12,.04],gEye);b.box([sx*.2,.06,-.5],[.06,.07,.02],MBK)}b.box([0,-.05,-.47],[.32,.05,.04],MBK);MESH.mob50=b.build(50);
   const frg=[.2,.55,.18,0,.85,0],frg2=[.3,.68,.25,0,.85,0],frgB=[.72,.78,.48,0,.85,0];
   b=new MB();b.box([0,-.02,0],[.48,.36,.52],frg);b.box([0,-.1,-.2],[.34,.2,.16],frgB);for(const sx of[-1,1]){b.box([sx*.17,.2,-.16],[.19,.19,.19],frg2);b.box([sx*.17,.23,-.26],[.11,.11,.04],gEye);b.box([sx*.17,.23,-.3],[.055,.055,.02],MBK);b.box([sx*.3,-.18,.05],[.16,.16,.34],frg2);b.box([sx*.24,-.14,.3],[.14,.14,.24],frg)}MESH.mob51=b.build(51);
+  // 52 Frost-mech golem: a body of packed ice around a steel frame and a cold reactor · 53 Aurora ray
+  {const fi=[.34,.62,.84,.05,.26,.02],fi2=[.7,.82,.9,0,.45,.02],fs=[.24,.26,.3,0,.42,.6],fc=[.5,.27,.14,0,.36,.75],fg=[.3,.92,1,5,.2,0],fk=[.42,.8,1,1.1,.15,0];
+  b=new MB();for(const sx of[-1,1]){b.box([sx*.2,-.62,0],[.19,.6,.23],fs);b.box([sx*.2,-1.0,-.04],[.32,.2,.42],fi)}
+  b.box([0,.1,0],[.72,.72,.46],fi);b.box([0,-.3,0],[.52,.16,.36],fs);b.box([0,.14,-.235],[.4,.4,.05],fs);b.box([0,.14,-.27],[.22,.22,.03],fg);b.box([0,.18,.3],[.44,.52,.16],fs);b.box([-.14,.2,.4],[.07,.5,.07],fc);b.box([.14,.2,.4],[.07,.5,.07],fc);b.box([0,.47,0],[.76,.06,.5],fi2);b.box([.2,.62,.16],[.11,.34,.11],fk,[.2,0,-.3]);b.box([-.16,.58,.2],[.09,.26,.09],fk,[.3,0,.35]);b.box([.04,.56,.26],[.07,.2,.07],fk,[.5,0,0]);
+  b.box([0,.68,-.05],[.38,.32,.36],fs);b.box([0,.69,-.24],[.3,.065,.03],fg);b.box([0,.86,-.04],[.44,.07,.42],fi2);b.box([.15,.98,.02],[.025,.2,.025],fs);
+  b.box([-.55,.4,0],[.36,.28,.42],fi);b.box([-.55,.55,0],[.38,.05,.44],fi2);b.box([-.55,.08,0],[.2,.42,.22],fs);b.box([-.55,-.34,-.02],[.38,.44,.4],fi);b.box([-.55,-.57,-.02],[.3,.06,.34],fk);
+  b.box([.53,.38,0],[.3,.24,.36],fs);b.box([.53,.08,0],[.13,.44,.15],fc);b.box([.53,-.1,0],[.2,.05,.22],fg);b.box([.53,-.34,0],[.27,.34,.3],fs);b.box([.45,-.56,-.05],[.07,.2,.1],fs);b.box([.61,-.56,-.05],[.07,.2,.1],fs);MESH.mob52=b.build(52);
+  const ar0=[.13,.26,.4,0,.35,.1],ar1=[.1,.4,.48,.06,.35,.1],ar2=[.22,.28,.62,.06,.35,.1],ag=[.15,1,.55,1.9,.25,0],av=[.55,.3,1,1.9,.25,0],ae=[.75,1,.95,4,.2,0];
+  b=new MB();b.box([0,0,0],[.58,.17,.95],ar0);b.box([0,.09,.05],[.3,.06,.7],ar1);b.box([0,-.01,-.56],[.36,.12,.24],ar1);for(const sx of[-1,1])b.box([sx*.15,.035,-.67],[.09,.06,.03],ae);
+  b.box([-.66,.01,-.04],[.8,.08,.72],ar1);b.box([-.62,.04,-.4],[.78,.03,.05],ag,[0,.12,0]);b.box([-.66,.055,.1],[.6,.02,.1],av);b.box([-.66,-.035,.2],[.7,.02,.06],ag);b.box([-1.3,.03,.06],[.62,.05,.42],ar2);b.box([-1.3,.05,-.13],[.6,.025,.045],av,[0,.2,0]);b.box([-1.62,.035,.16],[.12,.04,.3],av);
+  b.box([.66,.01,-.04],[.8,.08,.72],ar1);b.box([.62,.04,-.4],[.78,.03,.05],ag,[0,-.12,0]);b.box([.66,.055,.1],[.6,.02,.1],av);b.box([.66,-.035,.2],[.7,.02,.06],ag);b.box([1.3,.03,.06],[.62,.05,.42],ar2);b.box([1.3,.05,-.13],[.6,.025,.045],av,[0,-.2,0]);b.box([1.62,.035,.16],[.12,.04,.3],av);
+  b.box([0,.02,.72],[.16,.09,.48],ar0);b.box([0,.07,.72],[.05,.02,.42],ag);b.box([0,.02,1.18],[.1,.06,.48],ar1);b.box([0,.055,1.18],[.035,.02,.42],ag);b.box([0,.02,1.62],[.055,.04,.46],ar2);b.box([0,.02,1.9],[.03,.2,.2],av);b.box([0,.02,2.02],[.02,.1,.1],ae);MESH.mob53=b.build(53);}
  }}
 
 /* ---------- particle quads ---------- */
@@ -2564,7 +2615,8 @@ const MAT=[0,0,0,0,0,0,0,0,0,0,0,0,0],MN=['鐵','晶體','能核','煤炭','黃�
   [0,2,1,0,0,0,0,0,0,0,0,1,0],[0,1,0,0,0,0,0,0,0,0,0,0,0],[0,1,0,0,0,0,0,0,0,0,0,1,0],[0,1,0,0,1,0,0,0,0,0,0,0,0],
   [1,1,0,0,0,0,0,0,0,0,0,0,0],[4,2,1,0,0,1,0,0,0,0,0,0,0],[0,1,1,0,0,0,0,0,0,0,0,0,1],[0,1,0,1,0,0,0,0,0,0,0,0,0],
   [0,1,1,0,0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [3,1,0,0,0,0,0,0,0,2,0,0,0],[0,2,1,0,0,0,0,0,0,0,0,1,0]],
  turrets=new Map(),MACH=new Map();
 const G={wave:0,phase:'inter',timer:0,queue:[],spawnT:0,score:0,kills:0,time:0,endless:false,shots:0,hits:0,mined:0,placed:0,sq:1,diff:1,ht:0};
 // difficulty: dm = enemy damage, ct = enemy count, hp = elite health, sc = score. Sampled when a run starts; in co-op the host's setting applies.
@@ -2679,8 +2731,8 @@ function part(x,y,z,vx,vy,vz,life,sz,sz1,r,g,b,a,kind,grav,drag,o){if(parts.leng
 function dlight(x,y,z,r,g,b,rad,life){const f=life<.7?.25+.75*SET.fls:1;dlights.push({x,y,z,r:r*f,g:g*f,b:b*f,rad,t:0,life})}
 // surfaces: 0 stone 1 soft ground 2 metal 3 ice and glass 4 wood · creatures and machines are told apart by their rig
 let SRF=null;
-function surf(id){if(!SRF){SRF=new Uint8Array(BL.length);const S=(k,l)=>{for(const n of l.split(' '))SRF[B[n]]=k};S(1,'SNOW SOIL SILT GRASS DIRT SAND GRAVEL MOSS SOUL MUD RED_SAND LEAF NDL CHERRY_LEAF KELP SPONGE HAY SCULK SCULK_CAT WARPED_NYLIUM CRIMSON_NYLIUM HONEY');
-  S(2,'STEEL HAZ DECK CORE TUR DRILL CONV PAD CRATE BEAC IBLOCK GBLOCK COPPER_BLOCK NETHERITE_BLOCK LODESTONE LANTERN');for(let i=1;i<4;i++)SRF[B.CONV+i]=2;S(3,'ICE THIN GLASS WIN LAMP CRYO PACKED_ICE BLUE_ICE AMETHYST DBLOCK SEALAN PORTAL GLOW ORE');S(4,'LOG PLANK CRAFT BOOKSHELF PUMPKIN OAKLOG WARPED_PLANK CRIMSON_PLANK CHERRY_PLANK CHERRY_LOG BAMBOO_PLANK TARGET TNT SHROOMLIGHT')}return SRF[id]||0}
+function surf(id){if(!SRF){SRF=new Uint8Array(BL.length);const S=(k,l)=>{for(const n of l.split(' '))SRF[B[n]]=k};S(1,'SNOW SOIL SILT GRASS DIRT SAND GRAVEL MOSS SOUL MUD RED_SAND LEAF NDL CHERRY_LEAF KELP SPONGE HAY SCULK SCULK_CAT WARPED_NYLIUM CRIMSON_NYLIUM HONEY FGRASS');
+  S(2,'STEEL HAZ DECK CORE TUR DRILL CONV PAD CRATE BEAC IBLOCK GBLOCK COPPER_BLOCK NETHERITE_BLOCK LODESTONE LANTERN PIPE');for(let i=1;i<4;i++)SRF[B.CONV+i]=2;S(3,'ICE THIN GLASS WIN LAMP CRYO PACKED_ICE BLUE_ICE AMETHYST DBLOCK SEALAN PORTAL GLOW ORE ICRYST AURORA');S(4,'LOG PLANK CRAFT BOOKSHELF PUMPKIN OAKLOG WARPED_PLANK CRIMSON_PLANK CHERRY_PLANK CHERRY_LOG BAMBOO_PLANK TARGET TNT SHROOMLIGHT RIME STEELOAK')}return SRF[id]||0}
 const isPx=id=>BL[id]&&BL[id].t>=PX0;
 function litCol(id,x,y,z){const c=AVG[BL[id].s],L=lightAt(x,y,z,T3);return[c[0]*(L[0]+.25),c[1]*(L[1]+.3),c[2]*(L[2]+.4),c[3]]}
 function fxDebris(x,y,z,id,n,spd,nx,ny,nz){const c=litCol(id,x,y,z),e=c[3]>.05?6:1,sh=surf(id)===3;
@@ -2808,6 +2860,8 @@ function fxAmbient(dt){TRB+=dt;const go=TRB>.045;if(!go)return;TRB=0;const q=fxQ
  for(const n of nades){part(n.x,n.y,n.z,0,.3,0,.6,.06,.26,.32,.32,.35,.45,4,-.2,1);fxSparks(n.x,n.y,n.z,1,2.4,8,4,1)}
  for(const t of TNTS){fxSparks(t.x,t.y+.5,t.z,2,2.6,9,6,2,0,1,0);if(rand()<.5)part(t.x,t.y+.6,t.z,0,.9,0,.6,.08,.24,.3,.3,.32,.45,9,-.2,1)}
  for(const a of ARROWS)if(a.t>.12)part(a.x,a.y,a.z,0,0,0,.3,.025,.07,.6,.62,.66,.22,9,0,0);
+ for(const d of drones)if(d.type===53&&rand()<.8*q){const s=rand()<.5?-1:1,X=Math.cos(d.yaw),Z=-Math.sin(d.yaw),v=rand()<.5;part(d.x+X*s*(1.1+rand()*.5),d.y+.05,d.z+Z*s*(1.1+rand()*.5),(rand()-.5)*.2,.06,(rand()-.5)*.2,.9+rand()*.6,.12,.03,v?.25:.9,v?1.7:.45,v?.9:1.7,0,0,0,0)}      // the ray trails a little of the aurora
+  else if(d.type===52&&rand()<.25*q)part(d.x+(rand()-.5)*.8,d.y+.3+rand()*.6,d.z+(rand()-.5)*.8,0,-.3,0,1,.08,.26,.7,.85,1,.2,4,0,1);
  for(const d of drones){const r=d.r;if(d.brn>0){part(d.x+(rand()-.5)*r*1.3,d.y+(rand()-.6)*r*1.4,d.z+(rand()-.5)*r*1.3,0,1.4,0,.34+rand()*.15,.13,.24,1,.5,.15,.8,rigOf(d.type).k==='d'?5:10,-1,0);if(rand()<.3)part(d.x,d.y+r*.8,d.z,0,1,0,.8,.12,.36,.1,.1,.11,.5,4,-.3,1)}
   if(d.frz>0&&rand()<.7)part(d.x+(rand()-.5)*r*1.5,d.y+(rand()-.3)*r*1.4,d.z+(rand()-.5)*r*1.5,0,-.35,0,.7,.1,.26,.62,.8,1,.26,4,0,0)}
  for(const l of ER.l)part(l.x+(rand()-.5)*.2,l.y+l.t*13+.3,l.z+(rand()-.5)*.2,0,1.5,0,.5,.24,.5,1,.4,.1,.85,10,0,0)}
@@ -3007,11 +3061,12 @@ const ET=[{hp:45,r:.6,sc:100,zh:'偵察機'},{hp:190,r:1.02,sc:350,zh:'破壞者
  {hp:120,r:.6,sc:260,zh:'界伏蚌'},{hp:24,r:.25,sc:60,zh:'蠹魚'},{hp:28,r:.25,sc:70,zh:'終界蟎'},{hp:85,r:.5,sc:230,zh:'掠奪者'},
  {hp:95,r:.5,sc:240,zh:'衛道士'},{hp:260,r:.9,sc:500,zh:'劫掠獸'},{hp:90,r:.55,sc:280,zh:'微風'},{hp:70,r:.5,sc:180,zh:'沼骸'},
  {hp:160,r:.7,sc:350,zh:'嘎枝'},{hp:14,r:.4,sc:0,zh:'犰狳'},{hp:16,r:.75,sc:0,zh:'嗅探獸'},{hp:100,r:.6,sc:0,zh:'鐵魔像'},
- {hp:20,r:.4,sc:0,zh:'村民'},{hp:12,r:.5,sc:0,zh:'熾足獸'},{hp:6,r:.28,sc:0,zh:'青蛙'}];   // 9 splitter: breaks into two shards · 10 shard · 11 frost thrower: its shots chill the target · 12+ Minecraft mobs · 25+ passive animals
+ {hp:20,r:.4,sc:0,zh:'村民'},{hp:12,r:.5,sc:0,zh:'熾足獸'},{hp:6,r:.28,sc:0,zh:'青蛙'},
+ {hp:170,r:.75,sc:320,zh:'霜械傀儡'},{hp:90,r:.85,sc:260,zh:'極光鰩'}];   // 9 splitter: breaks into two shards · 10 shard · 11 frost thrower: its shots chill the target · 12+ Minecraft mobs · 25+ passive animals
 // 5 blinker: jumps around its target and fires a burst · 6 brood carrier: keeps releasing mites · 7 mite: tiny, fast, bites · 8 lancer: long-range beam with a visible wind-up
-const ERAD={1:13,4:17,5:8,6:15,8:24,17:10,19:16,20:11,22:9,30:14,31:20,35:8,36:10,43:9},EALT={1:7.5,4:10,5:3,6:9,8:8,17:4,19:8,20:2.5,22:2,30:8,31:10,35:2,36:2.5,43:3},ESPD=[7.5,4.2,0,0,3.4,7.5,3.2,8.2,4,5.5,8.5,5,3.4,2.7,3.2,5.2,4.6,5.5,2.6,2.8,2.4,4.2,8.5,3,3.4];ERAD[11]=11;ESPD[30]=4.5;ESPD[31]=5.5;ESPD[35]=4.6;ESPD[36]=4.2;ESPD[43]=6;
+const ERAD={1:13,4:17,5:8,6:15,8:24,17:10,19:16,20:11,22:9,30:14,31:20,35:8,36:10,43:9},EALT={1:7.5,4:10,5:3,6:9,8:8,17:4,19:8,20:2.5,22:2,30:8,31:10,35:2,36:2.5,43:3},ESPD=[7.5,4.2,0,0,3.4,7.5,3.2,8.2,4,5.5,8.5,5,3.4,2.7,3.2,5.2,4.6,5.5,2.6,2.8,2.4,4.2,8.5,3,3.4];ERAD[11]=11;ESPD[30]=4.5;ESPD[31]=5.5;ESPD[35]=4.6;ESPD[36]=4.2;ESPD[43]=6;ERAD[53]=12;EALT[53]=4.5;ESPD[53]=5.2;
 // Minecraft-inspired ground mobs: hw/h collision half-width and height, sp speed, dmg melee, atk attack interval
-const GROUND_TYPES=new Set([2,12,13,14,15,16,18,20,21,23,24,29,32,33,34,37,38,39,40,41,42,44,45]),PASSIVE=new Set([25,26,27,28,46,47,48,49,50,51]),isPassive=t=>PASSIVE.has(t),GDEF={
+const GROUND_TYPES=new Set([2,12,13,14,15,16,18,20,21,23,24,29,32,33,34,37,38,39,40,41,42,44,45,52]),PASSIVE=new Set([25,26,27,28,46,47,48,49,50,51]),isPassive=t=>PASSIVE.has(t),GDEF={
  12:{hw:.34,h:1.8,sp:3.1,dmg:12,atk:1.0},13:{hw:.32,h:1.75,sp:2.7,dmg:0,atk:2.2},14:{hw:.33,h:1.65,sp:3.2},
  15:{hw:.55,h:.8,sp:5.2,dmg:8,atk:.75},16:{hw:.32,h:2.7,sp:4.6,dmg:16,atk:1.1},18:{hw:.6,h:1.0,sp:2.6,dmg:9,atk:1.0},
  20:{hw:.34,h:1.7,sp:2.4,dmg:0,atk:2.6},21:{hw:.32,h:1.9,sp:4.2,dmg:14,atk:1.1},23:{hw:.34,h:1.8,sp:3.0,dmg:12,atk:1.0},24:{hw:.32,h:.55,sp:3.4,dmg:5,atk:.9},
@@ -3020,7 +3075,7 @@ const GROUND_TYPES=new Set([2,12,13,14,15,16,18,20,21,23,24,29,32,33,34,37,38,39
  34:{hw:.55,h:1.4,sp:4.6,dmg:12,atk:1.0},37:{hw:.55,h:1.0,sp:0,dmg:0,atk:2.0},38:{hw:.22,h:.35,sp:5.6,dmg:3,atk:.55},
  39:{hw:.22,h:.35,sp:5.2,dmg:4,atk:.55},40:{hw:.34,h:1.8,sp:2.9,dmg:0,atk:2.0},41:{hw:.34,h:1.8,sp:4.3,dmg:14,atk:.9},
  42:{hw:.75,h:1.9,sp:4.8,dmg:18,atk:1.2},44:{hw:.33,h:1.75,sp:2.6,dmg:0,atk:2.0},45:{hw:.42,h:2.3,sp:3.0,dmg:18,atk:1.3},
- 46:{hw:.35,h:.55,sp:1.0},47:{hw:.65,h:1.4,sp:1.0},48:{hw:.55,h:2.6,sp:1.1},49:{hw:.33,h:1.9,sp:1.2},50:{hw:.45,h:.8,sp:1.2},51:{hw:.28,h:.45,sp:1.6}};
+ 46:{hw:.35,h:.55,sp:1.0},47:{hw:.65,h:1.4,sp:1.0},48:{hw:.55,h:2.6,sp:1.1},49:{hw:.33,h:1.9,sp:1.2},50:{hw:.45,h:.8,sp:1.2},51:{hw:.28,h:.45,sp:1.6},52:{hw:.42,h:2.2,sp:2.6,dmg:16,atk:1.4}};
 const isGroundType=t=>GROUND_TYPES.has(t);
 function spawnDrone(type,sx,sy,sz){const e=ET[type],a=rand()*TAU;let x,y,z;
  if(sx!==undefined){x=sx;y=sy;z=sz}
@@ -3075,7 +3130,7 @@ function updMobGround(d,dt,dx,dz,dist,T){const D=GDEF[d.type]||GDEF[12],hw=D.hw,
  if(t===37)sp=0;
  if(t===14&&dist<2.7)sp=0;
  // like the crawler, stop at arm's length instead of walking into the player's head - but only when already well inside striking range, so nobody becomes harder or easier to reach
- let side=0;if(sp>0&&REACH[t]&&dist<REACH[t]-.12&&hl<hw+.8)sp=hl<hw+.45?-1:0;
+ let side=0;const ar=t===52?.45:0;if(sp>0&&REACH[t]&&dist<REACH[t]-.12&&hl<hw+.8+ar)sp=hl<hw+.45+ar?-1:0;   // the golem's bulk needs more room than the others
  if(REACH[t]&&hl<hw+2.2)for(const o of drones)if(o!==d&&GDEF[o.type]&&!isPassive(o.type)){const ox=d.x-o.x,oz=d.z-o.z,m=(hw+GDEF[o.type].hw)*1.05;if(ox*ox+oz*oz<m*m){const q=ox*-wz+oz*wx;side+=(Math.abs(q)>.02?Math.sign(q):d.id>o.id?1:-1)*1.7}}   // a crowd spreads around the target instead of stacking
  side=clamp(side,-2,2);
  let fy=d.y-h/2;
@@ -3165,8 +3220,9 @@ function updDrones(dt0){let near=99;
    if(!rc.hit){
     if(t===30){for(let k=-1;k<=1;k++)shootBolt(d,k===0?1:0,k*.16,dx,dy,dz,dist,T)}
     else if(t===31){shootBolt(d,1,0,dx,dy,dz,dist,T);if(rand()<.45)shootBolt(d,0,.12,dx,dy,dz,dist,T)}
+    else if(t===53){for(const k of[-1,1])shootBolt(d,0,k*.045,dx,dy,dz,dist,T)}
     else shootBolt(d,t===19?1:t===11?2:0,0,dx,dy,dz,dist,T);
-    SFX.zap(d.x,d.y,d.z,t);d.fire=t===30?2.6:t===31?2.8:t===19?4.2:t===43?1.1:t===35?1.6:t===36?1.3:t===17?1.3:t===11?3.1:t?3.1:1.5+rand()*1.3;d.flash=.5}else d.fire=.35}}
+    SFX.zap(d.x,d.y,d.z,t);d.fire=t===53?2.9:t===30?2.6:t===31?2.8:t===19?4.2:t===43?1.1:t===35?1.6:t===36?1.3:t===17?1.3:t===11?3.1:t?3.1:1.5+rand()*1.3;d.flash=.5}else d.fire=.35}}
  if(AU.hg)AU.hg.gain.value=lerp(AU.hg.gain.value,drones.length?clamp(.09-near*.0025,.012,.09):0,.1)}
 // sentry blocks: fire at the nearest enemy in line of sight
 function updTurrets(dt){if(!drones.length||!turrets.size)return;for(const[i,cd]of turrets){const c=cd-dt;if(c>0){turrets.set(i,c);continue}
@@ -3215,6 +3271,7 @@ function startWave(){G.sq=NET.host?clamp(1+NET.peers.size,1,4):1;const w=G.wave,
  if(w>=3){add(3,Math.round(Math.min(w-1,6)*k));add(1,Math.round((Math.min(w-2+(ex>>1),4)-nc)*k));add(6,nc)}
  {const mb=MAPS[mapI].mob||[],skyNow=MAPS[mapI].sky||MAPS[mapI].lift&&LIFT.s>0;
   for(let mi=0;mi<mb.length;mi++){const mt=mb[mi];if(isGroundType(mt)&&skyNow)continue;add(mt,Math.max(1,Math.round((mi?.65:1)*(1+w*.16)*k)))}}
+ if(w>=3){const skyNow=MAPS[mapI].sky||MAPS[mapI].lift&&LIFT.s>0;for(const t of MAPS[mapI].og||[]){if(isGroundType(t)&&skyNow)continue;let n=Math.max(1,Math.round((w>=5?2:1)*sk));for(let i=0;i<q.length&&n>0;i++)if(q[i]>=12&&q[i]<52){q[i]=t;n--}}}   // originals take the place of themed mobs, one or two a wave
  for(let i=q.length-1;i>0;i--){const j=(rand()*(i+1))|0,t=q[i];q[i]=q[j];q[j]=t}
   {const fw=MAPS[mapI].boss?3:5;if(MAPS[mapI].boss2&&w===fw&&!G.endless)q.push(MAPS[mapI].boss2)}
   if(boss)q.push(4);G.queue=q;G.phase='fight';G.spawnT=.4;SFX.wave();
@@ -3280,7 +3337,16 @@ const RC=[{zh:'自動採礦機 ×1',d:'每 4 秒採下方 5×5、深 12 格內�
  {zh:'燈籠 ×1',d:'發光的照明方塊',o:{b:B.LANTERN,n:1},b:[[B.PLANK,2],[B.GLOW,1]]},
  {zh:'標靶 ×2',o:{b:B.TARGET,n:2},m:[0,0,0,0,0,0,0,1],b:[[B.PLANK,2]]},
  {zh:'磁石 ×1',o:{b:B.LODESTONE,n:1},m:[0,0,0,0,0,0,0,0,0,0,1],b:[[B.STONE,4]]},
- {zh:'海綿 ×1',o:{b:B.SPONGE,n:1},b:[[B.MOSS,4],[B.SAND,2]]}];
+ {zh:'海綿 ×1',o:{b:B.SPONGE,n:1},b:[[B.MOSS,4],[B.SAND,2]]},
+ // originals
+ {zh:'霜草方塊 ×2',o:{b:B.FGRASS,n:2},b:[[B.DIRT,2],[B.SNOW,2]]},
+ {zh:'凍苔石 ×2',o:{b:B.FMOSS,n:2},b:[[B.MOSSY,2],[B.ICE,1]]},
+ {zh:'霜紋木材 ×4',o:{b:B.RIME,n:4},b:[[B.PLANK,4],[B.SNOW,1]]},
+ {zh:'鋼框橡木 ×4',d:'木材的產量、接近混凝土的強度',o:{b:B.STEELOAK,n:4},b:[[B.PLANK,4],[B.STEEL,1]]},
+ {zh:'導能石磚 ×4',d:'光脈會沿著磚縫流動，微微發光',o:{b:B.CONDUIT,n:4},m:[0,1,0],b:[[B.SBRICK,4]]},
+ {zh:'冷凝管線 ×4',o:{b:B.PIPE,n:4},b:[[B.STEEL,2],[B.ICE,1]]},
+ {zh:'冰晶簇 ×1',d:'冷色光源',o:{b:B.ICRYST,n:1},m:[0,1,0],b:[[B.ICE,2]]},
+ {zh:'極光玻璃 ×2',d:'會緩緩變色的發光玻璃',o:{b:B.AURORA,n:2},m:[0,1,0],b:[[B.GLASS,2]]}];
 const WDESC=['全自動 · 30 發 · 可瞄準 · 萬用','九發散彈 · 近距離極強 · 兩發打碎多數方塊','貫穿三格方塊與整排敵人 · 單發 150 傷害','持續光束 · 不耗彈藥會過熱 · 快速採礦並回收材料','近戰 · 不耗彈藥 · 衝刺中刺擊傷害 ×2.4 並向前突進','鑽石打造的強力近戰武器 · 2 顆鑽石合成 · 衝刺突進','鐵製近戰武器 · 3 個鐵錠合成','發射箭矢 · 可蓄力瞄準 · 箭矢受重力影響 · 箭 ×16 用 1 個晶體 + 1 木板合成',
  '獄髓打造的頂級近戰武器 · 3 個獄髓 + 2 顆鑽石','三叉戟 · 更長的近戰距離 · 6 個銅 + 2 顆水晶 + 2 個鐵','重錘 · 極高單發傷害與擊退 · 1 個獄髓 + 4 顆鑽石','弩 · 比弓更強的箭矢傷害與裝填速度 · 箭矢同樣受重力影響'];
 const isFree=()=>mode==='free';
@@ -3318,9 +3384,9 @@ function pop(t){$('pop').textContent=t;popT=1.4}
    where they exist, so host and guest run the same code and the network messages stay as they are. Damage still lands exactly when it did before. */
 const arand=mulberry(4711),CORPSE=[],LASTX={x:0,y:0,z:0,t:-9};   // own random stream, so animation never shifts the game's
 const INTRO={4:1.8,29:1.6,30:1.8,31:1.6,36:1.2},BOSSD={4:2.4,29:2.2,30:2,31:2.6,36:1.8};
-const REACH={2:1.75,7:1.45,12:1.7,15:1.9,16:1.7,18:1.7,21:1.7,22:1.9,23:1.7,24:1.7,29:2.2,32:1.7,33:1.7,34:1.7,38:1.7,39:1.7,41:1.7,42:2.1,45:1.7},MATK={2:.9,7:1.1,22:1.1};
-const SHOT={0:[2.1,42],1:[3.1,42],4:[2.4,60],9:[3.1,42],10:[3.1,42],11:[3.1,42],13:[2.5,20],17:[1.3,42],19:[4.2,58],20:[3.3,20],30:[2.6,55],31:[2.8,75],35:[1.6,42],36:[1.3,42],37:[1.7,16],40:[2.1,24],43:[1.1,42],44:[2.6,20]};
-const LEG={12:.7,13:.7,14:.4,16:1.18,21:.78,23:.7,25:.55,26:.34,27:.5,28:.3,29:1,32:.67,33:.7,34:.5,40:.68,41:.68,42:.8,44:.7,45:1.1,46:.24,47:.52,48:.6,49:.68,50:.32,2:.42,15:.5,38:.2,39:.2,51:.25};
+const REACH={2:1.75,7:1.45,12:1.7,15:1.9,16:1.7,18:1.7,21:1.7,22:1.9,23:1.7,24:1.7,29:2.2,32:1.7,33:1.7,34:1.7,38:1.7,39:1.7,41:1.7,42:2.1,45:1.7,52:2.15},MATK={2:.9,7:1.1,22:1.1};
+const SHOT={0:[2.1,42],1:[3.1,42],4:[2.4,60],9:[3.1,42],10:[3.1,42],11:[3.1,42],13:[2.5,20],17:[1.3,42],19:[4.2,58],20:[3.3,20],30:[2.6,55],31:[2.8,75],35:[1.6,42],36:[1.3,42],37:[1.7,16],40:[2.1,24],43:[1.1,42],44:[2.6,20],53:[2.9,42]};
+const LEG={12:.7,13:.7,14:.4,16:1.18,21:.78,23:.7,25:.55,26:.34,27:.5,28:.3,29:1,32:.67,33:.7,34:.5,40:.68,41:.68,42:.8,44:.7,45:1.1,46:.24,47:.52,48:.6,49:.68,50:.32,52:.76,2:.42,15:.5,38:.2,39:.2,51:.25};
 const WUT=.32;   // seconds of visible wind-up before a hit
 function mobMesh(t){return t>=12?MESH['mob'+t]:t===2?MESH.crawler:t===3?MESH.seeker:t===4?MESH.warden:t===5?MESH.blinker:t===6?MESH.carrier:t===7?MESH.mite:t===8?MESH.lancer:MESH.drone}
 function rigOf(t){return t>=12?RIG[t===36?35:t]:t===2?RIG.crawler:t===3?RIG.seeker:t===4?RIG.warden:t===5?RIG.blinker:t===6?RIG.carrier:t===7?RIG.mite:t===8?RIG.lancer:RIG.drone}
@@ -3361,7 +3427,7 @@ function introFx(d,a,dt){const k=a.age/INTRO[d.type];if(a.age<=dt*1.5){SFX.roar(
 const rx=(i,v)=>{AP[i*9]+=v},ry=(i,v)=>{AP[i*9+1]+=v},rz=(i,v)=>{AP[i*9+2]+=v},tx=(i,v)=>{AP[i*9+3]+=v},ty=(i,v)=>{AP[i*9+4]+=v},tz=(i,v)=>{AP[i*9+5]+=v},sc=(i,v)=>{AP[i*9+6]*=v;AP[i*9+7]*=v;AP[i*9+8]*=v};
 const eOut=t=>1-(1-t)*(1-t)*(1-t),strike=s=>s>0?Math.sin(Math.min(1,(1-s)*2.4)*Math.PI*.5)*Math.min(1,s*1.7):0;   // fast out, slower back
 // arms: Z reach forward like the undead · H hang · A aim a bow or crossbow · M right arm carries a melee weapon, left hangs
-const ARMS={12:'Z',23:'Z',21:'Z',13:'A',40:'A',44:'A',41:'Z',32:'M',33:'M',16:'H',29:'H',45:'H',48:'H',20:'H',28:'W',49:'F'};
+const ARMS={12:'Z',23:'Z',21:'Z',13:'A',40:'A',44:'A',41:'Z',32:'M',33:'M',16:'H',29:'H',45:'H',48:'H',20:'H',28:'W',49:'F',52:'H'};
 function poseBiped(t,a){const s=Math.sin(a.wp),c=Math.cos(a.wp),L=LEG[t]||.7,am=a.am,W=a.wu*a.wu*(3-2*a.wu),S=strike(a.st),ar=ARMS[t],br=Math.sin(a.age*1.7+a.seed),air=a.air,run=clamp(a.sp/5,0,1),cr=t===45;
  rx(4,s*am*(1-air)+air*.55);rx(5,-s*am*(1-air)-air*.35);RT[4]-=L*(1-Math.cos(am*s))*(1-air);                                       // the hips drop so the front foot stays on the floor
  ry(0,s*am*.16);rz(0,c*am*.06);rx(0,-.05*run-.16*run*(a.fw>0?1:-.4)+W*.17-S*.38);ty(0,br*.008);
@@ -3374,6 +3440,7 @@ function poseBiped(t,a){const s=Math.sin(a.wp),c=Math.cos(a.wp),L=LEG[t]||.7,am=
  else if(ar==='W'){const fl=air?Math.sin(a.age*38)*.7+.9:.05+Math.max(0,Math.sin(a.age*1.3+a.seed)-.93)*8;rz(2,-fl);rz(3,fl);rx(1,Math.sin(a.wp*2)*.12*am*3);tz(1,-Math.sin(a.wp*2)*.04*Math.min(1,am*3));const pk=run<.1?Math.max(0,Math.sin(a.age*.8+a.seed*3)-.75)*4:0;rx(1,-pk*(.7+.2*Math.sin(a.age*16)));rx(0,-pk*.35)}
  else if(ar==='F'){rx(2,br*.03);ty(1,.006*br)}
  if(t===16){if(W>0||a.sp>4.8){rx(1,.12);ty(1,.12*Math.max(W,.4))}RT[3]+=Math.sin(a.age*47)*.012*W}
+ if(t===52){rx(2,W*.35-S*.5);rx(3,-W*.8+S*.35);ry(0,W*.3-S*.4);RT[4]-=S*.05;tz(3,-.03*Math.max(0,Math.sin(a.age*2.2)))}                                   // the ice fist does the hitting, the piston arm braces
  if(cr){const q=Math.floor(a.age*7),j=n=>Math.sin(q*12.9+n*7.7)*.5;rz(0,j(1)*.09);ry(1,j(2)*.35);rz(2,j(3)*.14);rz(3,j(4)*.14)}                       // the creaking moves in jerks
  if(t===29){const h=Math.max(0,Math.sin(a.age*(3+3*a.big)))*.12+a.big*.45;AP[6*9+6]+=h;AP[6*9+7]+=h;const b=a.big*a.big*(3-2*a.big);rx(0,-b*.35);ty(0,-b*.18);rx(1,b*.75);rx(2,-b*.9);rx(3,-b*.9);rz(2,-b*.7);rz(3,b*.7);rx(4,b*.3);rx(5,-b*.25);RT[3]+=Math.sin(a.age*60)*.03*b;
   if(a.age<INTRO[29]&&!a.dead){const k=a.age/INTRO[29],e=eOut(clamp(k*1.25,0,1));RT[4]-=(1-e)*2.7;rx(2,(1-k)*2.6);rx(3,(1-sstep(.2,1,k))*2.9);rx(1,(1-e)*.6);ry(0,Math.sin(k*20)*.1*(1-k))}}}
@@ -3402,6 +3469,7 @@ function poseFloat(t,a){const W=a.wu*a.wu*(3-2*a.wu),S=strike(a.st),g=a.age,sp=c
   if(!dr){rx(1,w2*.25);rx(1,S*.6);RT[5]-=S*.3;const o=W*.5;rz(2,-o);rz(3,o)}
   else{for(let i=3;i<6;i++){ry(i,Math.sin(g*1.3-i*.8)*.22);rx(i,Math.sin(g*1.1-i*.7)*.1)}rx(2,W*.55-S*.6+Math.sin(g*1.1)*.08);ry(2,Math.sin(g*.8)*.12);rx(1,-W*.35+S*.3+clamp(a.ax||0,-.8,.5)*.6);tz(1,W*.16-S*.22);rx(8,-.5-sp*.4);rx(11,-.5-sp*.4);RT[2]+=Math.sin(g*.7)*.05;
    if(a.age<INTRO[31]&&!a.dead){const k=a.age/INTRO[31],o=1-eOut(k);rz(6,o*1.25);rz(9,-o*1.25);rz(7,o*1.2);rz(10,-o*1.2);rx(2,Math.sin(k*Math.PI)*.8);rx(1,Math.sin(k*Math.PI)*-.3);RT[6]*=.6+.4*eOut(k);RT[7]*=.6+.4*eOut(k);RT[8]*=.6+.4*eOut(k)}}}
+ else if(t===53){const w=Math.sin(g*2.1+a.seed),w2=Math.sin(g*2.1+a.seed-1.1),A=.34+.1*sp;rz(1,-w*A-W*.55+S*.3);rz(3,w*A+W*.55-S*.3);rz(2,-w2*A*1.15-W*.4);rz(4,w2*A*1.15+W*.4);RT[4]-=w*.06;RT[0]+=W*.38-S*.3+Math.sin(g*.9)*.04;for(let i=5;i<8;i++){ry(i,Math.sin(g*1.5-(i-4)*.8+a.seed)*.24);rx(i,Math.sin(g*1.2-(i-4)*.6)*.1-W*.22)}}
  else if(t===30){for(let i=1;i<4;i++){ry(i,Math.sin(g*(.7+i*.23)+i*2)*.38*(1-W));rx(i,clamp(a.ax||0,-.7,.5)*.7+Math.sin(g*1.3+i)*.06+W*.4-S*.5);tz(i,W*.12-S*.12)}rx(4,Math.sin(g*1.4)*.16-sp*.2);rx(5,Math.sin(g*1.4-.8)*.3);ry(5,Math.sin(g)*.2);rz(0,Math.sin(g*.9)*.05);RT[0]+=-sp*.14;
   if(a.age<INTRO[30]&&!a.dead){const k=a.age/INTRO[30],e=.35+.65*eOut(k)+Math.sin(k*46)*.03*(1-k);RT[6]*=e;RT[7]*=e;RT[8]*=e;RT[1]+=(1-eOut(k))*7}}
  else if(t===35||t===36){let o=.5+.5*Math.sin(g*1.1+a.seed);o=clamp(o+sp*-.5,0,1)*(1-W)+W*-.35+S*1.2;const q=(o-.5)*.24;tx(2,q);ty(3,q);tz(4,q);tx(5,-q);ty(6,-q);ry(9,Math.sin(g*(4+sp*9))*(.3+.25*sp));rz(7,Math.sin(g*3)*.2);rz(8,-Math.sin(g*3)*.2);
@@ -3432,7 +3500,7 @@ function poseDead(t,a,c,k){const q=c.t/c.dur,lx=c.lx,lz=c.lz,f=Math.min(1,c.t/.4
  else if(t===35||t===36){RT[2]+=eOut(clamp(q*1.3,0,1))*Math.PI*.95;const r=.26*eOut(q);tx(2,-r);ty(3,-r);tz(4,-r);tx(5,r);ty(6,r);AP[16]*=1-sstep(.1,.5,q)*.92}
  else if(t===4){for(let i=1;i<4;i++){rx(i,Math.sin(c.t*(2+i))*q*.9);ty(i,-q*.35*i);ry(i,c.t*(3-2.4*q)*(i&1?1:-1))}sc(4,1-.5*sstep(.3,1,q)+Math.sin(c.t*40)*.08);for(let i=5;i<9;i++){ty(i,-q*q*(1.1+.3*(i&3)));rz(i,q*(i&1?1:-1)*1.2);rx(i,q*(i-6.5)*.5)}RT[2]+=Math.sin(c.t*7)*.12+q*.35;RT[0]+=q*.3}
  else if(t===17){for(let i=1;i<5;i++){ty(i,-c.t*c.t*(1.2+i*.3));ry(i,c.t*(4-i));const s=1+c.t*.9;AP[i*9+6]*=s;AP[i*9+8]*=s}RT[0]+=f*.5}
- else if(k==='f'){RT[0]+=(t===22?-.5:.35)*f;RT[2]+=(lx>=0?-1:1)*f*1.1;if(t===22){rz(2,-.9*f);rz(3,.9*f);rz(4,-.7*f);rz(5,.7*f)}if(t===19)for(let i=1;i<10;i++)rx(i,.5*f+lim*.4);if(t===37)ty(1,-.05)}
+ else if(k==='f'){RT[0]+=(t===22?-.5:.35)*f;RT[2]+=(lx>=0?-1:1)*f*1.1;if(t===53){rz(1,.8*f);rz(3,-.8*f);rz(2,.7*f);rz(4,-.7*f);for(let i=5;i<8;i++)rx(i,-.3*f+lim*.4)}if(t===22){rz(2,-.9*f);rz(3,.9*f);rz(4,-.7*f);rz(5,.7*f)}if(t===19)for(let i=1;i<10;i++)rx(i,.5*f+lim*.4);if(t===37)ty(1,-.05)}
  else{RT[1]+=c.t*c.t*11*c.sg;RT[2]+=c.t*c.t*5*c.sg;RT[0]+=Math.sin(c.t*13)*.25;for(let i=1;i<6;i++)rz(i,Math.sin(c.t*30+i)*.12)}}
 // fills PMX for one enemy or corpse and returns the mesh
 function poseMob(t,a,d,c){const m=mobMesh(t),R=rigOf(t),k=R.k;poseReset();RPY=t>=12&&GDEF[t]&&!(c&&k==='m')?m.lo:0;
@@ -3463,7 +3531,8 @@ function corpseTick(c,dt){const t=c.type,D=GDEF[t],k=rigOf(t).k,mech=k==='d',wet
 const DEADR={1:2,4:4.5,30:4.5,31:6};
 function deathFx(c){const t=c.type,m=mobMesh(t),k=rigOf(t).k;
  if(k==='d'||t===30||t===31){fxExplosion(c.x,c.y,c.z,DEADR[t]||1.2,1,.55,.25,k!=='d');if(k==='d')arcs(c.x,c.y,c.z,4,.9,2,4,7);if(c.t>0)SFX.dkill(c.x,c.y,c.z);for(let i=0;i<(BOSSD[t]?30:8);i++)part(c.x,c.y,c.z,(rand()-.5)*8,rand()*6,(rand()-.5)*8,1.2+rand(),.06+rand()*.06,0,.04,.045,.05,1,2,16,.4);if(k==='d')return}
- else SFX.brk(B.SNOW,c.x,c.y,c.z);
+ else SFX.brk(t===52?B.ICE:B.SNOW,c.x,c.y,c.z);
+ if(t===52){arcs(c.x,c.y,c.z,5,.9,1.4,4.6,6);fxSparks(c.x,c.y,c.z,16,6,2,7,8);dlight(c.x,c.y,c.z,1.5,5,6,6,.3)}
  // living things crumble into blocks of their own colours, starting from where each part of the body lies
  poseMob(t,c.an,c,c);M4.trs(MM,c.x,c.y+footY(t),c.z,c.yaw,c.tilt,c.roll,mobScale(t));const L=lightAt(c.x,c.y+.4,c.z,T3),n=m.s.length,st=Math.max(1,Math.ceil(n/22)),big=BOSSD[t]?2.2:t===38||t===39||t===28||t===51?.55:1;
  for(let i=0;i<n;i+=st){const s=m.s[i];M4.tp(PS[s[6]],s[0],s[1],s[2],GLT);M4.tp(MM,GLT[0],GLT[1],GLT[2],GLT);for(let j=0;j<2;j++){const v=.75+rand()*.5;part(GLT[0]+(rand()-.5)*.16*big,GLT[1]+(rand()-.5)*.12,GLT[2]+(rand()-.5)*.16*big,(rand()-.5)*2.4*big,.8+rand()*2.2,(rand()-.5)*2.4*big,.9+rand()*.8,(.05+rand()*.045)*Math.sqrt(big),0,s[3]*v*(L[0]+.28),s[4]*v*(L[1]+.3),s[5]*v*(L[2]+.38),1,2,14,.7)}}
@@ -4066,6 +4135,8 @@ const TIPS=[{k:'mWater',t:()=>MAPS[mapI].water,pc:'水下：<b>空白鍵</b> 上
  {k:'mWreck',t:()=>MAPS[mapI].sk,pc:'無畏艦：先到雪地撿能源核心（小地圖上的青色點），帶到艦內發光的插座旁站一秒',tc:'無畏艦：先到雪地撿能源核心（小地圖上的青色點），帶到艦內發光的插座旁站一秒'},
  {k:'mRuin',t:()=>MAPS[mapI].br,pc:'遺跡：光橋每 12 秒換一組，兩端閃紅光表示快熄了 · 掉進深溝可以走樓梯上來',tc:'遺跡：光橋每 12 秒換一組，兩端閃紅光表示快熄了 · 掉進深溝可以走樓梯上來'},
  {k:'mOasis',t:()=>MAPS[mapI].gey,pc:'綠洲：間歇泉噴發時站在黃黑噴口上會被噴上高空，在空中可以微調落點',tc:'綠洲：間歇泉噴發時站在黃黑噴口上會被噴上高空，在空中可以微調落點'},
+ {k:'mGolem',t:()=>drones.some(d=>d.type===52),pc:'霜械傀儡：血厚但走得慢，冰拳很重 · 拉開距離打，別讓牠貼近',tc:'霜械傀儡：血厚但走得慢，冰拳很重 · 拉開距離打，別讓牠貼近'},
+ {k:'mRay',t:()=>drones.some(d=>d.type===53),pc:'極光鰩：雙翼抬起就要連射兩發 · 橫向移動可以從中間閃過',tc:'極光鰩：雙翼抬起就要連射兩發 · 橫向移動可以從中間閃過'},
  {k:'craft',t:()=>G.wave>=1&&G.phase==='inter',pc:'備戰時間：<b>E</b> 製造機的「合成」有砲塔、採礦機、口糧 ·「升級」分三類',tc:'備戰時間：「方塊」打開製造機，「合成」有砲塔、採礦機、口糧 ·「升級」分三類'},
  {k:'mods',t:()=>WS.some((w,i)=>i>0&&w.own),pc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件',tc:'新武器到手 · 製造機「武器」分頁可以替每把槍加裝改裝件'},
  {k:'drill',t:()=>INV[B.DRILL]>0,pc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來',tc:'自動採礦機：放在礦脈上方就會自己採礦 · 旁邊接輸送帶可以把材料送回來'},
@@ -4097,7 +4168,7 @@ function menuY(x,z,y){let top=0;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(x
 function menuCam(t){const c=MAPS[mapI].cam,a=t*.035+.9,ex=31.5+Math.cos(a)*c[3],ez=31.5+Math.sin(a)*c[3],ey=menuY(ex,ez,c[4]+Math.sin(t*.05)*1.5),dx=c[0]-ex,dy=c[1]-ey,dz=c[2]-ez,l=Math.hypot(dx,dy,dz);
  CAM.eye[0]=ex;CAM.eye[1]=ey;CAM.eye[2]=ez;CAM.yaw=Math.atan2(-dx,-dz);CAM.pitch=Math.asin(dy/l);CAM.roll=0;CAM.fov=62}
 function setMap(i,quiet){mapI=(i+MAPS.length)%MAPS.length;SET.map=mapI;const m=MAPS[mapI];$('mName').innerHTML='<b>'+m.zh+(PROF.clear[mapI]?' ✓':'')+'</b><small>'+m.en+' · '+(mapI+1)+' / '+MAPS.length+(PROF.best[mapI]?' · 最高 '+PROF.best[mapI]:'')+'</small>';{const tg=[];if(m.boss)tg.push('頭目戰 · 三波');if(m.sky)tg.push('虛空');if(m.grav)tg.push('低重力');if(m.water)tg.push('水下 · 氧氣');if(m.lava)tg.push('岩漿與噴發');if(m.press)tg.push('輸送帶產線 · 沖壓機');if(m.lift)tg.push('分段上升 · 重力遞減');if(m.storm)tg.push('白矇天 · 氣象塔');if(m.sk)tg.push('能源核心 · 啟動砲塔');if(m.br)tg.push('定時光橋 · 壓力板');if(m.gey)tg.push('間歇泉彈射');if(m.sky||m.hook)tg.push('開局配抓鉤');if(m.water)tg.push('開局配推進器');
-  if(m.mc)tg.push('Minecraft：'+m.mc);
+  if(m.og)tg.push('原創：'+m.og.map(t=>ET[t].zh).join('/'));if(m.mc)tg.push('Minecraft：'+m.mc);
   $('mDesc').textContent=m.desc+(tg.length?'　【'+tg.join(' · ')+'】':'')}$('mgrid').innerHTML=MAPS.map((q,j)=>'<button data-m="'+j+'"'+(j===mapI?' class="on"':'')+'>'+q.zh+(PROF.clear[j]?' ✓':'')+'</button>').join('');
  applyEnv();if(!quiet){genWorld(mapI);refreshWorld();saveSet();SFX.ui()}}
 function frame(ts){requestAnimationFrame(frame);tickF(ts)}

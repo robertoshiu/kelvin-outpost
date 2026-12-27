@@ -106,7 +106,15 @@
   "乾草捆|HAY BALE",
   "蜂蜜塊|HONEY BLOCK",
   "燈籠|LANTERN",
-  "玻璃|GLASS"
+  "玻璃|GLASS",
+  "霜草方塊|FROSTED GRASS",
+  "凍苔石|FROZEN MOSSSTONE",
+  "霜紋木材|RIMEWOOD PLANKS",
+  "鋼框橡木|STEEL-FRAMED OAK",
+  "導能石磚|CONDUIT BRICKS",
+  "冷凝管線|COOLANT PIPES",
+  "冰晶簇|ICE CRYSTAL CLUSTER",
+  "極光玻璃|AURORA GLASS"
  ],
  "blockKeys": [
   "SNOW=1",
@@ -212,7 +220,15 @@
   "HAY=104",
   "HONEY=105",
   "LANTERN=106",
-  "GLASS=107"
+  "GLASS=107",
+  "FGRASS=108",
+  "FMOSS=109",
+  "RIME=110",
+  "STEELOAK=111",
+  "CONDUIT=112",
+  "PIPE=113",
+  "ICRYST=114",
+  "AURORA=115"
  ],
  "enemies": [
   "偵察機",
@@ -266,7 +282,9 @@
   "鐵魔像",
   "村民",
   "熾足獸",
-  "青蛙"
+  "青蛙",
+  "霜械傀儡",
+  "極光鰩"
  ],
  "weapons": [
   "KR-7 脈衝步槍|KR-7 PULSE RIFLE",
@@ -402,7 +420,15 @@
   "燈籠 ×1",
   "標靶 ×2",
   "磁石 ×1",
-  "海綿 ×1"
+  "海綿 ×1",
+  "霜草方塊 ×2",
+  "凍苔石 ×2",
+  "霜紋木材 ×4",
+  "鋼框橡木 ×4",
+  "導能石磚 ×4",
+  "冷凝管線 ×4",
+  "冰晶簇 ×1",
+  "極光玻璃 ×2"
  ],
  "achievements": [
   "run|初陣",
@@ -538,7 +564,17 @@
   "gHay",
   "gHoney",
   "gLantern",
-  "gGlass"
+  "gGlass",
+  "gFrostGrassT",
+  "gFrostGrassS",
+  "gFrozenMoss",
+  "gRimePlank",
+  "gSteelOak",
+  "gConduit",
+  "gPipeS",
+  "gPipeT",
+  "gCrystal",
+  "gAuroraG"
  ],
  "meshes": [
   "rifle",
@@ -554,6 +590,8 @@
   "w9",
   "w10",
   "w11",
+  "arm",
+  "shell",
   "drone",
   "cubeE",
   "cube",
@@ -586,6 +624,9 @@
   "mob29",
   "mob30",
   "mob31",
+  "mob32",
+  "mob33",
+  "mob34",
   "mob35",
   "mob36",
   "mob37",
@@ -602,6 +643,8 @@
   "mob48",
   "mob49",
   "mob50",
-  "mob51"
+  "mob51",
+  "mob52",
+  "mob53"
  ]
 }
