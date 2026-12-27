@@ -954,7 +954,7 @@ const MAPS=[
  // flags: dry = no snow settles on top faces · sky = open void below · grav = gravity factor · water = swimming and oxygen · air = [x,y,z,r] breathable spheres · hook = grapple issued · look = scene overrides
  {zh:'冰封都市',en:'FROZEN CITY',desc:'被冰雪掩埋的市區：街道狹窄，高樓林立，八樓有空橋相連。開局配備抓鉤，戰鬥會在屋頂、空橋與街道之間上下移動。',spawn:[34.5,34.5,0],cam:[32,GY+9,32,31,GY+22],hook:1},
  {zh:'軌道殘骸',en:'ORBITAL WRECK',desc:'解體的軌道站：中央環形甲板、四個艙段與漂流岩塊，全部懸在虛空中。重力只有三分之一，跳得又高又遠；掉出去會被拉回並扣血。',spawn:[31.5,35.5,0],cam:[32,17,32,31,25],sky:true,grav:.35,dry:true,look:{fogK:.12,snow:0,star:2.6,aur:.25,glow:.4}},
- {zh:'熔岩火口',en:'EMBER CALDERA',desc:'冰原上的活火山：火口裡是岩漿湖，三條岩漿河流向山腳。碰到岩漿會持續受傷，敵人也一樣。戰鬥中火山會噴發，熔岩彈落點有紅色預警。',spawn:[10.5,52.5,-.83],cam:[34,18,30,30,30],lava:true,look:{fog:[.09,.035,.018],fogK:1.5,snow:.55,aur:.2,star:.4}},
+ {zh:'熔岩火口',en:'EMBER CALDERA',desc:'冰原上的活火山：火口裡是岩漿湖，三條岩漿河流向山腳。碰到岩漿會持續受傷，敵人也一樣。戰鬥中火山會噴發，熔岩彈落點有紅色預警。',spawn:[10.5,52.5,-.83],cam:[34,18,30,30,30],lava:true,lavaFlow:[34,30,.5],look:{fog:[.09,.035,.018],fogK:1.5,snow:.55,aur:.2,star:.4}},
  {zh:'深海基地',en:'ABYSS STATION',desc:'海床上的觀測站：整張地圖都在水下，可以上浮下潛。穹頂、前哨與沉船裡有空氣，離開後氧氣會慢慢耗盡，記得回去補充。',spawn:[30.5,33.5,0,11],cam:[32,14,32,25,22],water:true,dry:true,air:[],look:{fog:[.006,.05,.075],fogK:3,snow:.5,aur:0,star:0,glow:0,skyK:[.02,.16,.22],disc:[0,0,0]}},
  {zh:'霧松林',en:'PINE HOLLOW',desc:'起霧的松樹林：樹木遮蔽視線，一條結冰的溪谷把地圖切成兩半。冰面是薄冰，踩上去不久就會碎裂掉進谷底，兩座橋才是安全的路。',spawn:[10.5,32.5,-1.5708],cam:[32,16,32,30,26],look:{fogK:1.4}},
  {zh:'審判場',en:'WARDEN PIT',desc:'圓形競技場，四周是岩壁，場中只有八根柱子可以當掩體。這裡每一波都有典獄長，一波比一波硬，撐過三波就算守住。',spawn:[31.5,42.5,0],cam:[32,GY+4,32,27,GY+17],boss:true},
@@ -1706,6 +1706,9 @@ float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);r
 float hash13(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+17.;a*=.5;}return s;}
+vec2 hash22(vec2 p){return vec2(hash12(p),hash12(p+37.7));}
+float vedge(vec2 p){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),q=g+hash22(n+g)-f;float d=dot(q,q);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+float caus(vec2 p,float t){p=mod(p*.8,6.2831853)-250.;vec2 i=p;float c=.35;for(int n=0;n<3;n++){float k=t*(1.-3.5/float(n+1));i=p+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(p.x/(sin(i.x+k)*200.),p.y/(cos(i.y+k)*200.)));}c=1.17-pow(c/3.,1.4);c*=c;c*=c;return min(c*c,3.);}
 vec2 dirToEq(vec3 d){return vec2(atan(d.z,d.x)*.15915494+.5,acos(clamp(d.y,-1.,1.))*.31830989);}
 `;
 // shared physically-based shading: moon (GGX + PCF shadow + analytic sphere occluders), voxel light volume,
@@ -1719,7 +1722,7 @@ uniform sampler3D u_lightVol;
 uniform sampler2D u_sky;
 uniform vec4 u_plPos[4];uniform vec3 u_plCol[4];
 uniform vec4 u_occ[8];
-uniform float u_shTexel;
+uniform float u_shTexel,u_sh2;uniform sampler2DShadow u_shadow2;uniform mat4 u_shMat2;uniform vec4 u_wat;   // u_wat: on, surface height, time
 float fogOD(vec3 P){vec3 d=P-u_cam;float L=length(d),t=u_fog.z*d.y;float f=abs(t)>1e-3?(1.-exp(-t))/t:1.-t*.5;
  return u_fog.x*exp(-u_fog.z*(u_cam.y-u_fog.y))*L*f;}
 vec3 shade(vec3 P,vec3 N,vec3 Ng,vec3 alb,float rough,float metal,vec3 emis,float ao,float spark,float lo){
@@ -1735,7 +1738,8 @@ vec3 shade(vec3 P,vec3 N,vec3 Ng,vec3 alb,float rough,float metal,vec3 emis,floa
  #else
  float sh=textureLod(u_shadow,sp,0.);
  #endif
- for(int i=0;i<NOCC;i++){vec3 pc=u_occ[i].xyz-P;float tc=dot(pc,u_sunDir),d2=dot(pc,pc)-tc*tc,r2=u_occ[i].w*u_occ[i].w;sh*=tc>0.?smoothstep(r2*.35,r2*1.5,d2):1.;}
+ if(u_sh2>.5){vec3 q=(u_shMat2*vec4(P+Ng*.05,1.)).xyz;if(all(lessThan(abs(q-.5),vec3(.495)))){q.z-=.0012;float e=.0007;sh*=(textureLod(u_shadow2,q+vec3(-e,-e,0.),0.)+textureLod(u_shadow2,q+vec3(e,-e,0.),0.)+textureLod(u_shadow2,q+vec3(-e,e,0.),0.)+textureLod(u_shadow2,q+vec3(e,e,0.),0.))*.25;}}
+ else for(int i=0;i<NOCC;i++){vec3 pc=u_occ[i].xyz-P;float tc=dot(pc,u_sunDir),d2=dot(pc,pc)-tc*tc,r2=u_occ[i].w*u_occ[i].w;sh*=tc>0.?smoothstep(r2*.35,r2*1.5,d2):1.;}
  float NoL=max(dot(N,u_sunDir),0.)*step(0.,dot(Ng,u_sunDir));
  vec3 H=normalize(V+u_sunDir);float NoH=max(dot(N,H),0.),VoH=max(dot(V,H),0.);
  float dd=NoH*NoH*(a2-1.)+1.,D=a2/(dd*dd),k=(rough+1.);k=k*k*.125;
@@ -1748,6 +1752,7 @@ vec3 shade(vec3 P,vec3 N,vec3 Ng,vec3 alb,float rough,float metal,vec3 emis,floa
  // ambient: sky hemisphere + flood-filled block light
  vec3 hemi=mix(u_ambGnd,u_ambSky,N.y*.5+.5)*skyV;
  col+=dif*(hemi+bl)*ao;
+ if(u_wat.x>.5){float dp=max(u_wat.y-P.y,0.);col+=dif*vec3(.42,.95,1.)*(caus(P.xz+u_sunDir.xz/u_sunDir.y*dp,u_wat.z)*skyV*max(N.y*.75+.25,0.)*exp(-dp*.03)*.62);}   // light net on the sea floor
  vec3 R=reflect(-V,N);
  vec3 env=textureLod(u_sky,dirToEq(R),rough*7.).rgb;
  vec3 Fr=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-NoV,5.);
@@ -1764,23 +1769,40 @@ const vec3 NN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(
 const vec3 TT[6]=vec3[6](vec3(0,0,-1),vec3(0,0,1),vec3(1,0,0),vec3(1,0,0),vec3(1,0,0),vec3(-1,0,0));
 const vec3 BB[6]=vec3[6](vec3(0,-1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0),vec3(0,-1,0));
 `;
+const SWAY=`uniform vec3 u_sway;
+vec3 swayed(vec3 p,float w){if(w<.5||u_sway.y<=0.)return p;float t=u_sway.x;if(w<2.5){float a=.017*u_sway.y;return p+vec3(sin(t*1.7+p.x*.9+p.z*.4+p.y*.5)+.5*sin(t*3.1+p.z*1.7),.35*sin(t*2.3+p.x*1.3),cos(t*1.4+p.z*.8+p.y*.6)+.5*sin(t*2.7+p.x*1.9))*a;}
+ float a=.026*(w-2.);return p+vec3(sin(t*.9+p.x*.6+p.y*.55)+.4*sin(t*1.7+p.z+p.y*.9),0.,cos(t*.75+p.z*.7+p.y*.5))*a;}
+`;
 const SRC={
 fsv:GLH+`out vec2 v_uv;uniform float u_z;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));v_uv=p;gl_Position=vec4(p*2.-1.,u_z,1.);}`,
-worldv:GLH+FACE+`layout(location=0) in vec4 a_pos;layout(location=1) in vec4 a_misc;uniform mat4 u_vp;
+worldv:GLH+FACE+SWAY+`layout(location=0) in vec4 a_pos;layout(location=1) in vec4 a_misc;uniform mat4 u_vp;invariant gl_Position;
 out vec3 v_wp;out vec2 v_uv;out vec2 v_ao;flat out vec4 v_f;
-void main(){vec3 p=a_pos.xyz;int f=int(a_pos.w+.5);float sw=floor(a_misc.z*.5+.01),sc=a_misc.z-2.*sw>.5?.5:1.,nb=floor(a_misc.x*.25+.01);v_uv=vec2(dot(p,TT[f]),dot(p,BB[f]))*sc;v_wp=p;v_ao=vec2((a_misc.x-4.*nb)*(1./3.),nb*.25);
+void main(){vec3 p=a_pos.xyz;int f=int(a_pos.w+.5);float wy=floor(a_misc.z*.125+.001),mz=a_misc.z-8.*wy,sw=floor(mz*.5+.01),sc=mz-2.*sw>.5?.5:1.,nb=floor(a_misc.x*.25+.01);v_uv=vec2(dot(p,TT[f]),dot(p,BB[f]))*sc;p=swayed(p,wy);v_wp=p;v_ao=vec2((a_misc.x-4.*nb)*(1./3.),nb*.25);
  v_f=vec4(a_pos.w,a_misc.y,a_misc.w*(1./255.),sw);gl_Position=u_vp*vec4(p,1.);}`,
-worldf:GLH+FACE+LIGHT+`in vec3 v_wp;in vec2 v_uv;in vec2 v_ao;flat in vec4 v_f;uniform sampler2DArray u_texA,u_texB;uniform float u_snowK;out vec4 o;
+worldf:GLH+FACE+LIGHT+`in vec3 v_wp;in vec2 v_uv;in vec2 v_ao;flat in vec4 v_f;uniform sampler2DArray u_texA,u_texB;uniform float u_snowK,u_time;uniform vec4 u_lav;out vec4 o;
+// molten rock: plates of cooling crust drift apart over the melt; x = heat, y = height
+vec2 lava(vec2 q,float t){vec2 w=q+vec2(vnoise(q*.6+t*.05),vnoise(q*.6+9.-t*.04))*1.2;float n=vnoise(q*2.6+t*.07)*.6+vnoise(q*6.3-t*.05)*.4,c=vnoise(q*.35+vec2(t*.03,-t*.02));
+ float e=vedge(w*.9)+(n-.5)*.17,cr=smoothstep(.03,.2+.34*c,e);vec2 g=floor(q*1.1),h=hash22(g);float T=t*(.14+.2*h.x)+h.y*7.,ph=fract(T),br=.05+.24*ph,d=length(q-(g+.25+.5*h)/1.1);
+ float b=step(.45,hash12(g+floor(T)*.37))*(1.-smoothstep(.86,1.,ph)),dome=smoothstep(br,br*.4,d)*b;return vec2(max((1.-cr)*(1.-.35*n),dome*.8),cr*(.7+.5*n)+dome*1.4);}
 void main(){int f=int(v_f.x+.5);vec3 Ng=NN[f];vec3 uvw=vec3(v_uv,v_f.y);vec4 ta=texture(u_texA,uvw),tb=texture(u_texB,uvw);
- vec2 gx=dFdx(v_uv),gy=dFdy(v_uv);float spk=v_f.z;
+ vec2 gx=dFdx(v_uv),gy=dFdy(v_uv);vec3 px=dFdx(v_wp),py=dFdy(v_wp);float spk=v_f.z;
+ if(abs(v_f.y-24.)<.5){vec2 L;float t=u_time;                                                 // lava block
+  if(f==2){vec2 q=v_wp.xz,dr=q-u_lav.xy;float l=length(dr);dr=dr/max(l,.5)*u_lav.z*smoothstep(4.,7.,l);
+   if(u_lav.z>0.){float p1=fract(t*.16),p2=fract(t*.16+.5),k=abs(p1*2.-1.);L=mix(lava(q-dr*(p1-.5)*6.25,t),lava(q-dr*(p2-.5)*6.25+17.,t),k);}else L=lava(q+t*vec2(.05,.03),t);}
+  else L=lava(vec2(dot(v_wp,TT[f]),v_wp.y*.8+t*.55),t);
+  float hx=dFdx(L.y),hy=dFdy(L.y);vec3 r1=cross(py,Ng),r2=cross(Ng,px);float dt=dot(px,r1);vec3 N=normalize(abs(dt)*Ng-sign(dt)*.09*(hx*r1+hy*r2)+Ng*1e-7);
+  float H=L.x;vec3 e=mix(vec3(.55,.05,.004),vec3(1.,.27,.025),smoothstep(.05,.5,H));e=mix(e,vec3(1.,.66,.2),smoothstep(.45,.95,H))*(.1+1.1*H+6.*H*H);
+  o=vec4(shade(v_wp,N,Ng,vec3(.04,.032,.03),.72,0.,e,1.,0.,.5),1.);return;}
  if(v_f.w>.5){vec2 q=floor(v_uv*16.),c=(q+.5)*.0625;float m,h=hash12(q+float(f)*17.);     // shared snow, laid on the pixel grid of the block it covers
   if(v_f.w<1.5||v_f.w>2.5){float n=vnoise(c*2.3)*.55+vnoise(c*6.7+9.)*.3+h*.15;m=smoothstep(0.,.05,n+v_ao.y*.42-(v_f.w>2.5?.5:.55)-(1.-u_snowK)*.3);}
   else{float d=1.-fract(v_wp.y-.0005);d=(floor(d*16.)+.5)*.0625;m=step(d,(.05+.2*vnoise(vec2(c.x*7.,float(f)*3.+floor(v_wp.y))))*u_snowK);}
   vec4 sa=textureGrad(u_texA,vec3(v_uv,0.),gx,gy),sb=textureGrad(u_texB,vec3(v_uv,0.),gx,gy);ta=mix(ta,vec4(sa.rgb*.94,0.),m);tb=mix(tb,sb,m);spk=mix(spk,.6,m);}
+ if(abs(v_f.y-28.)<.5){float g=vnoise(v_wp.xz*.55-u_time*vec2(.9,.55))*.6+vnoise(v_wp.xz*1.9-u_time*vec2(1.7,1.1))*.4;ta.rgb*=.86+.34*g*ta.g/max(max(ta.r,ta.b),max(ta.g,.01));tb.y+=(g-.5)*.12;}   // gusts run across the meadow
  vec2 nx=tb.xy*2.-1.;vec3 N=normalize(TT[f]*nx.x+BB[f]*nx.y+Ng*sqrt(max(1.-dot(nx,nx),.04)));
  float ao=mix(.5,1.,v_ao.x*v_ao.x);
  o=vec4(shade(v_wp,N,Ng,ta.rgb,tb.z,tb.w,ta.rgb*(ta.a*7.),ao,spk,.5),1.);}`,
-depthv:GLH+`layout(location=0) in vec4 a_pos;uniform mat4 u_vp;void main(){gl_Position=u_vp*vec4(a_pos.xyz,1.);}`,
+depthv:GLH+SWAY+`layout(location=0) in vec4 a_pos;layout(location=1) in vec4 a_misc;uniform mat4 u_vp;invariant gl_Position;void main(){vec3 p=a_pos.xyz;float wy=floor(a_misc.z*.125+.001);p=swayed(p,wy);gl_Position=u_vp*vec4(p,1.);}`,
+pshadowv:GLH+`layout(location=0) in vec3 a_pos;layout(location=4) in float a_part;uniform mat4 u_vp,u_model,u_part[16];uniform float u_rig;void main(){mat4 m=u_model;if(u_rig>.5)m=u_model*u_part[int(a_part+.5)];gl_Position=u_vp*(m*vec4(a_pos,1.));}`,
 depthf:GLH+`void main(){}`,
 propv:GLH+`layout(location=0) in vec3 a_pos;layout(location=1) in vec3 a_nrm;layout(location=2) in vec4 a_col;layout(location=3) in vec2 a_mat;layout(location=4) in float a_part;
 uniform mat4 u_vp,u_model,u_part[16];uniform float u_rig;out vec3 v_wp,v_n;out vec4 v_col;out vec2 v_mat;
@@ -1788,7 +1810,7 @@ void main(){mat4 m=u_model;if(u_rig>.5)m=u_model*u_part[int(a_part+.5)];vec4 w=m
 propf:GLH+LIGHT+`in vec3 v_wp,v_n;in vec4 v_col;in vec2 v_mat;uniform vec3 u_emisCol,u_colMul;uniform float u_flash;out vec4 o;
 void main(){vec3 N=normalize(v_n);vec3 em=v_col.rgb*v_col.a*u_emisCol+vec3(1.,.55,.3)*u_flash;
  o=vec4(shade(v_wp,N,N,v_col.rgb*u_colMul,v_mat.x,v_mat.y,em,1.,0.,.2),1.);}`,
-skyf:GLH+NOISE+`in vec2 v_uv;uniform vec3 u_cr,u_cu,u_cf,u_sunDir,u_fogCol,u_disc;uniform sampler2D u_sky;uniform float u_time,u_star;out vec4 o;
+skyf:GLH+NOISE+`in vec2 v_uv;uniform vec3 u_cr,u_cu,u_cf,u_sunDir,u_fogCol,u_disc;uniform sampler2D u_sky;uniform float u_time,u_star;uniform vec4 u_wat;uniform vec3 u_cam;out vec4 o;
 void main(){vec2 q=v_uv*2.-1.;vec3 d=normalize(u_cf+u_cr*q.x+u_cu*q.y);
  vec3 c=textureLod(u_sky,dirToEq(d),0.).rgb;
  vec3 g=d*170.,ig=floor(g);float h=hash13(ig);vec3 fp=fract(g)-.5;
@@ -1799,6 +1821,9 @@ void main(){vec2 q=v_uv*2.-1.;vec3 d=normalize(u_cf+u_cr*q.x+u_cu*q.y);
  float cr=.78+.22*vnoise(mp*2.6+3.)-.2*smoothstep(.5,.72,vnoise(mp*1.1+8.));
  c=mix(c,u_disc*7.4*cr*(1.-.35*dot(mp,mp)),disc);
  c=mix(c,u_fogCol*1.6,exp(-max(d.y,0.)*13.)*.5);
+ if(u_wat.x>.5){float h=u_wat.y-u_cam.y;if(d.y>.015&&h>0.){float L=h/d.y,t=u_wat.z;vec2 p=u_cam.xz+d.xz*L;vec2 w=vec2(vnoise(p*.4+t*.35)+.38*vnoise(p*1.2-t*.6),vnoise(p*.4+7.-t*.3)+.38*vnoise(p*1.2+3.+t*.5))-.69;
+   float ct=d.y+dot(w,d.xz)*.4+w.x*.05,win=smoothstep(.58,.84,ct);vec3 rr=normalize(vec3(d.x*1.33+w.x*.3,max(d.y,.1),d.z*1.33+w.y*.3));float gl=pow(max(dot(rr,u_sunDir),0.),60.),ne=caus(p*.55,t*.8);
+   vec3 s=vec3(.012,.075,.1)+win*vec3(.05,.24,.29)+ne*vec3(.05,.17,.19)*(.25+1.1*win)+gl*win*vec3(1.5,2.3,2.3);c=mix(c,s,exp(-L*.035)*smoothstep(.015,.1,d.y));}}   // the surface from below: a bright window straight up, dark mirror beyond it
  o=vec4(c,1.);}`,
 skybakef:GLH+NOISE+`in vec2 v_uv;uniform float u_time;uniform vec3 u_sunDir,u_skyK,u_disc,u_env;out vec4 o;
 void main(){float phi=(v_uv.x-.5)*6.2831853,th=v_uv.y*3.14159265;
@@ -1827,8 +1852,6 @@ uniform mat4 u_vp;out vec2 v_uv;out vec4 v_col;out float v_kind,v_vz;out vec3 v_
 // decals: 20 scorch 21 chipped hole 22 metal hole 23 ice star 24 cracks 25 melt 26 ground fracture
 partf:GLH+NOISE+`in vec2 v_uv;in vec4 v_col;in float v_kind,v_vz;in vec3 v_ext;uniform sampler2D u_depth;uniform vec3 u_soft;out vec4 o;
 float fbm3(vec2 p){return vnoise(p)*.55+vnoise(p*2.1+7.)*.3+vnoise(p*4.3+3.)*.15;}
-vec2 hash22(vec2 p){return vec2(hash12(p),hash12(p+37.7));}
-float vedge(vec2 p){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),q=g+hash22(n+g)-f;float d=dot(q,q);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 void main(){int k=int(v_kind+.5);vec2 uv=v_uv;float r=length(uv),a=0.,s=v_ext.x,t=v_ext.y;vec3 c=v_col.rgb;float op=v_col.a,soft=0.;
  if(k==0){a=smoothstep(1.,0.,r);a*=a;soft=.22;}
  else if(k==1){a=smoothstep(1.,.15,r);soft=.4;}
@@ -1869,31 +1892,47 @@ void main(){vec3 box=vec3(26.,18.,26.);vec3 p=a_seed.xyz*box;float w=a_seed.w;
 snowf:GLH+`in vec4 v_col;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float a=smoothstep(1.,.2,dot(q,q));o=v_col*a;}`,
 linev:GLH+`layout(location=0) in vec3 a_pos;uniform mat4 u_vp;uniform vec3 u_off;void main(){gl_Position=u_vp*vec4(a_pos*1.004-.002+u_off,1.);}`,
 linef:GLH+`uniform vec4 u_col;out vec4 o;void main(){o=u_col;}`,
-fogf:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_depth;uniform vec3 u_cam,u_cr,u_cu,u_cf,u_invWorld,u_sunDir,u_sunCol,u_fogCol;uniform vec2 u_nf;uniform float u_frame;uniform int u_steps;
-uniform mat4 u_shadowMat;uniform sampler2DShadow u_shadow;uniform sampler3D u_lightVol;uniform vec4 u_fog;
+fogf:GLH+NOISE+`in vec2 v_uv;out vec4 o;uniform sampler2D u_depth;uniform vec3 u_cam,u_cr,u_cu,u_cf,u_invWorld,u_sunDir,u_sunCol,u_fogCol;uniform vec2 u_nf;uniform float u_frame;uniform int u_steps;
+uniform mat4 u_shadowMat;uniform sampler2DShadow u_shadow;uniform sampler3D u_lightVol;uniform vec4 u_fog,u_wat;uniform float u_haze;
 void main(){float d=texture(u_depth,v_uv).r,n=u_nf.x,f=u_nf.y;float vz=2.*n*f/((f+n)-(d*2.-1.)*(f-n));
  vec2 q=v_uv*2.-1.;vec3 ray=u_cf+u_cr*q.x+u_cu*q.y;float rl=length(ray);vec3 rd=ray/rl;float L=min(vz*rl,64.);
  float dz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+u_frame*.61803);
  float st=L/float(u_steps),ct=dot(rd,u_sunDir),g=.6;float ph=(1.-g*g)/pow(1.+g*g-2.*g*ct,1.5)*.3+.3;
- vec3 acc=vec3(0.);float T=1.;
+ vec3 acc=vec3(0.);float T=1.,hz=0.;
  for(int i=0;i<16;i++){if(i>=u_steps)break;vec3 p=u_cam+rd*((float(i)+dz)*st);
   float den=u_fog.x*exp(-u_fog.z*(p.y-u_fog.y));
   float sh=textureLod(u_shadow,(u_shadowMat*vec4(p,1.)).xyz,0.);
   vec4 lv=textureLod(u_lightVol,p*u_invWorld,0.);
   vec3 Li=u_fogCol*(.3+.7*lv.a)+u_sunCol*(sh*ph*.12)+lv.rgb*.55;
+  if(u_wat.x>.5){vec2 q=p.xz+u_sunDir.xz/u_sunDir.y*(u_wat.y-p.y);float s=vnoise(q*.5+vec2(u_wat.z*.11,0.))*vnoise(q*.95-vec2(0.,u_wat.z*.08)+5.);Li+=vec3(.16,.5,.58)*(smoothstep(.27,.52,s)*sh*lv.a*exp(-(u_wat.y-p.y)*.03)*(.35+ph)*1.5);}
+  if(u_haze>0.){float g=lv.g/max(lv.r,.01);hz+=lv.r*smoothstep(.2,.3,g)*smoothstep(.64,.5,g)*st;}
   float a=den*st;acc+=T*Li*a;T*=exp(-a);}
- o=vec4(acc,T);}`,
+ o=vec4(acc,1.-exp(-hz*.3));}`,
 blurf:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_t;uniform vec2 u_px;
 void main(){o=(texture(u_t,v_uv+u_px*vec2(-1,-1))+texture(u_t,v_uv+u_px*vec2(1,-1))+texture(u_t,v_uv+u_px*vec2(-1,1))+texture(u_t,v_uv+u_px*vec2(1,1)))*.25;}`,
 bdownf:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_t;uniform vec2 u_px;uniform float u_thr;
 void main(){vec3 c=(texture(u_t,v_uv+u_px*vec2(-1,-1)).rgb+texture(u_t,v_uv+u_px*vec2(1,-1)).rgb+texture(u_t,v_uv+u_px*vec2(-1,1)).rgb+texture(u_t,v_uv+u_px*vec2(1,1)).rgb)*.25;
  c=min(c,vec3(40.));float l=dot(c,vec3(.2126,.7152,.0722));c*=mix(1.,smoothstep(.8,3.,l),u_thr);o=vec4(c,1.);}`,
-compf:GLH+NOISE+`in vec2 v_uv;out vec4 o;uniform sampler2D u_scene,u_fogT,u_bloom;uniform float u_exp,u_fogOn,u_bloomK,u_fin,u_time;
-void main(){vec3 c=texture(u_scene,v_uv).rgb+texture(u_fogT,v_uv).rgb*u_fogOn+texture(u_bloom,v_uv).rgb*u_bloomK;
+compf:GLH+NOISE+`in vec2 v_uv;out vec4 o;uniform sampler2D u_scene,u_fogT,u_bloom;uniform sampler2D u_depth;uniform float u_exp,u_fogOn,u_bloomK,u_fin,u_time,u_haze,u_vm;uniform vec3 u_gs,u_gh;uniform vec2 u_gp;
+void main(){vec4 fg=texture(u_fogT,v_uv);vec2 uv=v_uv;if(u_vm>.5&&texelFetch(u_depth,ivec2(gl_FragCoord.xy),0).r<.0502)fg=vec4(0.);   // the weapon in hand sits in front of the fog: a crisp edge instead of a low-resolution halo
+if(u_haze>0.){vec2 q=vec2(v_uv.x*78.,v_uv.y*44.-u_time*3.4);uv+=(vec2(vnoise(q),vnoise(q*1.3+31.))-.5)*fg.a*u_haze*.0042;}
+ vec3 c=texture(u_scene,uv).rgb+fg.rgb*u_fogOn+texture(u_bloom,v_uv).rgb*u_bloomK;
  c*=u_exp;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));
- float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.07);c+=vec3(-.004,.001,.012)*(1.-l);
+ float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.07*u_gp.x);c+=vec3(-.004,.001,.012)*(1.-l)+u_gs*(1.-l)*(1.-l)+u_gh*l*l;c=clamp((c-.42)*u_gp.y+.42,0.,1.);
  if(u_fin>.5){vec2 q=v_uv-.5;c*=1.-dot(q,q)*.6;c+=(hash12(gl_FragCoord.xy+fract(u_time)*311.)-.5)*.022;}   // lite path: vignette and grain here, no separate anti-aliasing pass
  o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
+// contact shading from the depth buffer, half resolution, ten taps on a dithered spiral
+ssaof:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_depth;uniform vec2 u_nf,u_px,u_tan;
+float lz(vec2 u){float d=texture(u_depth,u).r;return 2.*u_nf.x*u_nf.y/((u_nf.y+u_nf.x)-(d*2.-1.)*(u_nf.y-u_nf.x));}
+vec3 vpos(vec2 u){float z=lz(u);return vec3((u*2.-1.)*u_tan*z,-z);}
+void main(){vec3 P=vpos(v_uv);float z=-P.z;if(z>46.){o=vec4(1.);return;}
+ vec3 a=vpos(v_uv+vec2(u_px.x,0.))-P,b=P-vpos(v_uv-vec2(u_px.x,0.)),c=vpos(v_uv+vec2(0.,u_px.y))-P,d=P-vpos(v_uv-vec2(0.,u_px.y));vec3 N=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+ float R=.62,s=R/(z*u_tan.y)*.5,an=6.2831853*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),oc=0.;s=min(s,.22);
+ for(int i=0;i<10;i++){float f=(float(i)+.6)*.1,g=an+float(i)*2.399963;vec3 Q=vpos(v_uv+vec2(cos(g)*u_tan.y/u_tan.x,sin(g))*s*f)-P;float q=dot(Q,Q);oc+=max(dot(Q,N)-.012*z*.25-.015,0.)/(q+.012)*max(1.-q/(R*R*1.6),0.);}
+ o=vec4(mix(clamp(1.-oc*.1*.62,.25,1.),1.,smoothstep(30.,46.,z)));}`,
+aoblurf:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_t,u_depth;uniform vec2 u_px;
+void main(){float c=0.,w=0.,d0=texture(u_depth,v_uv).r;for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){vec2 u=v_uv+(vec2(i,j)-.5)*u_px;float k=max(0.,1.-abs(texture(u_depth,u).r-d0)*900./max(1.-d0,.004)*.02)+.02;c+=texture(u_t,u).r*k;w+=k;}o=vec4(c/w);}`,
+aomulf:GLH+`in vec2 v_uv;out vec4 o;uniform sampler2D u_t;uniform float u_k;void main(){o=vec4(vec3(mix(1.,texture(u_t,v_uv).r,u_k)),1.);}`,
 fxaaf:GLH+NOISE+`in vec2 v_uv;out vec4 o;uniform sampler2D u_t;uniform vec2 u_px;uniform float u_time;
 void main(){vec2 uv=v_uv;float lM=texture(u_t,uv).a,lNW=texture(u_t,uv+vec2(-1,-1)*u_px).a,lNE=texture(u_t,uv+vec2(1,-1)*u_px).a,lSW=texture(u_t,uv+vec2(-1,1)*u_px).a,lSE=texture(u_t,uv+vec2(1,1)*u_px).a;
  float lMin=min(lM,min(min(lNW,lNE),min(lSW,lSE))),lMax=max(lM,max(max(lNW,lNE),max(lSW,lSE)));
@@ -1915,10 +1954,11 @@ function mkProg(name,vs,fs){const p=gl.createProgram();gl.attachShader(p,mkShade
  return{p,u}}
 const PR={};
 const PLIST=[['world','worldv','worldf'],['depth','depthv','depthf'],['prop','propv','propf'],['sky','fsv','skyf'],['skybake','fsv','skybakef'],['part','partv','partf'],
- ['snow','snowv','snowf'],['line','linev','linef'],['fog','fsv','fogf'],['blur','fsv','blurf'],['bdown','fsv','bdownf'],['comp','fsv','compf'],['fxaa','fsv','fxaaf']];
+ ['snow','snowv','snowf'],['line','linev','linef'],['fog','fsv','fogf'],['blur','fsv','blurf'],['bdown','fsv','bdownf'],['comp','fsv','compf'],['pshadow','pshadowv','depthf'],['ssao','fsv','ssaof'],['aoblur','fsv','aoblurf'],['aomul','fsv','aomulf'],['fxaa','fsv','fxaaf']];
 
 /* ---------- GPU resources ---------- */
 const R={W:0,H:0,scale:1,fog:true,fogSteps:12,shadowDirty:true,frame:0,exp:1.0};
+let shadow2Tex,shadow2FB;const SH2=1024,sh2VP=new Float32Array(16),sh2Mat=new Float32Array(16),SHB=new Float32Array([.5,0,0,0,0,.5,0,0,0,0,.5,0,.5,.5,.5,1]);
 let texAo,texBo,lightVolTex,shadowTex,shadowFB,emptyVAO,skyTex=[],skyFB=[],skyFront=0,skyRow=0,skyT=0;
 const shadowMat=new Float32Array(16),shadowVP=new Float32Array(16);
 const plPos=new Float32Array(16),plCol=new Float32Array(12),occ=new Float32Array(32);
@@ -1943,6 +1983,7 @@ function initStatic(){
  shadowTex=tex2D(SHRES,SHRES,gl.DEPTH_COMPONENT24,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
  shadowFB=mkFB(null,shadowTex);
+ shadow2Tex=tex2D(SH2,SH2,gl.DEPTH_COMPONENT24,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);shadow2FB=mkFB(null,shadow2Tex);
  const lv=Math.log2(SKYW)+1;
  for(let i=0;i<2;i++){skyTex[i]=tex2D(SKYW,SKYH,gl.RGBA16F,gl.LINEAR,gl.REPEAT,lv);skyFB[i]=mkFB(skyTex[i],null)}
  // moon shadow matrix: one orthographic map covers the whole (tiny) world
@@ -1964,10 +2005,12 @@ const MV=new Uint8Array(1<<21),MI=new Uint32Array(1<<19);
 let SNW=null;
 function snowTable(){SNW=new Uint8Array(BL.length);const no=new Set([B.TNT,B.CRAFT,B.FURNACE,B.TARGET,B.GLASS,B.PORTAL,B.HONEY,B.LODESTONE]);for(let i=1;i<BL.length;i++){const d=BL[i];if(d.t<PX0||d.L||oreInfo(i)||no.has(i))continue;SNW[i]=NAT[d.t]?1:3}}
 const occl=(x,y,z)=>y<0?1:(x<0||z<0||x>=WX||z>=WZ||y>=WY)?0:(vox[IX(x,y,z)]?1:0);
-function meshChunk(c){if(!SNW)snowTable();const open=!MAPS[mapI].dry;let nv=0,ni=0;const x0=c.cx*16,z0=c.cz*16,ao=[0,0,0,0];
+// 1 leaves, 2 kelp: these move, so neighbours keep the faces that touch them
+let SWK=null;
+function meshChunk(c){if(!SNW)snowTable();if(!SWK){SWK=new Uint8Array(BL.length);SWK[B.LEAF]=SWK[B.CHERRY_LEAF]=SWK[B.NDL]=1;SWK[B.KELP]=2}const open=!MAPS[mapI].dry;let nv=0,ni=0;const x0=c.cx*16,z0=c.cz*16,ao=[0,0,0,0];
  for(let z=z0;z<z0+16;z++)for(let y=0;y<WY;y++)for(let x=x0;x<x0+16;x++){const id=vox[IX(x,y,z)];if(!id)continue;const d=BL[id];
   for(let f=0;f<6;f++){const n=FN[f],ax=x+n[0],ay=y+n[1],az=z+n[2];
-   if(ay<0||ax<0||az<0||ax>=WX||az>=WZ)continue;if(ay<WY&&vox[IX(ax,ay,az)])continue;
+   if(ay<0||ax<0||az<0||ax>=WX||az>=WZ)continue;if(ay<WY){const q=vox[IX(ax,ay,az)],k=SWK[id],kq=SWK[q];if(q&&!(kq&&kq!==k||(k===2||kq===2)&&f!==2&&f!==3))continue}
    let layer=f===2?d.t:f===3?d.b:d.s;if(f===2&&d.d>=0&&!MAPS[mapI].dry&&(ay>=WY||sky[IX(ax,ay,az)]===15))layer=d.d;
    const sw=open&&f!==3&&SNW[id]&&(y+1>=WY||!vox[IX(x,y+1,z)]&&sky[IX(x,y+1,z)]===15)?(f===2?SNW[id]:2):0;
    const a=FA[f],b=FB[f],base=nv>>3;if(nv+32>MV.length||ni+6>MI.length)break;
@@ -1976,7 +2019,7 @@ function meshChunk(c){if(!SNW)snowTable();const open=!MAPS[mapI].dry;let nv=0,ni
     ao[k]=(s1&&s2)?0:3-(s1+s2+cr);
     MV[nv++]=x+(n[0]>0?1:0)+a[0]*i+b[0]*j;MV[nv++]=y+(n[1]>0?1:0)+a[1]*i+b[1]*j;MV[nv++]=z+(n[2]>0?1:0)+a[2]*i+b[2]*j;MV[nv++]=f;
     let nb=0;if(sw&1){const px=x+a[0]*i+b[0]*j,pz=z+a[2]*i+b[2]*j;for(let q=0;q<4;q++)if(getB(px-(q&1),y,pz-(q>>1))===B.SNOW)nb++}     // snow blocks around this corner: the cover thickens toward them, so borders blend
-    MV[nv++]=ao[k]+4*nb;MV[nv++]=layer;MV[nv++]=NAT[layer]+2*sw;MV[nv++]=SPK[layer]}
+    MV[nv++]=ao[k]+4*nb;MV[nv++]=layer;{let wy=SWK[id]===1?2:0;if(SWK[id]===2){let y0=y;while(y0>0&&vox[IX(x,y0-1,z)]===id)y0--;const k=y+a[1]*i+b[1]*j+(n[1]>0?1:0)-y0;wy=k?Math.min(15,2+k*2):0}MV[nv++]=NAT[layer]+2*sw+8*wy}MV[nv++]=SPK[layer]}
    if(ao[0]+ao[2]>=ao[1]+ao[3]){MI[ni++]=base;MI[ni++]=base+1;MI[ni++]=base+2;MI[ni++]=base;MI[ni++]=base+2;MI[ni++]=base+3}
    else{MI[ni++]=base+1;MI[ni++]=base+2;MI[ni++]=base+3;MI[ni++]=base+1;MI[ni++]=base+3;MI[ni++]=base}}}
  gl.bindVertexArray(c.vao);gl.bindBuffer(gl.ARRAY_BUFFER,c.vbo);gl.bufferData(gl.ARRAY_BUFFER,MV.subarray(0,nv),gl.DYNAMIC_DRAW);
@@ -2321,7 +2364,7 @@ function initDyn(){
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);gl.bindVertexArray(null)}
 
 /* ---------- resolution-dependent targets ---------- */
-function freeTargets(){for(const k of['sceneT','depthT','depthC','ldrT','fogT0','fogT1'])if(R[k])gl.deleteTexture(R[k]);for(const k of['sceneFB','depthCF','ldrFB','fogFB0','fogFB1'])if(R[k])gl.deleteFramebuffer(R[k]);
+function freeTargets(){for(const k of['sceneT','depthT','depthC','aoT0','aoT1','ldrT','fogT0','fogT1'])if(R[k])gl.deleteTexture(R[k]);for(const k of['sceneFB','depthCF','aoFB0','aoFB1','ldrFB','fogFB0','fogFB1'])if(R[k])gl.deleteFramebuffer(R[k]);
  if(R.bloom)for(const b of R.bloom){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.fb)}}
 function allocTargets(W,H){freeTargets();R.W=W;R.H=H;cv.width=W;cv.height=H;
  R.sceneT=tex2D(W,H,gl.RGBA16F,gl.LINEAR);R.depthT=tex2D(W,H,gl.DEPTH_COMPONENT24,gl.NEAREST);R.sceneFB=mkFB(R.sceneT,R.depthT);R.depthC=R.depthCF=null;
@@ -2329,6 +2372,16 @@ function allocTargets(W,H){freeTargets();R.W=W;R.H=H;cv.width=W;cv.height=H;
  R.fw=Math.max(2,W>>2);R.fh=Math.max(2,H>>2);R.fogT0=tex2D(R.fw,R.fh,gl.RGBA16F,gl.LINEAR);R.fogFB0=mkFB(R.fogT0,null);R.fogT1=tex2D(R.fw,R.fh,gl.RGBA16F,gl.LINEAR);R.fogFB1=mkFB(R.fogT1,null);
  R.bloom=[];let w=W,h=H;for(let i=0;i<5;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);const t=tex2D(w,h,gl.RGBA16F,gl.LINEAR);R.bloom.push({t,fb:mkFB(t,null),w,h})}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+// one look per map: shadow tint, highlight tint, saturation, contrast
+const GRADE=[[[-.004,.004,.012],[.02,.008,-.012],1.02,1.03],[[0,.008,.016],[0,.004,.01],.98,1.06],[[.004,.002,.008],[.018,.01,-.008],1,1.05],[[.002,.006,.018],[.012,.004,.012],1.06,1],[[-.006,.006,.02],[-.006,.006,.012],.94,1.08],[[.002,.004,.016],[.02,.006,-.014],.92,1.07],
+ [[0,0,.014],[.006,.006,.014],.95,1.1],[[.018,.002,.004],[.03,.008,-.024],1.08,1.06],[[-.012,.01,.022],[-.012,.014,.016],1.04,1.04],[[0,.01,.01],[.008,.008,-.004],.96,1.03],[[.008,-.002,.014],[.01,0,.006],.96,1.1],[[.012,.004,0],[.028,.01,-.02],1,1.07],
+ [[-.004,.004,.018],[.008,.008,.006],1.04,1.02],[[.002,.004,.01],[0,.004,.01],.86,1.02],[[-.004,.006,.012],[.016,.004,-.01],.9,1.1],[[-.006,.01,.012],[.014,.01,-.004],1,1.06],[[.008,.006,.002],[.022,.01,-.012],1.08,1.02]];
+R.adapt=1;R.fxl=2;
+const hazeOn=()=>!R.lite&&R.fog&&(MAPS[mapI].lava||mapI===11);
+// the eye adapts to the light around and ahead of the camera, read from the light volume already kept on the CPU: quickly to brightness, slowly to the dark
+function adaptTo(){const sb=(SUNC[0]*.3+SUNC[1]*.6+SUNC[2]*.1)*.35+AMBS[0]*.3+AMBS[1]*.6+AMBS[2]*.1;let l=0,w=0;for(const[d,k]of[[0,1],[3,1],[6,.8],[10,.5]]){const x=clamp((CAM.eye[0]+CAM.f[0]*d)|0,0,WX-1),y=clamp((CAM.eye[1]+CAM.f[1]*d)|0,0,WY-1),z=clamp((CAM.eye[2]+CAM.f[2]*d)|0,0,WZ-1),i=IX(x,y,z);if(d&&vox[i])break;const j=i*4,s=lightTex[j+3]/255;l+=k*(s*s*sb+(lightTex[j]*.3+lightTex[j+1]*.6+lightTex[j+2]*.1)/255*1.3);w+=k}
+ return clamp(Math.pow(.4/(l/w+.045),.24),.85,1.3)}
+function adapt(dt){const t=adaptTo();R.adapt+=(t-R.adapt)*(1-Math.exp(-dt*(t<R.adapt?2.6:.9)))}
 let fitKey='',fitT=0;
 function fitRes(){const dpr=Math.min(window.devicePixelRatio||1,R.maxDpr||1.5);let sc=R.scale;
  {const px=innerWidth*dpr*innerHeight*dpr*sc*sc;if(px>R.maxPx)sc*=Math.sqrt(R.maxPx/px)}                 // pixel budget: tablets have dense screens and silent memory limits
@@ -2345,7 +2398,9 @@ function bakeSky(rows,time){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);g
  skyRow+=rows;if(skyRow>=SKYH){skyRow=0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[back]);gl.generateMipmap(gl.TEXTURE_2D);skyFront=back;skyT=time}}
 function setLight(pr){const u=pr.u;gl.uniform3fv(u.u_cam,CAM.eye);gl.uniform3fv(u.u_sunDir,SUN);gl.uniform3fv(u.u_sunCol,SUNC);gl.uniform3fv(u.u_ambSky,AMBS);gl.uniform3fv(u.u_ambGnd,AMBG);
  gl.uniform3fv(u.u_fogCol,FOGC);gl.uniform4f(u.u_fog,ENV.fogD,FOG_B,FOG_F,R.fog?0:1);gl.uniformMatrix4fv(u.u_shadowMat,false,shadowMat);gl.uniform1i(u.u_shadow,2);gl.uniform1i(u.u_lightVol,3);
- gl.uniform1i(u.u_sky,4);gl.uniform3f(u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform4fv(u.u_plPos,plPos);gl.uniform3fv(u.u_plCol,plCol);gl.uniform4fv(u.u_occ,occ);gl.uniform1f(u.u_shTexel,1/SHRES)}
+ gl.uniform1i(u.u_sky,4);gl.uniform3f(u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform4fv(u.u_plPos,plPos);gl.uniform3fv(u.u_plCol,plCol);gl.uniform4fv(u.u_occ,occ);gl.uniform1f(u.u_shTexel,1/SHRES);
+ gl.uniform1i(u.u_shadow2,9);gl.uniformMatrix4fv(u.u_shMat2,false,sh2Mat);gl.uniform1f(u.u_sh2,R.sh2?1:0);setWater(u)}
+const seaY=WY+.6,setWater=u=>gl.uniform4f(u.u_wat,MAPS[mapI].water?1:0,seaY,R.time||0,0),setSway=(u,on)=>gl.uniform3f(u.u_sway,R.time||0,on?MAPS[mapI].water?1:clamp(.6+ENV.wind*.45,.6,2.4):0,0);
 function setCamBasis(u){const t=CAM.tanH;gl.uniform3f(u.u_cr,CAM.r[0]*t*CAM.asp,CAM.r[1]*t*CAM.asp,CAM.r[2]*t*CAM.asp);gl.uniform3f(u.u_cu,CAM.u[0]*t,CAM.u[1]*t,CAM.u[2]*t);gl.uniform3fv(u.u_cf,CAM.f)}
 const cvv=[0,0,0];
 function drawChunks(cull){for(const c of chunks){if(!c.n)continue;
@@ -2357,7 +2412,8 @@ function updateCam(){const c=CAM;M4.trs(c.world,c.eye[0],c.eye[1],c.eye[2],c.yaw
  c.asp=R.W/R.H;const fy=c.fov*Math.PI/180;c.tanH=Math.tan(fy/2);M4.persp(c.proj,fy,c.asp,NEAR,FAR);M4.mul(c.vp,c.proj,c.view);
  M4.persp(c.wproj,52*Math.PI/180,c.asp,.02,8);M4.mul(c.wvp,c.wproj,c.view);
  const w=c.world;c.r[0]=w[0];c.r[1]=w[1];c.r[2]=w[2];c.u[0]=w[4];c.u[1]=w[5];c.u[2]=w[6];c.f[0]=-w[8];c.f[1]=-w[9];c.f[2]=-w[10]}
-function drawProp(mesh,model,vp,emis,colMul,flash){const u=PR.prop.u;gl.uniformMatrix4fv(u.u_vp,false,vp);gl.uniformMatrix4fv(u.u_model,false,model);
+let CURP=null;   // the program bodies are drawn with: lit, or depth only for their shadows
+function drawProp(mesh,model,vp,emis,colMul,flash){const u=CURP.u;gl.uniformMatrix4fv(u.u_vp,false,vp);gl.uniformMatrix4fv(u.u_model,false,model);
  gl.uniform3fv(u.u_emisCol,emis||ONE3);gl.uniform3fv(u.u_colMul,colMul||ONE3);gl.uniform1f(u.u_flash,flash||0);gl.bindVertexArray(mesh.vao);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
 // one pose at a time: AP holds rx ry rz tx ty tz sx sy sz per part, RT the same for the root plus its pivot height; solve() turns them into part matrices
 const PN=16,AP=new Float32Array(PN*9),RT=new Float32Array(9),PMX=new Float32Array(PN*16),PS=[...Array(PN)].map((_,i)=>PMX.subarray(i*16,i*16+16)),RMX=new Float32Array(16),TMX=new Float32Array(16);let RPY=0;
@@ -2365,15 +2421,16 @@ function poseReset(){AP.fill(0);for(let i=0;i<PN;i++)AP[i*9+6]=AP[i*9+7]=AP[i*9+
 function jmat(o,par,A,k,x,y,z){const t=TMX;M4.trs(t,x+A[k+3],y+A[k+4],z+A[k+5],A[k+1],A[k],A[k+2],1);for(let c=0;c<3;c++){const s=A[k+6+c];t[c*4]*=s;t[c*4+1]*=s;t[c*4+2]*=s}
  for(let q=0;q<3;q++)t[12+q]-=t[q]*x+t[4+q]*y+t[8+q]*z;if(par)M4.mul(o,par,t);else o.set(t)}
 function solve(J){jmat(RMX,null,RT,0,0,RPY,0);for(let i=0;i<J.length;i++){const j=J[i];jmat(PS[i],j[0]<0?RMX:PS[j[0]],AP,i*9,j[1],j[2],j[3])}}
-function drawRig(mesh,model,vp,emis,colMul,flash){const u=PR.prop.u;gl.uniform1f(u.u_rig,1);gl.uniformMatrix4fv(u.u_part,false,PMX);drawProp(mesh,model,vp,emis,colMul,flash);gl.uniform1f(u.u_rig,0)}
+function drawRig(mesh,model,vp,emis,colMul,flash){const u=CURP.u;gl.uniform1f(u.u_rig,1);gl.uniformMatrix4fv(u.u_part,false,PMX);drawProp(mesh,model,vp,emis,colMul,flash);gl.uniform1f(u.u_rig,0)}
 const ONE3=[1,1,1];
 // carry pose per weapon, added to the shared one: dx dy dz yaw pitch roll scale. Fades out while aiming, except the scale.
 const HOLD=[0,0,0,0,[.02,-.02,0,.06,.1,0,1],[.03,-.02,.02,.1,.32,-.25,.86],[.03,-.02,.02,.1,.32,-.25,.86],[.12,.02,-.16,.12,0,-.42,.62],[.03,-.02,.02,.1,.32,-.25,.86],[.06,-.04,.02,.06,.12,.3,.7],[.15,-.03,-.18,.12,.62,-.12,.42],[.02,.03,-.16,.1,.05,0,.56]],HOLD0=[0,0,0,0,0,0,1];
 let drawScene=null; // set by the game: draws props / weapon
 // Tile-based mobile GPUs pay for every target they have to load or store. Each pass that overwrites its whole target says so first.
+const PMX2=new Float32Array(16);
 const INVC=[0x8CE0],INVD=[0x8D00],INVB=[0x1800];   // COLOR_ATTACHMENT0 · DEPTH_ATTACHMENT · COLOR (default framebuffer)
 function render(time){
- R.frame++;
+ R.frame++;R.time=time%3600;CURP=PR.prop;
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texAo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texBo);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_3D,lightVolTex);
  if(R.skyDirty){R.skyDirty=false;skyRow=0;bakeSky(SKYH,time);bakeSky(SKYH,time)}
@@ -2381,23 +2438,33 @@ function render(time){
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,skyTex[skyFront]);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
  if(R.shadowDirty&&time-(R.shT||-9)>(R.lite?.4:.15)){R.shadowDirty=false;R.shT=time;gl.bindFramebuffer(gl.FRAMEBUFFER,shadowFB);gl.viewport(0,0,SHRES,SHRES);gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,shadowVP);drawChunks(false);gl.disable(gl.POLYGON_OFFSET_FILL)}
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,shadowVP);setSway(PR.depth.u,false);drawChunks(false);gl.disable(gl.POLYGON_OFFSET_FILL)}
  updateCam();
+ // moving bodies get their own small shadow map around the player, redrawn every frame (desktop path)
+ R.sh2=!R.lite&&R.fxl>0&&drawScene&&state!=='load';if(R.sh2){const V=PMX2,x=CAM.eye[0]+CAM.f[0]*9,y=CAM.eye[1]-1,z=CAM.eye[2]+CAM.f[2]*9;M4.look(V,x+SUN[0]*50,y+SUN[1]*50,z+SUN[2]*50,x,y,z);M4.ortho(sh2VP,-23,23,-23,23,5,95);M4.mul(sh2VP,sh2VP,V);
+  const q=SH2/2;sh2VP[12]+=Math.round(sh2VP[12]*q)/q-sh2VP[12];sh2VP[13]+=Math.round(sh2VP[13]*q)/q-sh2VP[13];M4.mul(sh2Mat,SHB,sh2VP);         // moves in whole texels, so edges do not crawl
+  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,shadow2FB);gl.viewport(0,0,SH2,SH2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.2,2);CURP=PR.pshadow;gl.useProgram(CURP.p);drawScene(3);CURP=PR.prop;gl.disable(gl.POLYGON_OFFSET_FILL);gl.enable(gl.CULL_FACE)}
+ gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,shadow2Tex);
  const W=R.W,H=R.H;
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.sceneFB);gl.viewport(0,0,W,H);gl.invalidateFramebuffer(gl.FRAMEBUFFER,INVC);gl.clear(gl.DEPTH_BUFFER_BIT);
  // depth pre-pass so the expensive shading runs once per pixel. Skipped on Apple GPUs, which remove hidden surfaces themselves, so there it would only double the geometry work
- if(R.prepass){gl.colorMask(false,false,false,false);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,CAM.vp);drawChunks(true);gl.colorMask(true,true,true,true)}
- let p=PR.world;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.uniform1i(p.u.u_texA,0);gl.uniform1i(p.u.u_texB,1);{const L=MAPS[mapI].look;gl.uniform1f(p.u.u_snowK,L&&L.snow!==undefined?Math.min(1,L.snow):1)}setLight(p);drawChunks(true);
+ if(R.prepass){gl.colorMask(false,false,false,false);gl.useProgram(PR.depth.p);gl.uniformMatrix4fv(PR.depth.u.u_vp,false,CAM.vp);setSway(PR.depth.u,true);drawChunks(true);gl.colorMask(true,true,true,true)}
+ let p=PR.world;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.uniform1i(p.u.u_texA,0);gl.uniform1i(p.u.u_texB,1);{const L=MAPS[mapI].look;gl.uniform1f(p.u.u_snowK,L&&L.snow!==undefined?Math.min(1,L.snow):1);const lf=MAPS[mapI].lavaFlow;gl.uniform4f(p.u.u_lav,lf?lf[0]:0,lf?lf[1]:0,lf?lf[2]:0,0);gl.uniform1f(p.u.u_time,R.time)}setSway(p.u,true);setLight(p);drawChunks(true);
  p=PR.prop;gl.useProgram(p.p);setLight(p);gl.disable(gl.CULL_FACE);if(drawScene)drawScene(0);
  // sky
- gl.depthMask(false);gl.disable(gl.CULL_FACE);p=PR.sky;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,1);setCamBasis(p.u);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_fogCol,FOGC);
+ gl.depthMask(false);gl.disable(gl.CULL_FACE);p=PR.sky;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,1);setCamBasis(p.u);setWater(p.u);gl.uniform3fv(p.u.u_cam,CAM.eye);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_fogCol,FOGC);
  gl.uniform1i(p.u.u_sky,4);gl.uniform1f(p.u.u_time,time);gl.uniform3fv(p.u.u_disc,ENV.disc);gl.uniform1f(p.u.u_star,ENV.star);fsq();
  gl.depthMask(true);
+ // desktop: one copy of the scene depth serves contact shading here and soft particle edges later
+ const soft=!R.lite;if(soft){gl.activeTexture(gl.TEXTURE8);if(!R.depthCF){R.depthC=tex2D(W,H,gl.DEPTH_COMPONENT24,gl.NEAREST);R.depthCF=mkFB(null,R.depthC);R.aw=Math.max(2,W>>1);R.ah=Math.max(2,H>>1);R.aoT0=tex2D(R.aw,R.ah,gl.R8,gl.LINEAR);R.aoFB0=mkFB(R.aoT0,null);R.aoT1=tex2D(R.aw,R.ah,gl.R8,gl.LINEAR);R.aoFB1=mkFB(R.aoT1,null)}
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.sceneFB);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.depthCF);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,R.depthC);
+  if(R.fxl>1){gl.disable(gl.DEPTH_TEST);gl.viewport(0,0,R.aw,R.ah);gl.activeTexture(gl.TEXTURE10);gl.bindFramebuffer(gl.FRAMEBUFFER,R.aoFB0);p=PR.ssao;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.uniform1i(p.u.u_depth,8);gl.uniform2f(p.u.u_nf,NEAR,FAR);gl.uniform2f(p.u.u_px,1/W,1/H);gl.uniform2f(p.u.u_tan,CAM.tanH*CAM.asp,CAM.tanH);fsq();
+   gl.bindFramebuffer(gl.FRAMEBUFFER,R.aoFB1);p=PR.aoblur;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.aoT0);gl.uniform1i(p.u.u_t,10);gl.uniform1i(p.u.u_depth,8);gl.uniform2f(p.u.u_px,1/R.aw,1/R.ah);fsq();
+   gl.bindFramebuffer(gl.FRAMEBUFFER,R.sceneFB);gl.viewport(0,0,W,H);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);p=PR.aomul;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.aoT1);gl.uniform1i(p.u.u_t,10);gl.uniform1f(p.u.u_k,.8);gl.depthMask(false);fsq();gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,R.sceneFB);gl.viewport(0,0,W,H)}
  // first-person viewmodel in a compressed depth range (never clips into walls)
- gl.depthRange(0,.05);gl.useProgram(PR.prop.p);if(drawScene)drawScene(1);gl.depthRange(0,1);
+ gl.depthRange(0,.05);gl.useProgram(PR.prop.p);gl.uniform1f(PR.prop.u.u_sh2,0);if(drawScene)drawScene(1);gl.depthRange(0,1);
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- // soft particle edges need the scene depth while drawing over it, so the desktop path takes a copy
- const soft=!R.lite;if(soft){if(!R.depthCF){R.depthC=tex2D(W,H,gl.DEPTH_COMPONENT24,gl.NEAREST);R.depthCF=mkFB(null,R.depthC)}gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.sceneFB);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.depthCF);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,R.sceneFB);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,R.depthC)}
  p=PR.part;gl.useProgram(p.p);gl.uniform1i(p.u.u_depth,8);gl.uniform3f(p.u.u_soft,soft?1:0,NEAR,FAR);
  if(dq){gl.disable(gl.CULL_FACE);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);gl.uniformMatrix4fv(p.u.u_vp,false,CAM.vp);gl.bindVertexArray(decVAO);gl.bindBuffer(gl.ARRAY_BUFFER,decVBO);gl.bufferSubData(gl.ARRAY_BUFFER,0,DV.subarray(0,dq*QF));gl.drawElements(gl.TRIANGLES,dq*6,gl.UNSIGNED_SHORT,0);gl.disable(gl.POLYGON_OFFSET_FILL)}
  if(drawScene)drawScene(2);
@@ -2409,10 +2476,10 @@ function render(time){
  // ---- post ----
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.depthMask(true);
  gl.activeTexture(gl.TEXTURE5);
- if(R.fog){gl.bindFramebuffer(gl.FRAMEBUFFER,R.fogFB0);gl.viewport(0,0,R.fw,R.fh);gl.invalidateFramebuffer(gl.FRAMEBUFFER,INVC);p=PR.fog;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.depthT);gl.uniform1i(p.u.u_depth,5);
+ if(R.fog){gl.bindFramebuffer(gl.FRAMEBUFFER,R.fogFB0);gl.viewport(0,0,R.fw,R.fh);gl.invalidateFramebuffer(gl.FRAMEBUFFER,INVC);p=PR.fog;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.lite?R.depthT:R.depthC);gl.uniform1i(p.u.u_depth,5);
   gl.uniform3fv(p.u.u_cam,CAM.eye);setCamBasis(p.u);gl.uniform3f(p.u.u_invWorld,1/WX,1/WY,1/WZ);gl.uniform3fv(p.u.u_sunDir,SUN);gl.uniform3fv(p.u.u_sunCol,SUNC);gl.uniform3fv(p.u.u_fogCol,FOGC);
   gl.uniform2f(p.u.u_nf,NEAR,FAR);gl.uniform1f(p.u.u_frame,R.frame%64);gl.uniform1i(p.u.u_steps,R.fogSteps);gl.uniformMatrix4fv(p.u.u_shadowMat,false,shadowMat);gl.uniform1i(p.u.u_shadow,2);
-  gl.uniform1i(p.u.u_lightVol,3);gl.uniform4f(p.u.u_fog,ENV.fogD,FOG_B,FOG_F,0);fsq();
+  gl.uniform1i(p.u.u_lightVol,3);gl.uniform4f(p.u.u_fog,ENV.fogD,FOG_B,FOG_F,0);setWater(p.u);gl.uniform1f(p.u.u_haze,hazeOn()?1:0);fsq();
   gl.bindFramebuffer(gl.FRAMEBUFFER,R.fogFB1);gl.invalidateFramebuffer(gl.FRAMEBUFFER,INVC);p=PR.blur;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.fogT0);gl.uniform1i(p.u.u_t,5);gl.uniform2f(p.u.u_px,1.2/R.fw,1.2/R.fh);fsq()}
  
  // bloom: progressive downsample, then additive tent upsample
@@ -2423,8 +2490,8 @@ function render(time){
  gl.disable(gl.BLEND);
  const fx=R.fxaa;gl.bindFramebuffer(gl.FRAMEBUFFER,fx?R.ldrFB:null);gl.viewport(0,0,W,H);gl.invalidateFramebuffer(gl.FRAMEBUFFER,fx?INVC:INVB);p=PR.comp;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);
  gl.bindTexture(gl.TEXTURE_2D,R.sceneT);gl.uniform1i(p.u.u_scene,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,R.fogT1);gl.uniform1i(p.u.u_fogT,6);
- gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,R.bloom[0].t);gl.uniform1i(p.u.u_bloom,7);gl.uniform1f(p.u.u_exp,R.exp);gl.uniform1f(p.u.u_fogOn,R.fog?1:0);gl.uniform1f(p.u.u_bloomK,.05);
- gl.uniform1f(p.u.u_fin,fx?0:1);gl.uniform1f(p.u.u_time,time);fsq();gl.activeTexture(gl.TEXTURE5);
+ gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,R.bloom[0].t);gl.uniform1i(p.u.u_bloom,7);gl.uniform1f(p.u.u_exp,R.exp*R.adapt);gl.uniform1f(p.u.u_haze,hazeOn()?1:0);{const g=GRADE[mapI]||GRADE[0];gl.uniform3fv(p.u.u_gs,g[0]);gl.uniform3fv(p.u.u_gh,g[1]);gl.uniform2f(p.u.u_gp,g[2],g[3])}gl.uniform1f(p.u.u_fogOn,R.fog?1:0);gl.uniform1f(p.u.u_bloomK,.05);
+ gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,R.depthT);gl.uniform1i(p.u.u_depth,10);gl.uniform1f(p.u.u_vm,!R.lite&&R.fog?1:0);gl.uniform1f(p.u.u_fin,fx?0:1);gl.uniform1f(p.u.u_time,time);fsq();gl.activeTexture(gl.TEXTURE5);
  if(fx){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.invalidateFramebuffer(gl.FRAMEBUFFER,INVB);p=PR.fxaa;gl.useProgram(p.p);gl.uniform1f(p.u.u_z,0);gl.bindTexture(gl.TEXTURE_2D,R.ldrT);
   gl.uniform1i(p.u.u_t,5);gl.uniform2f(p.u.u_px,1/W,1/H);gl.uniform1f(p.u.u_time,time);fsq()}}
 
@@ -2733,7 +2800,10 @@ function drawTracer(t,k){const A=t.a,E=t.b,c=t.c||TRC,w=t.k;
  else if(w===1){const p=L(a),q=L(b);beam(p[0],p[1],p[2],q[0],q[1],q[2],.012,c[0]*f*1.3,c[1]*f*1.3,c[2]*f*1.3,0,6)}
  else{const p=L(a),q=L(b);beam(p[0],p[1],p[2],q[0],q[1],q[2],t.w||.022,c[0]*f,c[1]*f,c[2]*f,0)}}
 // steady emitters on moving things
-function fxAmbient(dt){TRB+=dt;const go=TRB>.045;if(!go)return;TRB=0;const q=fxQ();
+function lavaTick(){if(!MAPS[mapI].lava&&mapI!==11)return;for(let i=0;i<3;i++){const an=rand()*TAU,rr=2+rand()*15,x=Math.floor(CAM.eye[0]+Math.cos(an)*rr),z=Math.floor(CAM.eye[2]+Math.sin(an)*rr);if(!inb(x,1,z))continue;const y=topY(x,z);if(vox[IX(x,y,z)]!==B.LAVA)continue;const px=x+rand(),pz=z+rand();
+  if(rand()<.7)part(px,y+1.05,pz,(rand()-.5)*.6,.9+rand()*1.4,(rand()-.5)*.6,1.4+rand()*1.4,.022,.008,7,2.6,.5,0,0,-.2,.6,{em:1});
+  else{part(px,y+1.02,pz,0,0,0,.3,.06,.3,3,1,.2,0,7,0,0,{n:[0,1,0]});for(let k=0;k<fxN(4);k++)part(px,y+1.05,pz,(rand()-.5)*1.6,1.6+rand()*1.6,(rand()-.5)*1.6,.5+rand()*.3,.03,.015,6,2,.35,0,0,8,.4)}}}
+function fxAmbient(dt){TRB+=dt;const go=TRB>.045;if(!go)return;TRB=0;const q=fxQ();lavaTick();
  for(const b of bolts){if(rand()>q)continue;if(b.big===1)part(b.x,b.y,b.z,0,.2,0,.28,.13,.26,.9,.35,1.3,.6,5,0,0,{q:.85});else if(b.big===2)part(b.x,b.y,b.z,(rand()-.5),.1,(rand()-.5),.45,.07,.2,.6,.8,1,.3,4,0,1);else part(b.x,b.y,b.z,0,0,0,.16,.07,.02,4,1.2,.3,0,0,0,0)}
  for(const n of nades){part(n.x,n.y,n.z,0,.3,0,.6,.06,.26,.32,.32,.35,.45,4,-.2,1);fxSparks(n.x,n.y,n.z,1,2.4,8,4,1)}
  for(const t of TNTS){fxSparks(t.x,t.y+.5,t.z,2,2.6,9,6,2,0,1,0);if(rand()<.5)part(t.x,t.y+.6,t.z,0,.9,0,.6,.08,.24,.3,.3,.32,.45,9,-.2,1)}
@@ -2959,7 +3029,7 @@ function spawnDrone(type,sx,sy,sz){const e=ET[type],a=rand()*TAU;let x,y,z;
  const hp=Math.round(e.hp*(type===4?(1+.7*(G.sq-1))*dfc().hp*(MAPS[mapI].boss?.45+.2*G.wave:1):(type===29||type===30||type===31||type===36)?(1+.5*(G.sq-1))*dfc().hp:type===1?(1+.2*(G.sq-1))*dfc().hp:1)),d={id:NET.nid++,type,x,y,z,vx:0,vy:0,vz:0,hp,hp0:hp,r:e.r,yaw:0,tilt:0,roll:0,fire:1.2+rand()*2,orb:rand()*TAU,orbS:(rand()<.5?-1:1)*(.22+rand()*.25),
    rad:ERAD[type]||7.5+rand()*5,alt:EALT[type]||3.2+rand()*3.2,ch:0,ax:x,ay:y,az:z,burst:0,flash:0,ph:rand()*9,stuck:0,bite:.5,gnd:false,t2:5,t3:9,hiss:0,hopT:rand()*.8,
    hx:x,hz:z,wanderT:rand()*3,wanderA:rand()*TAU,flee:0};
- drones.push(d);if(isGroundType(type)||PASSIVE.has(type))fxPuff(x,y-(type===2?.5:1),z,5,type===2?.6:.8,type===2?.9:.5,type===2?.95:.85,type===2?1:.6,.4,1.2);return d}
+ drones.push(d);if(isGroundType(type)||PASSIVE.has(type))fxPuff(x,y-(type===2?.5:1),z,4,type===2?.4:.5,type===2?.9:.5,type===2?.95:.85,type===2?1:.6,.2,1.2,GDEF[type]?9:4);return d}
 function hurtDrone(d,dmg,x,y,z,quiet){if(isClient()){d.flash=1;if(!quiet){hitT=.16;SFX.dhit()}fxHitMob(d,x,y,z,quiet);if(!quiet)hitFeel(d,dmg);hitReact(d);csend({t:'h',i:d.id,d:r2(dmg),b:burnShot?1:0});return}
  if(NET.on&&NET.src!==''&&d.hp>0){const st=stat(NET.src||NET.name);st.d+=Math.min(dmg,d.hp);if(d.hp<=dmg)st.k++}
  if(burnShot&&NET.src===null)d.brn=3;
@@ -3281,7 +3351,7 @@ function animTick(dt0){const cl=isClient();
   if(t===4){const ph=d.hp<d.hp0*.33?3:d.hp<d.hp0*.66?2:1;if(ph>a.ph){a.ph=ph;a.phT=1;fxSparks(d.x,d.y,d.z,40,13,ph===3?9:4,ph===3?1.6:2,ph===3?1:9);dlight(d.x,d.y,d.z,ph===3?12:5,2,ph===3?2:12,16,.6);SFX.roar(d.x,d.y,d.z,1.3)}}
   if(INTRO[t])introFx(d,a,dt0)}
  for(let i=CORPSE.length-1;i>=0;i--)if(corpseTick(CORPSE[i],dt0))CORPSE.splice(i,1);
- for(const q of NET.peers.values()){const a=q.an||(q.an={wp:0,sp:0,am:0,lx:q.x,ly:q.y,lz:q.z,vy:0,age:0,air:0,fw:1,st:0});a.age+=dt0;const vx=(q.x-a.lx)/dt0,vz=(q.z-a.lz)/dt0,v=Math.hypot(vx,vz),f=-(vx*Math.sin(q.yaw)+vz*Math.cos(q.yaw)),k=Math.min(1,dt0*10);
+ Object.assign(ME,{x:P.x,y:P.y,z:P.z,yaw:P.yaw});for(const q of[...NET.peers.values(),ME]){const a=q.an||(q.an={wp:0,sp:0,am:0,lx:q.x,ly:q.y,lz:q.z,vy:0,age:0,air:0,fw:1,st:0});a.age+=dt0;const vx=(q.x-a.lx)/dt0,vz=(q.z-a.lz)/dt0,v=Math.hypot(vx,vz),f=-(vx*Math.sin(q.yaw)+vz*Math.cos(q.yaw)),k=Math.min(1,dt0*10);
   a.vy+=((q.y-a.ly)/dt0-a.vy)*k;a.lx=q.x;a.ly=q.y;a.lz=q.z;if(v<30)a.sp+=(v-a.sp)*k;a.fw+=((f<-.3*v?-1:1)-a.fw)*k;a.am+=(clamp(a.sp*.15,0,.75)-a.am)*k;a.wp+=a.sp*a.fw/(.84*Math.max(a.am,.18))*dt0;a.air+=((Math.abs(a.vy)>1.4?1:0)-a.air)*k;a.st=Math.max(0,a.st-dt0*6)}}
 function introFx(d,a,dt){const k=a.age/INTRO[d.type];if(a.age<=dt*1.5){SFX.roar(d.x,d.y,d.z,d.type===36?.7:1);shake=Math.max(shake,clamp(1.1-Math.hypot(d.x-P.x,d.z-P.z)/40,0,.8))}if(k>=1)return;
  const n=dt*40;if(d.type===29){if(rand()<n)fxDebris(d.x+(rand()-.5)*1.8,d.y-1.4,d.z+(rand()-.5)*1.8,B.DEEPSLATE,1,4.5,0,1,0);if(rand()<n*.3)fxPuff(d.x,d.y-1.4,d.z,1,.8,.4,.45,.5,.4,1.2)}
@@ -3466,17 +3536,19 @@ const PCOL=[[.9,2.6,3],[.8,3,1.1],[3,1.6,.3],[3.2,2.4,.5],[2.6,1.5,.9],[.7,3,2.4
 // ground mobs stand on the bottom of their collision box whatever their mesh measures
 const footY=t=>{const D=GDEF[t],m=MESH['mob'+t];return D&&m?-D.h/2-m.lo:0};
 const GLT=[0,0,0];
+const ME={id:0,x:0,y:0,z:0,yaw:0,pitch:0,cur:0,sel:0,dead:false};
 drawScene=function(pass){
- if(pass===0){
-  GLOW.length=0;
-  for(const d of drones){const t=d.type,a=d.an||newAnim(d),m=poseMob(t,a,d);
+ if(pass===0||pass===3){const sh=pass===3,VP=sh?sh2VP:CAM.vp,far=(x,z)=>sh&&(x-CAM.eye[0])**2+(z-CAM.eye[2])**2>1300;
+  if(!sh)GLOW.length=0;
+  for(const d of drones){if(far(d.x,d.z))continue;const t=d.type,a=d.an||newAnim(d),m=poseMob(t,a,d);
    if(t>=12||t===2)M4.trs(MM,d.x,d.y+(t>=12?footY(t):0),d.z,d.yaw,t>=12&&!GDEF[t]?(d.tilt||0)*.4:0,t>=12&&!GDEF[t]?d.roll||0:0,mobScale(t));
    else if(t===3)M4.trs(MM,d.x,d.y,d.z,d.ph*1.3,d.ph*.9,0,1);else if(t===7)M4.trs(MM,d.x,d.y,d.z,d.ph*4,d.ph*3,0,1);
    else M4.trs(MM,d.x,d.y,d.z,d.yaw,d.tilt*(t===4?.4:t===6?.3:1),d.roll*(t===4?.4:t===6?.3:1),mobScale(t));
    const em=t===1?DBIG:t===9||t===10?SPLC:t===11?ICEC:t===3&&d.flash>.3?HOTC:ONE3,cm=t===1?DBIGC:t===9||t===10?SPLM:t===11?ICEM:ONE3;
-   drawRig(m,MM,CAM.vp,em,cm,a.hit*(t>=12?.1:.4)+(t===3?d.flash*.6:0)+(t===14?clamp(a.hiss,0,1.25)*(.12+.12*Math.sin(a.age*34)):0));if(t>=12&&t!==17&&t!==18&&t!==24&&!isPassive(t))pushGlow(m,t,MM,a,1)}
-  for(const c of CORPSE){const t=c.type,m=poseMob(t,c.an,c,c),q=c.t/c.dur,k=BOSSD[t]?1:Math.max(0,1-q*1.6);M4.trs(MM,c.x,c.y+footY(t),c.z,c.yaw,c.tilt,c.roll,mobScale(t));const cm=lerp(1,.55,Math.min(1,q*1.4)),b=t===1?DBIGC:t===9||t===10?SPLM:t===11?ICEM:ONE3;
-   drawRig(m,MM,CAM.vp,[k,k,k],[b[0]*cm,b[1]*cm,b[2]*cm],t===30||t===31?q*q*1.6:Math.max(0,.12-c.t*1.2));if(k>0&&t>=12&&t!==17&&t!==18&&t!==24&&!isPassive(t))pushGlow(m,t,MM,c.an,k)}
+   drawRig(m,MM,VP,em,cm,a.hit*(t>=12?.1:.4)+(t===3?d.flash*.6:0)+(t===14?clamp(a.hiss,0,1.25)*(.12+.12*Math.sin(a.age*34)):0));if(!sh&&t>=12&&t!==17&&t!==18&&t!==24&&!isPassive(t))pushGlow(m,t,MM,a,1)}
+  for(const c of CORPSE){if(far(c.x,c.z))continue;const t=c.type,m=poseMob(t,c.an,c,c),q=c.t/c.dur,k=BOSSD[t]?1:Math.max(0,1-q*1.6);M4.trs(MM,c.x,c.y+footY(t),c.z,c.yaw,c.tilt,c.roll,mobScale(t));const cm=lerp(1,.55,Math.min(1,q*1.4)),b=t===1?DBIGC:t===9||t===10?SPLM:t===11?ICEM:ONE3;
+   drawRig(m,MM,VP,[k,k,k],[b[0]*cm,b[1]*cm,b[2]*cm],t===30||t===31?q*q*1.6:Math.max(0,.12-c.t*1.2));if(!sh&&k>0&&t>=12&&t!==17&&t!==18&&t!==24&&!isPassive(t))pushGlow(m,t,MM,c.an,k)}
+  if(sh){if(NET.on)drawPeers(null,VP);if(state!=='menu'&&!P.dead){Object.assign(ME,{x:P.x,y:P.y,z:P.z,yaw:P.yaw,pitch:P.pitch,cur:WPN.cur,sel});drawPeers([ME],VP)}return}
   for(const p of picks){M4.trs(MM,p.x,p.y+Math.sin(p.t*3)*.08,p.z,p.t*2,.5,.3,p.type===3?.36:.26);drawProp(MESH.cubeE,MM,CAM.vp,PCOL[p.type],PCOL[p.type],0)}
   for(const n of nades){M4.trs(MM,n.x,n.y,n.z,n.t*9,n.t*7,0,.09);drawProp(MESH.nade,MM,CAM.vp,ONE3,ONE3,0)}
   if(MAPS[mapI].press)for(const p of MAPS[mapI].press){const c=mode==='defend'?pressC(p):0,y=c<4.6?GY+5:c<6.1?GY+5+Math.sin(c*40)*.04:c<6.3?lerp(GY+5,GY+1,(c-6.1)/.2):lerp(GY+1,GY+5,(c-6.3)/.7);M4.trs(MM,p[0]+.5,y+1.5,p[1]+.5,0,0,0,3);drawProp(MESH.cube,MM,CAM.vp,ONE3,PRC,0)}
@@ -3631,8 +3703,10 @@ function setTab(n){const t=$('tabs').children;for(let i=0;i<4;i++){t[i].classLis
 const SCALES=[.3,.36,.44,.52,.62,.74,.87,1];let scIdx=SOFT?2:MOB?4:7,ftAcc=0,ftN=0,scCeil=7,ceilT=0,skipF=0,fps=0;
 // lite path (tablets and phones): no separate anti-aliasing pass, a shorter bloom chain, fewer fog steps and a pixel budget.
 // The depth pre-pass is dropped only on Apple GPUs. Measured on a desktop Radeon, dropping it made the frame about 45% slower, so everything else keeps it.
+// extras on the desktop path: 2 contact shading and body shadows, 1 body shadows only, 0 neither
+let fxA=SOFT?0:2,fxT=0,fxW=30000;
 function applyQuality(){const q=SET.q,lite=R.lite=SET.pipe==='lite'||SET.pipe!=='full'&&MOB&&!SOFT;R.maxDpr=q==='ultra'?2:1.5;
- R.prepass=!APPLE;R.fxaa=!lite;R.bloomN=lite?3:5;R.maxPx=lite&&q!=='ultra'?1.9e6:1e9;
+ R.prepass=!APPLE;R.fxaa=!lite;R.bloomN=lite?3:5;R.maxPx=lite&&q!=='ultra'?1.9e6:1e9;R.fxl=lite||q==='low'?0:q==='auto'?fxA:q==='med'?1:2;
  if(q==='auto'){R.scale=SCALES[scIdx];R.fog=true;R.fogSteps=SOFT||lite?8:14}else if(q==='low'){R.scale=.45;R.fog=false}else if(q==='med'){R.scale=.66;R.fog=true;R.fogSteps=8}
  else if(q==='high'){R.scale=.85;R.fog=true;R.fogSteps=12}else{R.scale=1;R.fog=true;R.fogSteps=16}}
 let ftMin=99,capMs=16.7,stall=0,dropAvg=0;
@@ -3643,6 +3717,8 @@ function autoScale(ms){if(skipF>0){skipF--;return}ftAcc+=ms;ftN++;if(ms<ftMin)ft
    if(scIdx>0){scIdx--;scCeil=scIdx;ceilT=now+25000;R.scale=SCALES[scIdx];skipF=8}else if(R.fogSteps>5)R.fogSteps=5}
   else{stall=0;dropAvg=0;if(capMs>20&&mn<22)capMs=16.7;else if(avg<capMs*1.08&&scIdx<7&&(scIdx<scCeil||now>ceilT)){scIdx++;R.scale=SCALES[scIdx];skipF=8}}
   return}
+ if(avg>24&&fxA>0){fxA--;R.fxl=fxA;fxT=now+fxW;fxW*=2;skipF=8;return}                       // slower than about 42 fps: drop an extra first, then resolution
+ if(fxA<2&&scIdx===7&&avg<17.4&&now>fxT){fxA++;R.fxl=fxA;fxT=now+fxW;skipF=8;return}
  if(avg>40){if(scIdx>0){scIdx--;scCeil=scIdx;ceilT=now+25000;R.scale=SCALES[scIdx];skipF=8}else if(R.fogSteps>5&&avg>55){R.fogSteps=5}}
  else if(avg<20.5&&scIdx<7&&(scIdx<scCeil||now>ceilT)){scIdx++;R.scale=SCALES[scIdx];skipF=8}}
 
@@ -3808,8 +3884,8 @@ function netClient(dt){G.ht=(G.ht||0)+dt;const k=Math.min(1,dt*12);for(const d o
  for(const q of picks){q.t+=dt;if(!q.cl&&!P.dead&&Math.hypot(P.x-q.x,P.y+.9-q.y,P.z-q.z)<(q.fixed?1.5:1.3+U.bot*7)){q.cl=1;csend({t:'g',i:q.id})}}
  if(AU.hg)AU.hg.gain.value=lerp(AU.hg.gain.value,drones.length?.04:0,.1)}
 function respawn(){const sp=MAPS[mapI].spawn;P.x=sp[0]+((NET.id-1)%4)*1.3;P.z=sp[1];P.y=spawnY();P.vx=P.vy=P.vz=0;P.hp=Math.round(hpMax()*.6);P.sh=0;P.dead=false;P.invT=G.time+2;CAM.roll=0;say('重新部署','REDEPLOYED',1.6)}
-function drawPeers(){for(const q of NET.peers.values()){if(q.dead){posePeer(q);M4.trs(MM,q.x,q.y+.3,q.z,q.yaw,-1.5,0,1);drawRig(MESH.avatar,MM,CAM.vp,ONE3,DOWNC,.15+.15*Math.sin(G.time*5));continue}posePeer(q);M4.trs(MM,q.x,q.y,q.z,q.yaw,0,0,1);drawRig(MESH.avatar,MM,CAM.vp,ONE3,PTINT[q.id%4],0);
-  if(!q.sel){const sy=Math.sin(q.yaw),cy=Math.cos(q.yaw);M4.trs(MM,q.x+cy*.24-sy*.42,q.y+1.2,q.z-sy*.24-cy*.42,q.yaw,q.pitch,0,1.15);drawProp(MESH['w'+(q.cur|0)]||MESH.w0,MM,CAM.vp,ONE3,ONE3,0)}}}
+function drawPeers(l,vp){vp=vp||CAM.vp;for(const q of l||NET.peers.values()){if(q.dead){posePeer(q);M4.trs(MM,q.x,q.y+.3,q.z,q.yaw,-1.5,0,1);drawRig(MESH.avatar,MM,vp,ONE3,DOWNC,.15+.15*Math.sin(G.time*5));continue}posePeer(q);M4.trs(MM,q.x,q.y,q.z,q.yaw,0,0,1);drawRig(MESH.avatar,MM,vp,ONE3,PTINT[q.id%4],0);
+  if(!q.sel){const sy=Math.sin(q.yaw),cy=Math.cos(q.yaw);M4.trs(MM,q.x+cy*.24-sy*.42,q.y+1.2,q.z-sy*.24-cy*.42,q.yaw,q.pitch,0,1.15);drawProp(MESH['w'+(q.cur|0)]||MESH.w0,MM,vp,ONE3,ONE3,0)}}}
 function relayUrl(){let u=(SET.relay||RELAY||'').trim();if(!u)return'';u=u.replace(/^http/i,'ws').replace(/\/+$/,'');if(!/^wss?:\/\//i.test(u))u='wss://'+u;return u}
 function netConnect(role,code,re){const base=relayUrl();if(!base){mpStat('請先填入轉送伺服器網址。');return}
  if(re){const w=NET.ws;NET.ws=null;if(w){w.onclose=w.onmessage=w.onerror=null;try{w.close()}catch(e){}}}else{netClose();mpStat('連線中…')}
@@ -4036,8 +4112,8 @@ function tickF(ts){if(R.lost)return;const t=ts/1000,raw=t-lastT;lastT=t;const dt
  if(live&&sel===0){} // (muzzle sprites emitted in updTools)
  if(SET.env==='cycle'){dayT+=dt/420;dayAcc+=dt;if(dayAcc>.4){dayAcc=0;envUse(envMix())}}
  if(MAPS[mapI].storm||stormK)stormTick(dt);
- fillDyn();worldTick();render(t);hud(live?dt:0);musicTick();
- if(showDbg)$('dbg').textContent=fps.toFixed(0)+' fps  '+R.W+'×'+R.H+'  ×'+R.scale.toFixed(2)+(R.fog?'  fog'+R.fogSteps:'')+(R.lite?'  lite  target '+Math.round(1000/capMs)+' Hz':'  full')+(R.prepass?'':'  no-prepass')+'\n'+rendererName.slice(0,60)+'\nparts '+parts.length+'  drones '+drones.length+'  pos '+P.x.toFixed(1)+','+P.y.toFixed(1)+','+P.z.toFixed(1)}
+ fillDyn();worldTick();adapt(dt);render(t);hud(live?dt:0);musicTick();
+ if(showDbg)$('dbg').textContent=fps.toFixed(0)+' fps  '+R.W+'×'+R.H+'  ×'+R.scale.toFixed(2)+(R.fog?'  fog'+R.fogSteps:'')+(R.lite?'  lite  target '+Math.round(1000/capMs)+' Hz':'  full  fx'+R.fxl)+(R.prepass?'':'  no-prepass')+'\n'+rendererName.slice(0,60)+'\nparts '+parts.length+'  drones '+drones.length+'  pos '+P.x.toFixed(1)+','+P.y.toFixed(1)+','+P.z.toFixed(1)}
 
 /* ---------- boot ---------- */
 // The texture arrays take a few seconds to synthesise. They only depend on the generator code, so they are kept in IndexedDB under a hash of that code.
